@@ -1,4 +1,4 @@
-import { SPRITE_HEIGHT, SPRITE_WIDTH } from './sprites.js';
+import { SPRITE_HEIGHT, SPRITE_WIDTH } from './geometry.js';
 
 export const CRATER_RX = SPRITE_WIDTH * 2;
 export const CRATER_RY = SPRITE_HEIGHT;
@@ -33,10 +33,14 @@ export function armBlast(agent, tick) {
   agent.blastAt = tick + FUSE_TICKS;
 }
 
+const terminalRoles = new Set(['impact', 'saved', 'lost']);
+const aliveOnBoard = agent => !terminalRoles.has(agent.role);
+
+export const canNuke = level => !level.nuke && !level.result && level.crew.some(aliveOnBoard);
+
 export function armNuke(level) {
-  if (level.nuke || level.result) return false;
-  const targets = level.crew.filter(agent => ['walk', 'build', 'block', 'fall', 'armed', 'fuse', 'dig', 'tunnel'].includes(agent.role));
-  if (!targets.length) return false;
+  if (!canNuke(level)) return false;
+  const targets = level.crew.filter(aliveOnBoard);
   targets.sort((a, b) => b.x - a.x || a.id - b.id);
   targets.forEach((agent, i) => { agent.blastAt ??= level.tick + FUSE_TICKS + i * STAGGER_TICKS; });
   level.nuke = true;

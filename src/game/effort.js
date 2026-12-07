@@ -1,5 +1,15 @@
+import { SKILL_CATALOG } from './skills/catalog.js';
+
 export const BASE_SPEED = 0.63; // horizontal pixels per simulation tick
-export const ACTION_FACTOR = Object.freeze({ walk: 1, build: 0.8, block: 0, dig: 0.24, tunnel: 0.5 });
+export const ACTION_FACTOR = Object.freeze({
+  walk: 1,
+  ...Object.fromEntries(Object.entries(SKILL_CATALOG)
+    .filter(([, skill]) => skill.factor !== undefined).map(([id, skill]) => [id, skill.factor])),
+});
+
+const EFFORTS = Object.values(SKILL_CATALOG).filter(skill => skill.effort)
+  .sort((a, b) => b.effort.priority - a.effort.priority);
+const WALK = { action: 'Marcha', factor: ACTION_FACTOR.walk };
 
 export function actionSpeed(action) {
   return BASE_SPEED * ACTION_FACTOR[action];
@@ -14,15 +24,6 @@ export function digWorkPerTick() {
 }
 
 export function currentEffort(level) {
-  if (!level.result && level.crew.some(a => a.role === 'tunnel')) {
-    return { action: 'Túnel', factor: ACTION_FACTOR.tunnel };
-  }
-  if (!level.result && level.crew.some(a => a.role === 'dig')) {
-    return { action: 'Excavación', factor: ACTION_FACTOR.dig };
-  }
-  const builderId = level.stairs?.builderId;
-  const building = !level.result && level.crew.some(a => a.id === builderId && a.role === 'build');
-  return building
-    ? { action: 'Construcción', factor: ACTION_FACTOR.build }
-    : { action: 'Marcha', factor: ACTION_FACTOR.walk };
+  const job = !level.result && EFFORTS.find(({ effort }) => level.crew.some(agent => effort.active(level, agent)));
+  return job ? { action: job.effort.action, factor: job.factor } : WALK;
 }

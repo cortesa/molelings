@@ -1,5 +1,5 @@
-export const SPRITE_WIDTH = 13;
-export const SPRITE_HEIGHT = 15;
+import { SPRITE_WIDTH, SPRITE_HEIGHT } from './geometry.js';
+export { SPRITE_WIDTH, SPRITE_HEIGHT } from './geometry.js';
 const CENTER = Math.floor(SPRITE_WIDTH / 2);
 
 // Cave explorer palette. Each pose is drawn on the same foot-anchored grid.

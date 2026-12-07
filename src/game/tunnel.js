@@ -1,4 +1,4 @@
-import { SPRITE_HEIGHT } from './sprites.js';
+import { SPRITE_HEIGHT } from './geometry.js';
 
 const SWING_TICKS = 24;
 const STRIKE_TICK = 14;

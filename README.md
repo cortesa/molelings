@@ -18,7 +18,9 @@ The cave-styled start button and speaker sit on the game board. During play, Nuk
 
 The first underground lesson, Media vuelta, teaches blocking: turn the line back toward the exit before the drop. The second, El barranco, teaches building. Both use original procedural pixel art. Choose a skill and press Aplicar al líder. The game highlights the eligible walker furthest toward the exit, so the challenge is timing rather than tapping a moving sprite. The first brick appears immediately and the staircase rises in the direction the leader faces. Rising stair steps let the crew reach the upper exit. Builders place bricks more slowly than walkers move, so a walker reaching an unfinished edge falls. Pause to assign a skill without time pressure. Save at least six of eight. Reaching six does not stop the level: the remaining lemmings keep moving until everyone is accounted for or time runs out.
 
-- `src/game/engine.js` owns the deterministic simulation and skill rules.
+- `src/game/engine.js` schedules each simulation tick. `world.js` owns round and terrain queries; `movement.js` owns walking, falling and landing.
+- `src/game/skills/` holds one rule module per ability. The registry checks stock and eligibility once and dispatches role, tick and landing hooks. `catalog.js` provides the labels, assignment messages and effort factors used in the UI and simulation.
+- `src/game/levels/` holds the cave lessons by family; `portrait.js` provides the alternate phone layouts. A level supplies terrain, objectives and charges, not copies of the game rules.
 - `src/game/terrain.js` shares platform and 1:2 stair geometry between the simulation and the canvas. One-pixel horizontal plates overlap, with one pixel of rise and two of horizontal run per plate. Support is sampled in a single pixel column directly below the lemming. Walkers climb a one-pixel rise, turn at walls two pixels or higher, and fall vertically on descents greater than one pixel. Landing after a drop greater than 32 logical pixels is fatal.
 - `src/game/cave.js` rasterizes and caches the reusable cave palette, terrain textures and portal artwork. Rock interiors use larger texels without changing the exact floor contour.
 - `src/game/sprites.js` defines 13×15 pixel animation sheets with a shared center-foot anchor; building frames follow the actual slab placement cycle.
@@ -26,9 +28,11 @@ The first underground lesson, Media vuelta, teaches blocking: turn the line back
 - `src/game/effort.js` defines one base speed and configurable task multipliers. Walking is ×1 and building is ×0.8; movement, brick placement and the HUD share that configuration. Falling uses independent vertical physics.
 - `src/ControlPanel.jsx` and `src/game/panelArt.js` separate accessible controls from the pixel art rendered on the second canvas.
 - `src/game/audio.js` synthesizes synchronized cave tracks that crossfade between waiting and playing, plus entrance, rescue, fall, and loss cues. Web Audio starts on first interaction and can be muted.
-- `src/game/useGame.js` coordinates timing, input and React state.
+- `src/game/useGame.js` coordinates input and React state. `frame.js` advances the simulation between renders; `roundView.js` produces the HUD snapshot.
 
-The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking and falling use original frames; no extracted reference art is bundled.
+To add a skill, give it a catalog entry and register its rule in `skills/index.js`. Implement `canApply` and `apply`, and opt into hooks only as needed: `prepareAgent` starts queued work, `advance` moves an active role, `beforeCrew` runs once before movement, and the fall hooks can change fall speed or intercept a landing. Set its charges in the levels that offer it. Add a pictogram in `skillArt.js` and any in-game visuals in `skills/appearance.js`. Test the mechanic without React and then test at least one route that uses it.
+
+The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking, digging, tunnelling and falling use original frames; no extracted reference art is bundled.
 
 The exported [cave explorer sheet](public/sprites/cave-explorers.png) has one row per action, in order: walking, building, blocking, digging, tunnelling, falling, impact. Each row has right-facing frames followed by left-facing frames. Regenerate it with `python3 scripts/export-cave-explorers.py`.
 

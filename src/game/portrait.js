@@ -1,4 +1,5 @@
-import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SOFT_LANDING, THROUGH_ROCK, SHAFT_TURN, SHAFT_BRIDGE, suspended } from './levels.js';
+import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SOFT_LANDING, THROUGH_ROCK, SHAFT_TURN, SHAFT_BRIDGE } from './levels.js';
+import { crackedRock, suspended } from './levels/formations.js';
 import { profile } from './terrain.js';
 
 export const PORTRAIT_MEDIA = '(orientation: portrait) and (max-width: 520px)';
@@ -37,7 +38,7 @@ const levels = {
     entrance: { x: 45, y: 125, dir: 1 }, exit: { x: 178, y: 146 },
     platforms: [
       ...profile(0, 100, 125, [[18, 26, 1], [57, 64, -1], [80, 84, 1]]),
-      ...crag(100, 125), ...shelves(110, 150, 135, 1), ...profile(150, WIDTH, 146, [[159, 167, 1], [190, 197, -1]]),
+      ...crackedRock(100, 125), ...shelves(110, 150, 135, 1), ...profile(150, WIDTH, 146, [[159, 167, 1], [190, 197, -1]]),
     ],
     seed: 795,
   }),
@@ -45,7 +46,7 @@ const levels = {
     entrance: { x: 24, y: 134, dir: 1 }, exit: { x: 191, y: 150 },
     crossing: { gap: [65, 89], rise: 13, groundY: 134 },
     platforms: [...profile(0, 65, 134, [[10, 18, 1], [38, 46, -1], [50, 54, 1]]),
-      ...shelves(89, 134, 121, 2), ...crag(134, 121),
+      ...shelves(89, 134, 121, 2), ...crackedRock(134, 121),
       ...profile(144, 164, 130, []), ...profile(164, WIDTH, 150, [[173, 180, 1], [200, 206, -1]])],
     seed: 803,
   }),
@@ -69,14 +70,6 @@ const levels = {
     seed: 880,
   }),
 };
-function crag(x, y) {
-  return [
-    { start: x, end: x + 3, y: y - 5 },
-    { start: x + 3, end: x + 8, y: y - 6 },
-    { start: x + 8, end: x + 10, y: y - 4 },
-  ].map(p => ({ ...p, fractured: true }));
-}
-
 const portraitTurn = narrow(SHAFT_TURN, {
   entrance: { x: 71, y: 74, dir: 1 }, exit: { x: 42, y: 127 },
   platforms: [

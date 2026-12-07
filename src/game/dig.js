@@ -1,4 +1,4 @@
-import { SPRITE_WIDTH } from './sprites.js';
+import { SPRITE_WIDTH } from './geometry.js';
 
 export const DIG_WIDTH = SPRITE_WIDTH;
 export const DIG_DUST_TICKS = 16;

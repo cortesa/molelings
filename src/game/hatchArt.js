@@ -1,5 +1,4 @@
-export const HATCH_LIP_HEIGHT = 24;
-export const ENTRY_DROP = 13;
+import { HATCH_LIP_HEIGHT } from './geometry.js';
 
 let cachedOpening, cachedLeaf;
 

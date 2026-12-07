@@ -1,33 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { assign, createLevel, firstEligible, isExitClosed, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
+import { assign, createLevel, firstEligible } from './engine.js';
 import { defaultSkill, LEVELS } from './levels.js';
 import { layoutForScreen, PORTRAIT_MEDIA } from './portrait.js';
 import { armNuke } from './nuke.js';
 import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
-import { currentEffort } from './effort.js';
-
-const SKILL_MESSAGES = {
-  build: '¡Construcción iniciada!',
-  block: 'Bloqueador asignado.',
-  umbrella: 'Paraguas equipado. Se abrirá en las caídas largas.',
-  tunnel: 'Tunelador asignado. Abrirá paso al llegar al muro.',
-  dig: 'Excavación iniciada. El resto puede bajar por el pozo.',
-  blast: 'Mecha encendida. El resto de los topos sigue en marcha.',
-};
-
-const availability = level => Object.fromEntries(
-  Object.keys(SKILL_MESSAGES).map(skill => [skill, Boolean(firstEligible(level, skill))]),
-);
-
-const snapshot = level => ({
-  saved: level.saved, lost: level.lost, leftBehind: level.leftBehind, tools: { ...level.tools },
-  definition: level.definition, width: level.width, height: level.height,
-  seconds: Math.max(0, level.definition.seconds - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
-  activity: currentEffort(level), available: availability(level),
-  guardRemains: level.crew.some(a => a.role === 'block'),
-  nuke: level.nuke, exitClosed: isExitClosed(level), canNuke: !level.nuke && !level.result && level.crew.some(a => a.role !== 'impact'),
-});
+import { availability, snapshot } from './roundView.js';
+import { advanceFrame } from './frame.js';
+import { skillMessage } from './skills/catalog.js';
 
 function selectLayout(level) {
   return layoutForScreen(level, globalThis.matchMedia?.(PORTRAIT_MEDIA)?.matches ?? false);
@@ -65,25 +45,13 @@ export function useGame() {
       const current = level.current;
       if (last !== undefined && status === 'running' && !confirmingNuke && !document.hidden) {
         carry += Math.min(Math.max(0, now - last), 100);
-        let changed = false;
         const effects = new Set();
-        const emit = event => effects.add(event);
-        while (carry >= STEP_MS) {
-          const previousTick = current.tick;
-          const previousBricks = current.stairs?.count;
-          const previousSaved = current.saved;
-          const previousLost = current.lost;
-          step(current, emit);
-          carry -= STEP_MS;
-          if ((current.tick !== previousTick && current.tick % TICKS_PER_SECOND === 0) || current.result ||
-              current.saved !== previousSaved || current.lost !== previousLost || current.stairs?.count !== previousBricks) {
-            changed = true;
-          }
-          if (current.result) { setStatus('finished'); break; }
-        }
+        const advanced = advanceFrame(current, carry, event => effects.add(event));
+        carry = advanced.carry;
+        if (current.result) setStatus('finished');
         for (const effect of effects) audio.current.cue(effect);
         const available = availability(current);
-        if (changed || Object.keys(available).some(skill => available[skill] !== lastAvailable[skill])) {
+        if (advanced.changed || Object.keys(available).some(skill => available[skill] !== lastAvailable[skill])) {
           setView(snapshot(current));
           lastAvailable = available;
         }
@@ -127,7 +95,7 @@ export function useGame() {
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paintDisplay(ctx, current, tool);
     setView(snapshot(current));
-    setMessage(tool === 'tunnel' && leader.role === 'tunnel' ? 'El topo está abriendo un túnel.' : SKILL_MESSAGES[tool]);
+    setMessage(skillMessage(tool, leader));
   }
 
   const levelNumber = LEVELS.findIndex(candidate => candidate.id === definition.id) + 1;

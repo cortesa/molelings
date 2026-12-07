@@ -1,4 +1,5 @@
 import React from 'react';
+import { SKILL_TILES } from './game/skills/catalog.js';
 import { LEVELS } from './game/levels.js';
 import { useGame } from './game/useGame.js';
 import { DISPLAY_SCALE } from './game/paint.js';
@@ -7,14 +8,6 @@ import { BoardControls } from './BoardControls.jsx';
 import './App.css';
 import './Embed.css';
 
-const TOOLS = [
-  { id: 'build', name: 'Construir' },
-  { id: 'block', name: 'Bloquear' },
-  { id: 'blast', name: 'Explosión' },
-  { id: 'dig', name: 'Excavar' },
-  { id: 'umbrella', name: 'Paraguas' },
-  { id: 'tunnel', name: 'Tunelar' },
-];
 function EffortMeter({ activity, compact }) {
   const { action, factor } = activity;
   const speed = factor.toLocaleString('es-ES', { maximumFractionDigits: 2 });
@@ -65,7 +58,7 @@ export default function App({ embed = embedFromSearch() } = {}) {
         </div>
         <EffortMeter activity={view.activity} compact={embed} />
         {embed ? <div className="board-space">{board}</div> : board}
-        <ControlPanel skills={embed ? TOOLS.filter(({ id }) => level.tools[id] > 0) : TOOLS} game={game} />
+        <ControlPanel skills={embed ? SKILL_TILES.filter(({ id }) => level.tools[id] > 0) : SKILL_TILES} game={game} />
         {status !== 'finished' && <p className="hint" aria-live="polite">{game.message || level.hint}</p>}
       </section>
       <p className="foot">

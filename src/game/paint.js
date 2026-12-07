@@ -1,12 +1,12 @@
 import { firstEligible, hatchOpening, isExitClosed } from './engine.js';
 import { stairRects } from './terrain.js';
-import { paintBlast, paintCrater, paintFuse } from './blastArt.js';
-import { HATCH_LIP_HEIGHT } from './hatchArt.js';
+import { paintBlast, paintCrater } from './blastArt.js';
+import { HATCH_LIP_HEIGHT } from './geometry.js';
 import { paintDigChips, paintShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
-import { paintTunnel, paintTunnelChips, tunnelSwingProgress } from './tunnel.js';
-import { paintUmbrella } from './umbrella.js';
+import { paintTunnel, paintTunnelChips } from './tunnel.js';
+import { paintSkillEquipment, skillAnimationProgress } from './skills/appearance.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
 export const DISPLAY_SCALE = 2;
@@ -40,24 +40,12 @@ export function paint(ctx, level, tool) {
       rect('#c4ee61', a.x - 8, a.y + 2, 4, 1);
       rect('#c4ee61', a.x + 5, a.y + 2, 4, 1);
     }
-    const work = a.role === 'tunnel' ? tunnelSwingProgress(a.tunnel, level.tick) : a.role === 'dig' ? a.shaft.work : a.id === level.stairs?.builderId ? level.stairs.work : 0;
+    const work = skillAnimationProgress(level, a);
     const draw = a.entryFloor === undefined ? rect : (color, x, y, w, h) => {
       if (y >= entrance.y - HATCH_LIP_HEIGHT) rect(color, x, y, w, h);
     };
     paintLemming(draw, a, level.tick, work);
-    if (a.umbrellaOpen) paintUmbrella(draw, Math.floor(a.x), Math.floor(a.y) - SPRITE_HEIGHT - 6);
-    else if (a.umbrella && a.role === 'walk') {
-      // A folded umbrella on the backpack, not another floating marker.
-      const back = a.x - a.dir * 4;
-      rect('#47324b', back, a.y - 7, 2, 5);
-      rect('#74d5bc', back, a.y - 7, 1, 4);
-    }
-    if (a.tunnelPending && (a.role === 'walk' || a.role === 'fall')) {
-      const back = a.x - a.dir * 5;
-      draw('#715369', back, a.y - 11, 1, 5);
-      draw('#e0dfe0', back - 1, a.y - 11, 3, 1);
-    }
-    paintFuse(rect, a, level.tick);
+    paintSkillEquipment(rect, draw, a, level.tick);
   }
   for (const tunnel of level.tunnels) paintTunnelChips(rect, tunnel, level.tick);
   for (const shaft of level.shafts) paintDigChips(rect, shaft, level.tick);

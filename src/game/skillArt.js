@@ -45,6 +45,28 @@ const mutedSprites = Object.fromEntries(Object.entries(sprites).map(([skill, pix
   skill, pixels.map(({ color, ...point }) => ({ ...point, color: dim(color) })),
 ]));
 
+const warm = (muted, hot = false) => muted ? '#776445' : hot ? '#f8944f' : '#ffc76d';
+const pattern = (rows, flicker = false) => (draw, muted) =>
+  rows.forEach((row, dy) => [...row].forEach((pixel, dx) => {
+    if (pixel === '#') draw(warm(muted, flicker && dy % 2), 17 + dx, 5 + dy);
+  }));
+const glyph = boxes => (draw, muted) => {
+  for (const box of boxes) draw(warm(muted), ...box);
+};
+const decorations = {
+  build(draw, muted) {
+    for (let i = 0; i < 4; i++) {
+      draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
+      draw(muted ? '#494445' : '#617780', 15 + i * 2, 15 - i * 2, 5);
+    }
+  },
+  block: pattern(TURN_ARROW),
+  blast: pattern(SPARK, true),
+  dig: glyph([[21, 4, 2, 8], [19, 9, 6, 2], [20, 11, 4], [21, 12, 2]]),
+  umbrella: (draw, muted) => paintUmbrella(draw, 20, 6, muted),
+  tunnel: glyph([[15, 8, 9, 2], [21, 6, 3], [21, 11, 3], [24, 7, 1, 4], [25, 8, 1, 2]]),
+};
+
 /** Small pictograms use the same bespoke topillos as the playable board. */
 export function paintSkillArt(rect, skill, x, y, muted) {
   const pixels = (muted ? mutedSprites : sprites)[skill];
@@ -53,30 +75,6 @@ export function paintSkillArt(rect, skill, x, y, muted) {
   draw(muted ? '#20191a' : '#1f2624', 0, 0, SKILL_ART_WIDTH, SKILL_ART_HEIGHT);
   draw(muted ? '#493d3b' : '#5a756b', 1, SKILL_ART_HEIGHT - 2, SKILL_ART_WIDTH - 2, 1);
   for (const { color, x: sx, y: sy } of pixels) draw(color, 2 + sx, 1 + sy);
-  if (skill === 'build') {
-    for (let i = 0; i < 4; i++) {
-      draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
-      draw(muted ? '#494445' : '#617780', 15 + i * 2, 15 - i * 2, 5);
-    }
-  } else if (skill === 'tunnel') {
-    const ink = muted ? '#776445' : '#ffc76d';
-    draw(ink, 15, 8, 9, 2);
-    draw(ink, 21, 6, 3);
-    draw(ink, 21, 11, 3);
-    draw(ink, 24, 7, 1, 4);
-    draw(ink, 25, 8, 1, 2);
-  } else if (skill === 'umbrella') {
-    paintUmbrella(draw, 20, 6, muted);
-  } else if (skill === 'dig') {
-    const ink = muted ? '#776445' : '#ffc76d';
-    draw(ink, 21, 4, 2, 8);
-    draw(ink, 19, 9, 6, 2);
-    draw(ink, 20, 11, 4);
-    draw(ink, 21, 12, 2);
-  } else {
-    (skill === 'blast' ? SPARK : TURN_ARROW).forEach((row, dy) => [...row].forEach((pixel, dx) => {
-      if (pixel === '#') draw(muted ? '#776445' : skill === 'blast' && dy % 2 ? '#f8944f' : '#ffc76d', 17 + dx, 5 + dy);
-    }));
-  }
+  decorations[skill]?.(draw, muted);
   return true;
 }
