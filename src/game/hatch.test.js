@@ -25,16 +25,29 @@ it('waits two seconds, then animates the hatch before spawning and starting the 
   expect(events).toEqual([['spawn', 1]]);
 });
 
-it('raises a pixel-art gate without moving the jambs or changing the exit', () => {
+it('swings both leaves around fixed outside hinges and keeps the exit unchanged', () => {
   function draw(hatchOpen) {
     const ops = [];
     paintPortals((color, x, y, w, h) => ops.push({ color, x, y, w, h }), 0, TURN.entrance, TURN.exit, { hatchOpen });
     return ops;
   }
   const closed = draw(0), mid = draw(.5), open = draw(1);
-  const lip = ops => ops.find(p => p.color === '#d2985c');
-  expect(lip(closed).y).toBeGreaterThan(lip(mid).y);
-  expect(lip(open)).toBeUndefined();
+  const leaf = (ops, side) => ops.filter(p => p.color === '#d2985c' &&
+    (side === 'left' ? p.x < TURN.entrance.x : p.x >= TURN.entrance.x));
+  for (const side of ['left', 'right']) {
+    const hw = ops => {
+      const pixels = leaf(ops, side);
+      const xs = pixels.map(p => p.x), ys = pixels.map(p => p.y);
+      return [Math.max(...ys) - Math.min(...ys), Math.max(...xs) - Math.min(...xs)];
+    };
+    expect(hw(closed)).toEqual([0, 8]);
+    expect(hw(mid).every(span => span >= 4)).toBe(true);
+    expect(hw(open)).toEqual([8, 0]);
+  }
+  const hinges = ops => ops.filter(p => p.color === '#563224');
+  expect(hinges(closed)).toHaveLength(2);
+  expect(hinges(mid)).toEqual(hinges(closed));
+  expect(hinges(open)).toEqual(hinges(closed));
   const exitOps = ops => ops.filter(p => p.x < 70);
   expect(exitOps(closed)).toEqual(exitOps(open));
 });

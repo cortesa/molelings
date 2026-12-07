@@ -176,6 +176,26 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
   ctx.drawImage(layer.canvas, 0, 0);
 }
 
+function paintHatchLeaves(hatch, hingeY, opening) {
+  const angle = Math.PI / 2 * opening;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const wood = ['#d2985c', '#895034', '#51261a'];
+  // Inverse rotation on the logical pixel grid: the two leaves swing down
+  // in opposite directions and stay attached to their outer hinges.
+  for (const [hingeX, inward] of [[18, 1], [37, -1]]) {
+    for (let dy = -2; dy <= 10; dy++) for (let dx = -2; dx <= 10; dx++) {
+      const along = (dx + .5) * cos + (dy + .5) * sin;
+      const across = (dy + .5) * cos - (dx + .5) * sin;
+      if (along < 0 || along >= 9 || across < -1.5 || across >= 1.5) continue;
+      const x = inward > 0 ? hingeX + dx : hingeX - dx - 1;
+      const index = Math.floor(across + 1.5);
+      hatch(wood[index], x, hingeY + dy, 1, 1);
+    }
+    hatch('#563224', hingeX - 1, hingeY - 1, 2, 2);
+    hatch('#ecc170', hingeX - 1, hingeY - 1, 1, 1);
+  }
+}
+
 export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, { exitClosed = false, hatchOpen = 1 } = {}) {
   // Oversized wooden hatch, centered above the same spawn point.
   const entrance = spawn.y - 9;
@@ -188,18 +208,6 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
   hatch('#398184', 19, entrance - 15, 17, 2);
   hatch('#58a89e', 20, entrance - 15, 8, 1);
   hatch('#090a0d', 19, entrance - 9, 17, 5);
-  // Lift a slatted wooden gate behind the jambs, revealing the entrance from below.
-  const gateRows = Math.ceil(13 * (1 - hatchOpen));
-  for (let row = 0; row < gateRows; row++) {
-    const y = entrance - 17 + row;
-    const slat = (row + 13 - gateRows) % 4;
-    hatch(slat === 3 ? '#51261a' : slat === 0 ? '#b3764d' : '#895034', 18, y, 19, 1);
-    hatch('#563224', 20, y, 1, 1);
-    hatch('#563224', 34, y, 1, 1);
-  }
-  if (gateRows > 0) {
-    hatch('#d2985c', 19, entrance - 18 + gateRows, 17, 1);
-  }
   for (const column of [13, 38]) {
     hatch('#91441e', column, entrance - 18, 5, 19);
     hatch('#cf7d38', column, entrance - 17, 2, 16);
@@ -209,6 +217,7 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
   }
   hatch('#65503d', 18, entrance - 8, 3, 3);
   hatch('#65503d', 34, entrance - 8, 3, 3);
+  paintHatchLeaves(hatch, entrance - 4, hatchOpen);
 
   const x = exit.x + 2, y = exit.y;
   // Shallow chambers use the same arch with a shorter cap.
