@@ -1,25 +1,18 @@
-const MAX_SLOWDOWN = 0.83;
-const BRICK_WORK = 6;
+export const BASE_SPEED = 0.63; // horizontal pixels per simulation tick
+export const ACTION_FACTOR = Object.freeze({ walk: 1, build: 0.8, block: 0 });
 
-export function actionMultiplier(effort) {
-  const load = Math.max(0, Math.min(100, effort)) / 100;
-  return 1 - load * MAX_SLOWDOWN;
+export function actionSpeed(action) {
+  return BASE_SPEED * ACTION_FACTOR[action];
 }
 
-// Each higher group of bricks requires more effort to place.
-export function stairEffort(bricksPlaced) {
-  return 61 + Math.min(8, Math.floor(bricksPlaced / 2));
-}
-
-export function brickWorkPerTick(effort) {
-  return actionMultiplier(effort) / BRICK_WORK;
+export function brickWorkPerTick(brickWidth) {
+  return actionSpeed('build') / brickWidth;
 }
 
 export function currentEffort(level) {
-  if (level.result) return { action: 'Marcha', effort: 0 };
-  const stairs = level.stairs;
-  if (stairs && level.crew.some(a => a.id === stairs.builderId && a.role === 'build')) {
-    return { action: 'Construcción', effort: stairEffort(stairs.count) };
-  }
-  return { action: 'Marcha', effort: 0 };
+  const builderId = level.stairs?.builderId;
+  const building = !level.result && level.crew.some(a => a.id === builderId && a.role === 'build');
+  return building
+    ? { action: 'Construcción', factor: ACTION_FACTOR.build }
+    : { action: 'Marcha', factor: ACTION_FACTOR.walk };
 }

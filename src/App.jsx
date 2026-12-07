@@ -1,7 +1,6 @@
 import React from 'react';
 import { GOAL, HEIGHT, TOTAL, WIDTH } from './game/engine.js';
 import { useGame } from './game/useGame.js';
-import { actionMultiplier } from './game/effort.js';
 import './App.css';
 
 const TOOLS = [
@@ -21,13 +20,13 @@ function SkillButton({ skill, selected, count, onSelect }) {
 }
 
 function EffortMeter({ activity }) {
-  const { action, effort } = activity;
-  const speed = actionMultiplier(effort).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+  const { action, factor } = activity;
+  const speed = factor.toLocaleString('es-ES', { maximumFractionDigits: 2 });
   return (
     <div className="effort">
-      <label htmlFor="effort">Esfuerzo · {action}</label>
-      <meter id="effort" min={0} max={100} value={effort} />
-      <span>{effort}% · ×{speed}</span>
+      <label htmlFor="effort">Ritmo · {action}</label>
+      <meter id="effort" min={0} max={100} value={factor * 100} />
+      <span>{Math.round(factor * 100)}% · ×{speed}</span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { BRICK, EXIT, GAP, GROUND_Y, MAX_BRICKS, surfaceAt } from './terrain.js';
-import { actionMultiplier, brickWorkPerTick, stairEffort } from './effort.js';
+import { actionSpeed, brickWorkPerTick } from './effort.js';
 
 export const WIDTH = 320;
 export const HEIGHT = 156;
@@ -9,8 +9,8 @@ export const TOTAL = 8;
 export const LEVEL_SECONDS = 45;
 export const TICKS_PER_SECOND = 60;
 export const STEP_MS = 1000 / TICKS_PER_SECOND;
-const SPAWN_INTERVAL = 65;
-const WALK_SPEED = 0.63;
+// Close first pair makes overtaking observable at the new construction pace.
+const RELEASE_TICKS = [1, 15, 99, 164, 229, 294, 359, 424];
 const FALL_SPEED = 1.65;
 
 export function createLevel() {
@@ -58,7 +58,7 @@ function extendStairs(level) {
   const stairs = level.stairs;
   if (!stairs || stairs.count >= stairs.total) return;
   if (!level.crew.some(a => a.id === stairs.builderId && a.role === 'build')) return;
-  stairs.work += brickWorkPerTick(stairEffort(stairs.count));
+  stairs.work += brickWorkPerTick(BRICK);
   if (stairs.work >= 1) {
     stairs.work -= 1;
     stairs.count++;
@@ -83,8 +83,8 @@ function advanceAgent(level, agent, blockers) {
   }
 
   const building = agent.role === 'build' && stairs?.builderId === agent.id;
-  const multiplier = building ? actionMultiplier(stairEffort(stairs.count)) : 1;
-  const next = agent.x + agent.dir * WALK_SPEED * multiplier;
+  const speed = actionSpeed(building ? 'build' : 'walk');
+  const next = agent.x + agent.dir * speed;
   const distance = building ? (next - stairs.start) * stairs.dir : 0;
   if (building && stairs.count < stairs.total && distance >= stairs.count * BRICK) return;
 
@@ -112,7 +112,7 @@ function advanceAgent(level, agent, blockers) {
 export function step(level) {
   if (level.result) return;
   level.tick++;
-  if (level.spawned < TOTAL && (level.tick - 1) % SPAWN_INTERVAL === 0) {
+  if (level.tick === RELEASE_TICKS[level.spawned]) {
     level.crew.push({ id: ++level.spawned, x: 27, y: GROUND_Y, dir: 1, role: 'walk' });
   }
   const blockers = level.crew.filter(a => a.role === 'block');
