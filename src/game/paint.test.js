@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createLevel } from './engine.js';
+import { createLevel, isExitClosed, step } from './engine.js';
 import { armNuke } from './nuke.js';
 import { paint, paintDisplay } from './paint.js';
 import { BRICK, stairSpan, surfaceAt } from './terrain.js';
@@ -88,4 +88,43 @@ it('closes the visible exit with Nuke, but not with a single charged topo', () =
   ops.length = 0;
   paint(ctx, createLevel(), 'blast');
   expect(ops).toContainEqual(open);
+});
+
+it('seals the exit after the final rescue, not after reaching the quota', () => {
+  const definition = { ...createLevel().definition, goal: 1, releaseTicks: [1, 50] };
+  const level = createLevel(definition);
+  const { x, y } = definition.exit;
+  const ops = [];
+  const ctx = { fillRect(x, y, w, h) { ops.push([this.fillStyle, x, y, w, h]); } };
+  const closed = ['#e88759', x + 1, y - 7, 3, 2];
+  level.spawned = 1;
+  level.crew.push({ id: 1, x: x - 1, y, role: 'walk', dir: 1 });
+  step(level);
+  expect(level.saved).toBe(1);
+  expect(level.result).toBeNull();
+  expect(isExitClosed(level)).toBe(false); // The next topo has not left the hatch yet.
+  paint(ctx, level, 'build');
+  expect(ops).not.toContainEqual(closed);
+  level.spawned = 2;
+  level.crew.push({ id: 2, x: x - 1, y, role: 'walk', dir: 1 });
+  step(level);
+  expect(level.saved).toBe(2);
+  expect(level.result).toBe('win');
+  expect(isExitClosed(level)).toBe(true);
+  ops.length = 0;
+  paint(ctx, level, 'build');
+  expect(ops).toContainEqual(closed);
+  expect(isExitClosed(createLevel(definition))).toBe(false);
+});
+
+it('does not close just because the timer runs out with a blocker still on the board', () => {
+  const level = createLevel({ ...createLevel().definition, goal: 1, seconds: 1, releaseTicks: [1, 2] });
+  const { x, y } = level.definition.exit;
+  level.spawned = 2;
+  level.saved = 1;
+  level.crew.push({ id: 2, x: x - 6, y, role: 'block', dir: 1 });
+  for (let i = 0; i < 60; i++) step(level);
+  expect(level.result).toBe('win');
+  expect(level.leftBehind).toBe(1);
+  expect(isExitClosed(level)).toBe(false);
 });

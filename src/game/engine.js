@@ -27,10 +27,12 @@ export function hatchOpening(level) {
   return Math.max(0, Math.min(1, (level.introTick - HATCH_WAIT_TICKS) / HATCH_OPEN_TICKS));
 }
 
+export const isExitClosed = level => level.nuke || level.exitSealedByRescue;
+
 export function createLevel(definition = RAVINE, { intro = false } = {}) {
   return {
     definition, width: definition.width ?? WIDTH, height: definition.height ?? HEIGHT, introTick: intro ? 0 : HATCH_READY_TICK, enterViaHatch: intro, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
-    tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], nuke: false,
+    tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], nuke: false, exitSealedByRescue: false,
   };
 }
 
@@ -193,7 +195,7 @@ function advanceAgent(level, agent, blockers, emit) {
   agent.y = ground;
   if (building && distance >= stairSpan(stairs.count)) agent.role = 'walk';
   const exit = level.definition.exit;
-  if (!level.nuke && Math.abs(agent.x - exit.x) < 1 && agent.y === exit.y) { agent.role = 'saved'; level.saved++; emit?.('rescue', agent.id); }
+  if (!isExitClosed(level) && Math.abs(agent.x - exit.x) < 1 && agent.y === exit.y) { agent.role = 'saved'; level.saved++; emit?.('rescue', agent.id); }
 }
 
 export function step(level, emit) {
@@ -221,9 +223,11 @@ export function step(level, emit) {
   }
   const blockers = level.crew.filter(a => a.role === 'block');
   extendStairs(level);
+  const previouslySaved = level.saved;
   for (const agent of level.crew) if (agent.role !== 'lost') advanceAgent(level, agent, blockers, emit);
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
   const unresolved = releaseTicks.length - level.saved - level.lost;
+  if (unresolved === 0 && level.saved > previouslySaved) level.exitSealedByRescue = true;
   if (level.nuke) {
     if (level.crew.length === 0 && !level.craters.some(crater => level.tick - crater.tick < BLAST_TICKS)) {
       level.result = 'nuke';

@@ -40,7 +40,7 @@ export default function App({ embed = embedFromSearch() } = {}) {
   const board = (
     <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
       <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
-        aria-label={view.nuke ? level.boardLabel + ' La salida está cerrada.' : level.boardLabel} />
+        aria-label={view.exitClosed ? level.boardLabel + ' La salida está cerrada.' : level.boardLabel} />
       <BoardControls game={game} goal={goal} total={total} world={level.world} />
     </div>
   );

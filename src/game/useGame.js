@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { assign, createLevel, firstEligible, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
+import { assign, createLevel, firstEligible, isExitClosed, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
 import { defaultSkill, LEVELS } from './levels.js';
 import { layoutForScreen, PORTRAIT_MEDIA } from './portrait.js';
 import { armNuke } from './nuke.js';
@@ -25,7 +25,7 @@ const snapshot = level => ({
   seconds: Math.max(0, level.definition.seconds - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
   activity: currentEffort(level), available: availability(level),
   guardRemains: level.crew.some(a => a.role === 'block'),
-  nuke: level.nuke, canNuke: !level.nuke && !level.result && level.crew.some(a => a.role !== 'impact'),
+  nuke: level.nuke, exitClosed: isExitClosed(level), canNuke: !level.nuke && !level.result && level.crew.some(a => a.role !== 'impact'),
 });
 
 function selectLayout(level) {
