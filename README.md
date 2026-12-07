@@ -11,3 +11,11 @@ npm run preview # serves the production build locally
 ```
 
 The app uses React 19, Vite for development and production builds, and Vitest with jsdom for tests.
+
+## Mobile prototype
+
+The first level, El barranco, uses original procedural pixel art. Choose a skill and tap a lemming; pause to assign a skill without time pressure. Save six of eight to win.
+
+- `src/game/engine.js` owns the deterministic simulation and skill rules.
+- `src/game/paint.js` draws the scene and sprites on a low-resolution canvas.
+- `src/game/useGame.js` handles timing, pointer coordinates and React state.

@@ -1,28 +1,61 @@
-import React, { Component } from 'react';
-import logo from './logo.svg';
+import React from 'react';
+import { GOAL, HEIGHT, TOTAL, WIDTH } from './game/engine.js';
+import { useGame } from './game/useGame.js';
 import './App.css';
 
-class App extends Component {
-  render() {
-    return (
-      <div className="App">
-        <header className="App-header">
-          <img src={logo} className="App-logo" alt="logo" />
-          <p>
-            Edit <code>src/App.jsx</code> and save to reload.
-          </p>
-          <a
-            className="App-link"
-            href="https://reactjs.org"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Learn React
-          </a>
-        </header>
-      </div>
-    );
-  }
+const TOOLS = [
+  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Toca un lemming cerca de la flecha para tender un puente.' },
+  { id: 'block', name: 'Bloquear', symbol: '▉', hint: 'Toca un lemming para que haga girar al resto. No se moverá de ahí.' },
+];
+const BUTTON = { ready: 'Jugar', running: 'Pausar', paused: 'Continuar', finished: 'Jugar otra vez' };
+
+function SkillButton({ skill, selected, count, onSelect }) {
+  return (
+    <button className="skill" type="button" aria-pressed={selected} disabled={!count} onClick={() => onSelect(skill.id)}>
+      <span className="skill-icon" aria-hidden="true">{skill.symbol}</span>
+      <span>{skill.name}</span>
+      <span className="count" aria-label={count + ' disponibles'}>{count}</span>
+    </button>
+  );
 }
 
-export default App;
+export default function App() {
+  const game = useGame();
+  const { status, view, tool } = game;
+  const active = TOOLS.find(s => s.id === tool);
+  return (
+    <main className="game">
+      <header className="heading">
+        <p>PUZLE RETRO · PROTOTIPO TÁCTIL</p>
+        <h1>React Lemmings</h1>
+      </header>
+      <section className="cabinet" aria-label="Nivel 1: El barranco">
+        <div className="stats">
+          <span>NIVEL 01 <strong>El barranco</strong></span>
+          <span>A SALVO <strong>{view.saved}/{TOTAL}</strong></span>
+          <span>TIEMPO <strong>{view.seconds}s</strong></span>
+        </div>
+        <div className="screen">
+          <canvas ref={game.canvas} width={WIDTH} height={HEIGHT} onPointerUp={game.interact}
+            aria-label="Barranco: entrada a la izquierda y salida a la derecha" />
+          {(status === 'ready' || status === 'finished') && (
+            <div className="screen-note" role="status">
+              {view.result === 'win' ? '¡Nivel superado!' : view.result === 'lose' ? 'No llegaron suficientes' : 'Salva a ' + GOAL + ' de ' + TOTAL}
+            </div>
+          )}
+          {status === 'paused' && <span className="paused">PAUSA</span>}
+        </div>
+        <div className="tools" aria-label="Habilidades">
+          {TOOLS.map(skill => <SkillButton key={skill.id} skill={skill} selected={skill.id === tool}
+            count={view.tools[skill.id]} onSelect={game.choose} />)}
+        </div>
+        <p className="hint" aria-live="polite">{game.message || active.hint}</p>
+        <div className="actions">
+          <button type="button" className="primary" onClick={game.toggle}>{BUTTON[status]}</button>
+          <button type="button" className="secondary" disabled={status === 'ready'} onClick={() => game.reset()}>Reiniciar</button>
+        </div>
+      </section>
+      <p className="foot">Objetivo: {GOAL} a salvo · {view.lost} perdidos</p>
+    </main>
+  );
+}

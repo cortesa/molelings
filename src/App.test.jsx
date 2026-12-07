@@ -3,25 +3,24 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 
-it('renders the existing screen and React documentation link', async () => {
+it('displays the first level and starts on clicking Jugar', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-  const root = createRoot(container);
-
+  const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ fillRect() {} });
+  const el = document.createElement('div');
+  document.body.append(el);
+  const root = createRoot(el);
   try {
     await act(async () => root.render(<App />));
-
-    expect(container.querySelector('img')?.alt).toBe('logo');
-    const link = container.querySelector('a');
-    expect(link?.textContent.trim()).toBe('Learn React');
-    expect(link?.getAttribute('href')).toBe('https://reactjs.org');
+    expect(el.querySelector('h1')?.textContent).toBe('React Lemmings');
+    expect(el.querySelector('canvas')?.width).toBe(320);
+    await act(async () => el.querySelector('.primary').click());
+    expect(el.querySelector('.primary')?.textContent).toBe('Pausar');
+    await act(async () => el.querySelector('.primary').click());
+    expect(el.querySelector('.paused')?.textContent).toBe('PAUSA');
   } finally {
-    try {
-      await act(async () => root.unmount());
-    } finally {
-      container.remove();
-      vi.unstubAllGlobals();
-    }
+    await act(async () => root.unmount());
+    el.remove();
+    getContext.mockRestore();
+    vi.unstubAllGlobals();
   }
 });

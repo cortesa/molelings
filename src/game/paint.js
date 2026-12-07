@@ -1,0 +1,97 @@
+import { WIDTH, HEIGHT, GAP } from './engine.js';
+
+const sprite = [
+  '  gggg  ',
+  ' gggggg ',
+  '  sgs   ',
+  '  sss   ',
+  '  bbb   ',
+  ' sb b   ',
+  '  bbbb  ',
+  '   bb   ',
+  '  w  w  ',
+];
+const colors = { g: '#71ef4e', s: '#ffcf9c', b: '#446ff5', w: '#c4e7fd' };
+
+export function paint(ctx, level, tool) {
+  const rect = (color, x, y, w, h) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
+  };
+  rect('#11152d', 0, 0, WIDTH, HEIGHT);
+  rect('#171c38', 0, 29, WIDTH, 127);
+  rect('#242041', 0, 70, WIDTH, 86);
+  for (let i = 0; i < 62; i++) {
+    const x = (i * 43 + 17) % WIDTH;
+    const y = (i * 29 + 7) % 91;
+    rect(i % 7 === 0 ? '#99a8bd' : '#41496c', x, y, i % 7 === 0 ? 2 : 1, 1);
+  }
+  rect('#374161', 246, 21, 21, 2);
+  rect('#59627b', 251, 17, 15, 2);
+  rect('#9ca9a2', 254, 19, 13, 11);
+  rect('#9ca9a2', 250, 22, 21, 5);
+  rect('#657384', 260, 20, 7, 5);
+  rect('#657384', 252, 25, 4, 3);
+
+  for (let i = 0; i < 32; i++) {
+    const x = i * 10, peak = 76 + Math.abs((i * 19) % 39 - 20);
+    rect('#2a2847', x, peak, 10, HEIGHT - peak);
+    rect('#22233e', x, peak + 19, 10, HEIGHT - peak - 19);
+  }
+  for (const [left, right] of [[0, GAP[0]], [GAP[1], WIDTH]]) {
+    rect('#644034', left, 116, right - left, 40);
+    rect('#8c5937', left, 116, right - left, 13);
+    rect('#dcad61', left, 116, right - left, 2);
+    rect('#dffd74', left, 115, right - left, 1);
+    for (let x = left; x < right; x += 8) {
+      const n = Math.floor(x / 8);
+      rect('#829845', x, 118, 4, 2 + n % 3);
+      rect('#3f2a32', x + 1, 133 + n * 11 % 19, 5, 2);
+      rect('#a16b41', x + 3, 124 + n * 7 % 17, 3, 2);
+    }
+  }
+  rect('#1a1725', GAP[0], 149, GAP[1] - GAP[0], 7);
+  for (let x = GAP[0] + 1; x < GAP[1] - 2; x += 5) {
+    rect('#b64b48', x, 152 + (level.tick + x) % 3, 3, 2);
+  }
+
+  // Entrance and exit are composed from pixel rectangles, with no external sprites.
+  rect('#343f64', 17, 98, 21, 18);
+  rect('#777e9e', 15, 96, 25, 3);
+  rect('#11182b', 22, 101, 12, 15);
+  rect('#b88756', 18, 98, 2, 18);
+  rect('#b88756', 36, 98, 2, 18);
+  rect('#474371', 278, 93, 21, 23);
+  rect('#9182ae', 281, 89, 15, 4);
+  rect('#b2a1c8', 284, 87, 9, 2);
+  rect('#ffe995', 284, 98, 9, 18);
+  rect('#ffaf58', 284, 103, 2, 13);
+  rect('#6b547e', 277, 113, 24, 3);
+  rect('#ffe995', 296, 94, 2, 2 + Math.floor(level.tick / 20) % 2);
+
+  if (tool === 'build' && !level.bridge && !level.result) {
+    const pulse = Math.floor(level.tick / 19) % 2;
+    rect(pulse ? '#d2ff79' : '#a9bd6c', 114, 94, 9, 1);
+    rect('#d2ff79', 117, 96, 3, 1);
+    rect('#d2ff79', 118, 97, 1, 2);
+  }
+  if (level.bridge) {
+    for (let x = GAP[0]; x < Math.min(GAP[1], level.bridge.end); x += 4) {
+      rect('#ae694c', x, 115, 4, 5);
+      rect('#ffd085', x, 115, 4, 1);
+      rect('#68434a', x, 119, 1, 2);
+    }
+  }
+  for (const a of level.crew) {
+    if (a.role === 'block') rect('#f2cf66', a.x - 4, a.y - 17, 8, 2);
+    if (tool === 'build' && !level.bridge && a.role === 'walk' && a.dir === 1 && a.x >= 102 && a.x < GAP[0]) {
+      rect('#c4ee61', a.x - 6, a.y + 2, 12, 1);
+    }
+    const stride = a.role === 'block' ? 0 : (Math.floor(level.tick / 7) + a.id) % 2;
+    sprite.forEach((row, y) => [...row].forEach((c, i) => {
+      if (!colors[c]) return;
+      const x = a.dir === 1 ? i : 7 - i;
+      rect(a.role === 'build' && c === 'b' ? '#ef9d4e' : colors[c], a.x - 4 + x, a.y - 10 + y + (y === 8 && i > 4 ? stride : 0), 1, 1);
+    }));
+  }
+}
