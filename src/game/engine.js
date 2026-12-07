@@ -58,7 +58,7 @@ function extendStairs(level) {
   }
 }
 
-function advanceAgent(level, agent, blockers) {
+function advanceAgent(level, agent, blockers, emit) {
   if (agent.role === 'block') return;
   const stairs = level.stairs;
   if (agent.role === 'fall') {
@@ -70,7 +70,7 @@ function advanceAgent(level, agent, blockers) {
       agent.role = 'walk';
     } else {
       agent.y = y;
-      if (agent.y >= HEIGHT + 8) { agent.role = 'lost'; level.lost++; }
+      if (agent.y >= HEIGHT + 8) { agent.role = 'lost'; level.lost++; emit?.('lost', agent.id); }
     }
     return;
   }
@@ -95,22 +95,24 @@ function advanceAgent(level, agent, blockers) {
   agent.x = next;
   if (ground === null || ground > agent.y + WALK_STEP) {
     agent.role = 'fall';
+    emit?.('fall', agent.id);
     return;
   }
   agent.y = ground;
   if (building && distance >= stairSpan(stairs.count)) agent.role = 'walk';
-  if (agent.x >= EXIT.x && agent.y === EXIT.y) { agent.role = 'saved'; level.saved++; }
+  if (agent.x >= EXIT.x && agent.y === EXIT.y) { agent.role = 'saved'; level.saved++; emit?.('rescue', agent.id); }
 }
 
-export function step(level) {
+export function step(level, emit) {
   if (level.result) return;
   level.tick++;
   if (level.tick === RELEASE_TICKS[level.spawned]) {
     level.crew.push({ id: ++level.spawned, x: 27, y: GROUND_Y, dir: 1, role: 'walk' });
+    emit?.('spawn', level.spawned);
   }
   const blockers = level.crew.filter(a => a.role === 'block');
   extendStairs(level);
-  for (const agent of level.crew) advanceAgent(level, agent, blockers);
+  for (const agent of level.crew) advanceAgent(level, agent, blockers, emit);
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
   const unresolved = TOTAL - level.saved - level.lost;
   if (unresolved === 0 || level.tick >= TICKS_PER_SECOND * LEVEL_SECONDS) {

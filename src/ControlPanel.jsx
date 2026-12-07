@@ -16,7 +16,7 @@ function Pad({ icon, children, className = '', ...props }) {
 export function ControlPanel({ skills, game }) {
   const panel = useRef(null);
   const surface = useRef(null);
-  const { status, tool, view: { tools, available } } = game;
+  const { status, tool, sound, view: { tools, available } } = game;
   const { build, block } = tools;
   const canApply = (status === 'running' || status === 'paused') && available[tool];
 
@@ -56,7 +56,7 @@ export function ControlPanel({ skills, game }) {
     const observer = new ResizeObserver(draw);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [status, tool, build, block, canApply]);
+  }, [status, tool, build, block, canApply, sound]);
 
   return (
     <div ref={panel} className="control-panel">
@@ -75,6 +75,10 @@ export function ControlPanel({ skills, game }) {
         <Pad icon={status === 'running' ? 'pause' : 'play'} className="primary" onClick={game.toggle}>{BUTTON[status]}</Pad>
         <Pad icon="reset" disabled={status === 'ready'} onClick={() => game.reset()}>Reiniciar</Pad>
       </div>
+      <Pad icon={sound ? 'sound' : 'muted'} className="sound-pad"
+        aria-label="Sonido" aria-pressed={sound} onClick={game.toggleSound}>
+        {sound ? 'Sonido activado' : 'Sonido silenciado'}
+      </Pad>
     </div>
   );
 }

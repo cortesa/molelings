@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible, LEVEL_SECONDS, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
 import { paintDisplay } from './paint.js';
+import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
 import { currentEffort } from './effort.js';
 
 const availability = level => ({
@@ -22,6 +23,18 @@ export function useGame() {
   const [status, setStatus] = useState('ready');
   const [tool, setTool] = useState('build');
   const [message, setMessage] = useState('');
+  const [sound, setSound] = useState(readSoundPreference);
+  const audio = useRef(null);
+  if (!audio.current) audio.current = createGameAudio();
+
+  useEffect(() => {
+    const controller = audio.current;
+    return () => controller.dispose();
+  }, []);
+  useEffect(() => {
+    audio.current.setEnabled(sound);
+    audio.current.setPlaying(status === 'running');
+  }, [sound, status]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -33,11 +46,14 @@ export function useGame() {
       if (last !== undefined && status === 'running' && !document.hidden) {
         carry += Math.min(Math.max(0, now - last), 100);
         let changed = false;
+        const effects = new Set();
+        const emit = event => effects.add(event);
         while (carry >= STEP_MS) {
           const previousBricks = current.stairs?.count;
           const previousSaved = current.saved;
           const previousLost = current.lost;
-          step(current);
+          step(current, emit);
+          if (!current.result) audio.current.tick(current.tick);
           carry -= STEP_MS;
           if (current.tick % TICKS_PER_SECOND === 0 || current.result ||
               current.saved !== previousSaved || current.lost !== previousLost || current.stairs?.count !== previousBricks) {
@@ -45,6 +61,7 @@ export function useGame() {
           }
           if (current.result) { setStatus('finished'); break; }
         }
+        for (const effect of effects) audio.current.cue(effect);
         const available = availability(current);
         if (changed || available.build !== lastAvailable.build || available.block !== lastAvailable.block) {
           setView(snapshot(current));
@@ -61,7 +78,10 @@ export function useGame() {
 
   useEffect(() => {
     const onVisibilityChange = () => {
-      if (document.hidden) setStatus(s => s === 'running' ? 'paused' : s);
+      if (document.hidden) {
+        audio.current.setPlaying(false);
+        setStatus(s => s === 'running' ? 'paused' : s);
+      }
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -88,9 +108,17 @@ export function useGame() {
     setMessage(tool === 'build' ? '¡Construcción iniciada!' : 'Bloqueador asignado.');
   }
 
-  return { canvas, status, view, tool, message, reset, applyToLeader,
+  return { canvas, status, view, tool, message, reset, applyToLeader, sound,
+    toggleSound() {
+      const next = !sound;
+      audio.current.setEnabled(next);
+      if (next) audio.current.unlock();
+      saveSoundPreference(next);
+      setSound(next);
+    },
     choose(next) { setTool(next); setMessage(''); },
     toggle() {
+      if (sound && status !== 'running') audio.current.unlock();
       if (status === 'ready' || status === 'finished') reset('running', tool);
       else setStatus(status === 'running' ? 'paused' : 'running');
     },

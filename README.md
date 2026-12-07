@@ -23,6 +23,7 @@ The first level, El barranco, uses original procedural pixel art. Choose a skill
 - `src/game/paint.js` draws in a 320×156 logical world on a 640×312 backing canvas. Each logical pixel is drawn as 2×2 backing pixels.
 - `src/game/effort.js` defines one base speed and configurable task multipliers. Walking is ×1 and building is ×0.8; movement, brick placement and the HUD share that configuration. Falling uses independent vertical physics.
 - `src/ControlPanel.jsx` and `src/game/panelArt.js` separate accessible controls from the pixel art rendered on the second canvas.
+- `src/game/audio.js` synthesizes an original cave loop and entrance, rescue, fall and loss effects using Web Audio. Audio starts on user interaction and can be muted.
 - `src/game/useGame.js` coordinates timing, input and React state.
 
 The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking and falling use original frames; no extracted reference art is bundled.

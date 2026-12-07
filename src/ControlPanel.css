@@ -13,9 +13,11 @@
 @media (orientation: landscape) and (max-height: 550px) {
   .control-panel { margin-top: 0; align-self: start; }
   .pad { padding-inline: .2rem; }
-  .panel-row:last-of-type .pad-icon { display: none; }
+  .panel-row[aria-label="Partida"] .pad-icon { display: none; }
   .panel-row:first-of-type { grid-template-columns: minmax(0, 1fr); }
 }
 
 .pad.apply { min-height: 54px; }
 .pad.apply:not(:disabled) { color: #e6ffc7; }
+
+.pad.sound-pad { min-height: 44px; }

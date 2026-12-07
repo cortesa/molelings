@@ -30,6 +30,21 @@ describe('El barranco', () => {
     expect(firstEligible(level, 'block').id).toBe(3);
   });
 
+  it('emits distinct events for rising from the entrance, falling, being lost, and reaching the exit', () => {
+    const level = createLevel(), events = [];
+    const play = () => step(level, (...event) => events.push(event));
+    while (!firstEligible(level, 'build') || firstEligible(level, 'build').x < 127) play();
+    assign(level, firstEligible(level, 'build').id, 'build');
+    while (!level.result) play();
+    expect(events.filter(([type]) => type === 'spawn')).toHaveLength(TOTAL);
+    expect(events.filter(([type]) => type === 'rescue')).toHaveLength(level.saved);
+    expect(events.filter(([type]) => type === 'lost')).toHaveLength(level.lost);
+    const lost = events.find(([type]) => type === 'lost');
+    expect(lost).toBeDefined();
+    expect(events.findIndex(([type, id]) => type === 'fall' && id === lost[1])).toBeLessThan(events.indexOf(lost));
+    expect(events).toContainEqual(['fall', lost[1]]);
+  });
+
   it('fails without a staircase', () => {
     const level = createLevel();
     advance(level, 1600);
