@@ -36,6 +36,7 @@ const sprites = {
   build: SPRITE_SHEETS.build[1],
   block: SPRITE_SHEETS.block[0],
   blast: SPRITE_SHEETS.walk[0],
+  dig: SPRITE_SHEETS.dig[2],
 };
 const mutedSprites = Object.fromEntries(Object.entries(sprites).map(([skill, pixels]) => [
   skill, pixels.map(({ color, ...point }) => ({ ...point, color: dim(color) })),
@@ -54,6 +55,12 @@ export function paintSkillArt(rect, skill, x, y, muted) {
       draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
       draw(muted ? '#494445' : '#617780', 15 + i * 2, 15 - i * 2, 5);
     }
+  } else if (skill === 'dig') {
+    const ink = muted ? '#776445' : '#ffc76d';
+    draw(ink, 21, 4, 2, 8);
+    draw(ink, 19, 9, 6, 2);
+    draw(ink, 20, 11, 4);
+    draw(ink, 21, 12, 2);
   } else {
     (skill === 'blast' ? SPARK : TURN_ARROW).forEach((row, dy) => [...row].forEach((pixel, dx) => {
       if (pixel === '#') draw(muted ? '#776445' : skill === 'blast' && dy % 2 ? '#f8944f' : '#ffc76d', 17 + dx, 5 + dy);

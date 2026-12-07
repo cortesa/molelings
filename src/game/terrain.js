@@ -1,4 +1,5 @@
 import { removedAt } from './nuke.js';
+import { dugAt } from './dig.js';
 
 export const WORLD_HEIGHT = 156;
 export const GROUND_Y = 116;
@@ -40,7 +41,14 @@ export const PLATFORMS = [
 ];
 
 const stairTop = (stairs, i) => stairs.y - (i + 1) * STAIR_RISE;
-const platformAt = (land, x) => land.find(p => x >= p.start && x < p.end)?.y ?? null;
+const isCut = (craters, shafts, x, y) => removedAt(craters, x, y) || dugAt(shafts, x, y);
+const covers = (p, x) => x >= p.start && x < p.end;
+
+export function solidAt(stairs, x, y, land, craters, shafts) {
+  if (y >= WORLD_HEIGHT || isCut(craters, shafts, x, y)) return false;
+  if (land.some(p => covers(p, x) && y >= p.y && y < (p.bottom ?? WORLD_HEIGHT))) return true;
+  return [...stairBricks(stairs)].some(brick => x >= brick.x && x < brick.x + BRICK && y === brick.y);
+}
 
 export function platesToCross(start, { gap, rise } = { gap: GAP, rise: GROUND_Y - LEDGE_Y }) {
   const horizontal = 1 + Math.ceil((gap[1] - start - BRICK) / STAIR_RUN);
@@ -57,11 +65,11 @@ export function* stairBricks(stairs) {
 }
 
 /** A thin horizontal plate overlaps the previous plate; there are no vertical connectors. */
-export function* stairRects(stairs, land = PLATFORMS, craters = []) {
+export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = []) {
   for (const { x, y } of stairBricks(stairs)) {
     for (let i = 0; i < BRICK;) {
-      const visible = offset => (platformAt(land, x + offset) ?? Infinity) >= y &&
-        !removedAt(craters, x + offset, y);
+      const visible = offset => !land.some(p => covers(p, x + offset) && p.y < y && y < (p.bottom ?? WORLD_HEIGHT)) &&
+        !isCut(craters, shafts, x + offset, y);
       if (!visible(i)) { i++; continue; }
       let end = i + 1;
       while (end < BRICK && visible(end)) end++;
@@ -72,19 +80,24 @@ export function* stairRects(stairs, land = PLATFORMS, craters = []) {
 }
 
 /** Top solid pixel in the single column directly below the center of the lemming. */
-export function surfaceAt(stairs, x, land = PLATFORMS, craters = []) {
+export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = [], fromY = -Infinity) {
   const footX = Math.floor(x);
-  let ground = platformAt(land, footX);
-  if (ground !== null && craters.length) {
-    while (ground < WORLD_HEIGHT && removedAt(craters, footX, ground)) ground++;
-    if (ground >= WORLD_HEIGHT) ground = null;
+  let ground = null;
+  for (const platform of land) {
+    if (!covers(platform, footX)) continue;
+    const bottom = platform.bottom ?? WORLD_HEIGHT;
+    // A suspended ledge is no longer a wall once below its underside.
+    if (platform.bottom !== undefined && fromY >= bottom) continue;
+    let top = platform.y;
+    while (top < bottom && isCut(craters, shafts, footX, top)) top++;
+    if (top < bottom && (ground === null || top < ground)) ground = top;
   }
   if (!stairs) return ground;
   const offset = stairs.dir === 1 ? footX - stairs.start : stairs.start - 1 - footX;
   for (let i = Math.min(stairs.count - 1, Math.floor(offset / STAIR_RUN)); i >= 0; i--) {
     if (offset - i * STAIR_RUN >= BRICK) break;
     const stair = stairTop(stairs, i);
-    if (!removedAt(craters, footX, stair)) return ground === null ? stair : Math.min(ground, stair);
+    if (!isCut(craters, shafts, footX, stair)) return ground === null ? stair : Math.min(ground, stair);
   }
   return ground;
 }

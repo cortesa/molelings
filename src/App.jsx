@@ -11,6 +11,7 @@ const TOOLS = [
   { id: 'build', name: 'Construir' },
   { id: 'block', name: 'Bloquear' },
   { id: 'blast', name: 'Explosión' },
+  { id: 'dig', name: 'Excavar' },
 ];
 function EffortMeter({ activity }) {
   const { action, factor } = activity;

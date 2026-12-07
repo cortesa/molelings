@@ -106,6 +106,19 @@ const block = ['right', 'center', 'left'].flatMap(look => [0, 1].map(bob => cell
   }
 })));
 
+const dig = [0, 1, 2].map(beat => cell(put => {
+  const lean = beat === 2 ? 2 : 1;
+  boot(put, 2, 11, 14, true);
+  boot(put, 8, 11, 14);
+  body(put, 3, 6 + lean);
+  head(put, 0, 1 + lean);
+  const tip = [7, 10, 12][beat];
+  put('sole', 10, tip - 3, 1, 4);
+  put('glove', 8, tip - 2, 3, 2);
+  put('rock', 9, tip + 1, 3, 2);
+  put('edge', 12, tip + 1, 1, 2);
+}));
+
 const fall = [0, 1].map(flail => cell(put => {
   boot(put, 2 + flail, 11, 14, true);
   boot(put, 8 - flail, 11, 13);
@@ -148,12 +161,12 @@ export const EXPLOSION_FRAMES = [0, 1, 2, 3].map(frame => cell(put => {
   }
 }));
 
-export const SPRITE_SHEETS = { walk, build, block, fall, impact };
+export const SPRITE_SHEETS = { walk, build, block, dig, fall, impact };
 
 export function spriteFrame(role, tick, id, work = 0, age = 0) {
   const frames = SPRITE_SHEETS[role === 'fuse' ? 'fall' : role] ?? walk;
   if (role === 'impact') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(age / 6)))];
-  if (role === 'build') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(work * frames.length)))];
+  if (role === 'build' || role === 'dig') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(work * frames.length)))];
   if (role === 'block') {
     const phase = (tick + id * 7) % 60;
     const look = phase < 24 ? 0 : phase < 30 ? 1 : phase < 54 ? 2 : 1;

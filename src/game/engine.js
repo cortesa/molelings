@@ -1,7 +1,8 @@
-import { BRICK, MAX_BRICKS, platesToCross, stairSpan, surfaceAt, WALK_STEP, WORLD_HEIGHT } from './terrain.js';
+import { BRICK, MAX_BRICKS, platesToCross, solidAt, stairSpan, surfaceAt, WALK_STEP, WORLD_HEIGHT } from './terrain.js';
 import { armBlast, BLAST_TICKS, detonate } from './nuke.js';
-import { actionSpeed, brickWorkPerTick } from './effort.js';
+import { actionSpeed, brickWorkPerTick, digWorkPerTick } from './effort.js';
 
+import { makeShaft } from './dig.js';
 import { RAVINE } from './levels.js';
 
 export const WIDTH = 320;
@@ -20,16 +21,17 @@ const FALL_CUE_THRESHOLD = 3; // logical pixels, independent of display scale
 export function createLevel(definition = RAVINE) {
   return {
     definition, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
-    tools: { ...definition.tools }, stairs: null, result: null, craters: [], nuke: false,
+    tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], nuke: false,
   };
 }
 
-const support = (level, x) => surfaceAt(level.stairs, x, level.definition.platforms, level.craters);
+const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.platforms, level.craters, level.shafts, y);
+const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms, level.craters, level.shafts);
 
 export function canAssign(level, agent, tool) {
   if (level.nuke || !agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
-  if (tool === 'build') return !level.stairs && support(level, agent.x) === agent.y;
-  if (tool === 'block' || tool === 'blast') return support(level, agent.x) === agent.y;
+  if (tool === 'build') return !level.stairs && support(level, agent.x, agent.y) === agent.y;
+  if (tool === 'block' || tool === 'blast' || tool === 'dig') return support(level, agent.x, agent.y) === agent.y;
   return false;
 }
 
@@ -46,6 +48,10 @@ export function assign(level, id, tool) {
     const total = Math.min(MAX_BRICKS, desired);
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
+  } else if (tool === 'dig') {
+    agent.role = 'dig';
+    agent.shaft = makeShaft(agent);
+    level.shafts.push(agent.shaft);
   } else if (tool === 'blast') {
     armBlast(agent, level.tick);
   } else {
@@ -71,14 +77,34 @@ function extendStairs(level) {
   }
 }
 
+function startFall(agent) {
+  agent.role = 'fall';
+  agent.fallFrom = agent.y;
+  delete agent.shaft;
+}
+
+function advanceDigger(level, agent) {
+  if (!hasRock(level, agent.x, agent.y)) {
+    startFall(agent);
+    return;
+  }
+  const shaft = agent.shaft;
+  shaft.work += digWorkPerTick();
+  if (shaft.work < 1) return;
+  shaft.work -= 1;
+  shaft.bottom = ++agent.y;
+  shaft.lastCut = level.tick;
+  if (!hasRock(level, agent.x, agent.y)) startFall(agent);
+}
+
 function advanceAgent(level, agent, blockers, emit) {
+  if (agent.role === 'dig') return advanceDigger(level, agent);
   if (agent.role === 'fuse') return;
   if (agent.role === 'block' || agent.role === 'armed') {
-    const floor = support(level, agent.x);
+    const floor = support(level, agent.x, agent.y);
     if (floor === null || floor > agent.y) {
       // Losing support is ordinary gravity, not blast damage.
-      agent.role = 'fall';
-      agent.fallFrom = agent.y;
+      startFall(agent);
     }
     return;
   }
@@ -89,7 +115,7 @@ function advanceAgent(level, agent, blockers, emit) {
   const stairs = level.stairs;
   if (agent.role === 'fall') {
     // Gravity is vertical: use the same x for both the fall and landing check.
-    const ground = support(level, agent.x);
+    const ground = support(level, agent.x, agent.y);
     const y = agent.y + FALL_SPEED;
     const landing = ground !== null && agent.y <= ground && y >= ground;
     const fallFrom = agent.fallFrom ?? agent.y;
@@ -129,7 +155,7 @@ function advanceAgent(level, agent, blockers, emit) {
   const distance = building ? (next - stairs.start) * stairs.dir : 0;
   if (building && stairs.count < stairs.total && distance >= stairSpan(stairs.count)) return;
 
-  const ground = support(level, next);
+  const ground = support(level, next, agent.y);
   if (next < 10 || next >= WIDTH || (ground !== null && ground < agent.y - WALK_STEP) ||
       blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
         Math.abs(b.y - (ground ?? agent.y)) < 10)) {
@@ -142,8 +168,7 @@ function advanceAgent(level, agent, blockers, emit) {
   }
   agent.x = next;
   if (ground === null || ground > agent.y + WALK_STEP) {
-    agent.role = 'fall';
-    agent.fallFrom = agent.y;
+    startFall(agent);
     return;
   }
   agent.y = ground;

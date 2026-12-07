@@ -1,6 +1,7 @@
 import { WIDTH, HEIGHT, firstEligible } from './engine.js';
 import { stairRects } from './terrain.js';
 import { paintBlast, paintCrater, paintFuse } from './blastArt.js';
+import { paintDigChips, paintShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
@@ -22,9 +23,10 @@ export function paint(ctx, level, tool) {
   const { platforms, seed, entrance, exit } = level.definition;
   paintCave(ctx, WIDTH, HEIGHT, platforms, seed);
   for (const crater of level.craters) paintCrater(rect, crater, WIDTH, HEIGHT);
+  for (const shaft of level.shafts) paintShaft(rect, shaft, WIDTH, HEIGHT);
   paintPortals(rect, level.tick, entrance, exit);
 
-  for (const slab of stairRects(level.stairs, platforms, level.craters)) rect('#aeb2b6', ...slab);
+  for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
     if (a === target) {
@@ -33,9 +35,10 @@ export function paint(ctx, level, tool) {
       rect('#c4ee61', a.x - 8, a.y + 2, 4, 1);
       rect('#c4ee61', a.x + 5, a.y + 2, 4, 1);
     }
-    const work = a.id === level.stairs?.builderId ? level.stairs.work : 0;
+    const work = a.role === 'dig' ? a.shaft.work : a.id === level.stairs?.builderId ? level.stairs.work : 0;
     paintLemming(rect, a, level.tick, work);
     paintFuse(rect, a, level.tick);
   }
+  for (const shaft of level.shafts) paintDigChips(rect, shaft, level.tick);
   for (const crater of level.craters) paintBlast(rect, crater, level.tick);
 }

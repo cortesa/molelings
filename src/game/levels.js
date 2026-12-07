@@ -20,7 +20,7 @@ export const TURN = {
     ]),
     ...profile(DROP_X, 320, 147, [[239, 248, 1], [255, 264, -1], [277, 287, 1], [299, 309, -1]]),
   ],
-  tools: { build: 0, block: 1, blast: 0 },
+  tools: { build: 0, block: 1, blast: 0, dig: 0 },
   releaseTicks: [1, 31, 61, 91, 121, 151, 181, 211],
   goal: 7,
   seconds: 13,
@@ -38,7 +38,7 @@ export const RAVINE = {
   exit: EXIT,
   platforms: PLATFORMS,
   crossing: { gap: GAP, rise: GROUND_Y - EXIT.y },
-  tools: { build: 1, block: 0, blast: 0 },
+  tools: { build: 1, block: 0, blast: 0, dig: 0 },
   releaseTicks: [1, 15, 99, 164, 229, 294, 359, 424],
   goal: 6,
   seconds: 45,
@@ -68,7 +68,7 @@ export const FISSURE = {
     ...crackedRock(172, 106),
     ...profile(182, 320, 115, [[206, 214, 1], [221, 229, -1], [243, 252, 1], [287, 301, -1]]),
   ],
-  tools: { build: 0, block: 0, blast: 1 },
+  tools: { build: 0, block: 0, blast: 1, dig: 0 },
   releaseTicks: [1, 150, 195, 240, 285, 330, 375, 420],
   goal: 7,
   seconds: 26,
@@ -91,15 +91,39 @@ export const DEEP_PASS = {
     ...crackedRock(220, EXIT.y),
     ...profile(230, 320, 112, [[240, 247, -1], [261, 267, 1], [300, 311, -1]]),
   ],
-  tools: { build: 1, block: 0, blast: 1 },
+  tools: { build: 1, block: 0, blast: 1, dig: 0 },
   releaseTicks: [1, 200, 245, 290, 335, 380, 425, 470],
   goal: 6,
   seconds: 34,
   seed: 417,
 };
 
-export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS];
+export const SHAFT = {
+  id: 'bajo-la-roca',
+  world: 'cave',
+  title: 'Bajo la roca',
+  lesson: 'Excavar',
+  hint: 'Aplica Excavar sobre la repisa, encima de la plataforma inferior. El topo abrirá un pozo para que todos bajen hacia la salida.',
+  boardLabel: 'La entrada está arriba. Bajo una repisa suspendida hay un suelo elevado y una salida a la derecha.',
+  entrance: { x: 85, y: 70, dir: 1 },
+  exit: { x: 186, y: 99, compact: true },
+  platforms: [
+    ...profile(43, 67, 66, [[47, 57, 1]]).map(p => ({ ...p, bottom: 83 })),
+    ...profile(67, 232, 70, [[72, 81, -1], [108, 116, 1], [131, 141, -1],
+      [157, 167, 1], [186, 200, -1], [210, 221, 1]]).map(p => ({ ...p, bottom: p.start < 200 ? 84 : 82 })),
+    ...profile(0, 52, 136, [[15, 23, -1], [35, 44, 1]]),
+    ...profile(52, 195, 99, [[62, 72, 1], [90, 101, -1], [115, 124, 1], [143, 151, -1], [192, 194, 1]]),
+    ...profile(195, 320, 136, [[205, 217, 1], [239, 251, -1], [267, 276, 1], [292, 306, -1]]),
+  ],
+  tools: { build: 0, block: 0, blast: 0, dig: 1 },
+  releaseTicks: [1, 44, 87, 130, 173, 216, 259, 302],
+  goal: 7,
+  seconds: 27,
+  seed: 561,
+};
+
+export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT];
 
 export function defaultSkill(level) {
-  return ['build', 'block', 'blast'].find(skill => level.tools[skill] > 0);
+  return ['build', 'block', 'blast', 'dig'].find(skill => level.tools[skill] > 0);
 }

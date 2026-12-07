@@ -9,6 +9,7 @@ import { currentEffort } from './effort.js';
 const SKILL_MESSAGES = {
   build: '¡Construcción iniciada!',
   block: 'Bloqueador asignado.',
+  dig: 'Excavación iniciada. El resto puede bajar por el pozo.',
   blast: 'Mecha encendida. El resto de los topos sigue en marcha.',
 };
 

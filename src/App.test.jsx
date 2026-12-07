@@ -91,6 +91,19 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(blast.disabled).toBe(true);
     expect(el.querySelector('.hint').textContent).toContain('Mecha encendida');
     expect(nuke.disabled).toBe(false);
+    await act(async () => panel.querySelector('[data-icon="pause"]').click());
+    await act(async () => {
+      levelPicker.value = 'bajo-la-roca';
+      levelPicker.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const dig = panel.querySelector('button[data-icon="dig"]');
+    expect(dig.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => el.querySelector('.board-cta').click());
+    await act(async () => { nextFrame(0); nextFrame(20); });
+    await act(async () => apply.click());
+    expect(dig.disabled).toBe(true);
+    expect(el.querySelector('.hint').textContent).toContain('Excavación iniciada');
+
   } finally {
     await act(async () => root.unmount());
     el.remove();

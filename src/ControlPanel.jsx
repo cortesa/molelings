@@ -16,7 +16,7 @@ export function ControlPanel({ skills, game }) {
   const panel = useRef(null);
   const surface = useRef(null);
   const { status, tool, view: { tools, available } } = game;
-  const { build, block, blast } = tools;
+  const { build, block, blast, dig } = tools;
   const canApply = (status === 'running' || status === 'paused') && available[tool];
 
   useLayoutEffect(() => {
@@ -57,7 +57,7 @@ export function ControlPanel({ skills, game }) {
     const observer = new ResizeObserver(draw);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [status, tool, build, block, blast, canApply]);
+  }, [status, tool, build, block, blast, dig, canApply]);
 
   return (
     <div ref={panel} className="control-panel">

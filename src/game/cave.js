@@ -36,10 +36,10 @@ function cliffInset(depth, seed) {
 }
 
 function createCaveRaster(width, height, land, seed) {
-  const floor = Array(width).fill(Infinity);
-  for (const { start, end, y } of land) for (let x = start; x < end; x++) floor[x] = y;
-  const fractures = Array(width).fill(false);
-  for (const { start, end, fractured } of land) if (fractured) fractures.fill(true, start, end);
+  const columns = Array.from({ length: width }, () => []);
+  for (const layer of land) for (let x = layer.start; x < layer.end; x++) columns[x].push(layer);
+  for (const col of columns) col.sort((a, b) => a.y - b.y);
+  const floor = columns.map(col => col[0]?.y ?? Infinity);
   const gaps = gapsIn(land);
   const cliffs = new Map();
   function addCliff(edge, direction, salt, base = Infinity) {
@@ -69,7 +69,9 @@ function createCaveRaster(width, height, land, seed) {
   function pixel(x, y) {
     const cliff = cliffs.get(x);
     const recessed = cliff && y < cliff.base && cliff.distance < cliffInset(y - cliff.y, cliff.seed);
-    const floorDepth = recessed ? -Infinity : y - floor[x];
+    const ground = columns[x].find(layer => y >= layer.y && y < (layer.bottom ?? height) &&
+      (!recessed || layer.y !== floor[x]));
+    const floorDepth = ground ? y - ground.y : -Infinity;
     const roofDepth = roof[x] - y;
     const side = Math.min(x, width - 1 - x);
     const wall = side < 2 + Math.floor(noise(y, x, 12, seed + 1) * 7);
@@ -77,9 +79,9 @@ function createCaveRaster(width, height, land, seed) {
       // Color is sampled on a coarser grid, but the mask still uses the exact level contour.
       const lx = x - x % ROCK_PIXEL, ly = y - y % ROCK_PIXEL;
       const lighting = floorDepth >= 0
-        ? 1.05 - Math.min(1.75, (ly - floor[x]) / 23)
+        ? 1.05 - Math.min(1.75, (ly - ground.y) / 23)
         : Math.min(0.65, (roof[x] - ly) / 13) - (roof[x] - ly < 4 ? 0.8 : 0);
-      if (fractures[x] && floorDepth >= 0 && floorDepth < 10 &&
+      if (ground?.fractured && floorDepth >= 0 && floorDepth < 10 &&
           (floorDepth < 2 || (Math.abs((x % 6) - 2) === Math.floor(floorDepth / 3)))) {
         return floorDepth < 2 ? '#f0b976' : '#572a20';
       }
@@ -179,28 +181,35 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
   hatch('#65503d', 34, entrance - 8, 3, 3);
 
   const x = exit.x + 2, y = exit.y;
+  // Shallow chambers use the same arch with a shorter cap.
+  const scale = exit.compact ? .56 : 1;
+  const arch = (color, x, top, w, h) => {
+    const row = y + Math.round((top - y) * scale);
+    const end = y + Math.round((top + h - y) * scale);
+    rect(color, x, row, w, Math.max(1, end - row));
+  };
   // Taller arch, with wider voussoirs around the same exit coordinate.
-  rect('#392925', x - 13, y - 17, 26, 17);
-  rect('#62524a', x - 11, y - 21, 22, 19);
-  rect('#8d7561', x - 8, y - 24, 16, 4);
-  rect('#b19876', x - 5, y - 25, 10, 2);
-  rect('#2b2729', x - 8, y - 16, 16, 16);
-  rect('#1a3935', x - 6, y - 15, 12, 15);
-  rect('#346b5f', x - 5, y - 14, 10, 3);
-  rect('#58412b', x - 6, y - 4, 12, 4);
-  rect('#d48639', x - 4, y - 1, 8, 1);
+  arch('#392925', x - 13, y - 17, 26, 17);
+  arch('#62524a', x - 11, y - 21, 22, 19);
+  arch('#8d7561', x - 8, y - 24, 16, 4);
+  arch('#b19876', x - 5, y - 25, 10, 2);
+  arch('#2b2729', x - 8, y - 16, 16, 16);
+  arch('#1a3935', x - 6, y - 15, 12, 15);
+  arch('#346b5f', x - 5, y - 14, 10, 3);
+  arch('#58412b', x - 6, y - 4, 12, 4);
+  arch('#d48639', x - 4, y - 1, 8, 1);
   for (const side of [-1, 1]) {
     const stone = side < 0 ? x - 13 : x + 7;
-    rect('#63514a', stone, y - 15, 6, 6);
-    rect('#92765e', stone + 1, y - 14, 2, 1);
-    rect('#3d312d', stone, y - 9, 6, 2);
-    rect('#786054', stone, y - 7, 6, 6);
-    rect('#9c8067', stone + 1, y - 6, 3, 1);
+    arch('#63514a', stone, y - 15, 6, 6);
+    arch('#92765e', stone + 1, y - 14, 2, 1);
+    arch('#3d312d', stone, y - 9, 6, 2);
+    arch('#786054', stone, y - 7, 6, 6);
+    arch('#9c8067', stone + 1, y - 6, 3, 1);
     const torch = x + side * 16;
-    rect('#6e4532', torch - 1, y - 16, 2, 11);
-    rect('#9d6f4a', torch, y - 14, 1, 7);
-    rect('#b6501a', torch - 2, y - 19, 4, 5);
-    rect('#f1a335', torch - 1, y - 21 - (Math.floor(tick / 13 + side + 1) % 2), 2, 6);
-    rect('#ffe185', torch, y - 17, 1, 2);
+    arch('#6e4532', torch - 1, y - 16, 2, 11);
+    arch('#9d6f4a', torch, y - 14, 1, 7);
+    arch('#b6501a', torch - 2, y - 19, 4, 5);
+    arch('#f1a335', torch - 1, y - 21 - (Math.floor(tick / 13 + side + 1) % 2), 2, 6);
+    arch('#ffe185', torch, y - 17, 1, 2);
   }
 }
