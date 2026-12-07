@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { assign, createLevel, firstEligible, LEVEL_SECONDS, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
+import { assign, createLevel, firstEligible, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
+import { defaultSkill, LEVELS } from './levels.js';
 import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
 import { currentEffort } from './effort.js';
@@ -11,17 +12,19 @@ const availability = level => ({
 
 const snapshot = level => ({
   saved: level.saved, lost: level.lost, leftBehind: level.leftBehind, tools: { ...level.tools },
-  seconds: Math.max(0, LEVEL_SECONDS - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
+  definition: level.definition,
+  seconds: Math.max(0, level.definition.seconds - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
   activity: currentEffort(level), available: availability(level),
 });
 
 export function useGame() {
   const level = useRef(null);
-  if (!level.current) level.current = createLevel();
+  if (!level.current) level.current = createLevel(LEVELS[0]);
   const canvas = useRef(null);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
-  const [tool, setTool] = useState('build');
+  const [tool, setTool] = useState(() => defaultSkill(LEVELS[0]));
+  const definition = view.definition;
   const [message, setMessage] = useState('');
   const [sound, setSound] = useState(readSoundPreference);
   const audio = useRef(null);
@@ -73,7 +76,7 @@ export function useGame() {
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [status, tool]);
+  }, [status, tool, definition]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -87,10 +90,10 @@ export function useGame() {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, []);
 
-  const reset = useCallback((next = 'ready', nextTool = 'build') => {
-    level.current = createLevel();
+  const reset = useCallback((next = 'ready', nextLevel = level.current.definition) => {
+    level.current = createLevel(nextLevel);
     setView(snapshot(level.current));
-    setTool(nextTool);
+    setTool(defaultSkill(nextLevel));
     setMessage('');
     setStatus(next);
   }, []);
@@ -108,7 +111,13 @@ export function useGame() {
     setMessage(tool === 'build' ? '¡Construcción iniciada!' : 'Bloqueador asignado.');
   }
 
-  return { canvas, status, view, tool, message, reset, applyToLeader, sound,
+  const levelNumber = LEVELS.indexOf(definition) + 1;
+  const hasNext = levelNumber < LEVELS.length;
+  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext,
+    selectLevel(id) {
+      const selected = LEVELS.find(candidate => candidate.id === id);
+      if (selected && selected !== definition) reset('ready', selected);
+    },
     unlockAudio() { if (sound) audio.current.unlock(); },
     toggleSound() {
       const next = !sound;
@@ -119,7 +128,8 @@ export function useGame() {
     },
     choose(next) { setTool(next); setMessage(''); },
     toggle() {
-      if (status === 'ready' || status === 'finished') reset('running', tool);
+      if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', LEVELS[levelNumber]);
+      else if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');
     },
   };

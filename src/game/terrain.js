@@ -11,7 +11,7 @@ export const stairSpan = count => count > 0 ? BRICK + (count - 1) * STAIR_RUN : 
 export const BUILD_ZONE_START = GAP[1] - stairSpan(MAX_BRICKS);
 
 // Features are authored as short runs so the collision and art use the same silhouette.
-function profile(start, end, y, features) {
+export function profile(start, end, y, features) {
   const segments = [];
   let x = start;
   for (const [from, to, dy] of features) {
@@ -37,11 +37,11 @@ export const PLATFORMS = [
 ];
 
 const stairTop = (stairs, i) => stairs.y - (i + 1) * STAIR_RISE;
-const platformAt = x => PLATFORMS.find(p => x >= p.start && x < p.end)?.y ?? null;
+const platformAt = (land, x) => land.find(p => x >= p.start && x < p.end)?.y ?? null;
 
-export function platesToCross(start) {
-  const horizontal = 1 + Math.ceil((GAP[1] - start - BRICK) / STAIR_RUN);
-  const vertical = Math.ceil((GROUND_Y - LEDGE_Y) / STAIR_RISE);
+export function platesToCross(start, { gap, rise } = { gap: GAP, rise: GROUND_Y - LEDGE_Y }) {
+  const horizontal = 1 + Math.ceil((gap[1] - start - BRICK) / STAIR_RUN);
+  const vertical = Math.ceil(rise / STAIR_RISE);
   return Math.max(horizontal, vertical);
 }
 
@@ -54,10 +54,10 @@ export function* stairBricks(stairs) {
 }
 
 /** A thin horizontal plate overlaps the previous plate; there are no vertical connectors. */
-export function* stairRects(stairs) {
+export function* stairRects(stairs, land = PLATFORMS) {
   for (const { x, y } of stairBricks(stairs)) {
     for (let i = 0; i < BRICK;) {
-      const visible = offset => (platformAt(x + offset) ?? Infinity) >= y;
+      const visible = offset => (platformAt(land, x + offset) ?? Infinity) >= y;
       if (!visible(i)) { i++; continue; }
       let end = i + 1;
       while (end < BRICK && visible(end)) end++;
@@ -68,9 +68,9 @@ export function* stairRects(stairs) {
 }
 
 /** Top solid pixel in the single column directly below the center of the lemming. */
-export function surfaceAt(stairs, x) {
+export function surfaceAt(stairs, x, land = PLATFORMS) {
   const footX = Math.floor(x);
-  const ground = platformAt(footX);
+  const ground = platformAt(land, footX);
   if (!stairs) return ground;
   const offset = stairs.dir === 1 ? footX - stairs.start : stairs.start - 1 - footX;
   const i = Math.min(stairs.count - 1, Math.floor(offset / STAIR_RUN));

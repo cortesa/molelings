@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { assign, createLevel, firstEligible, GOAL, LEVEL_SECONDS, step, TICKS_PER_SECOND, TOTAL } from './engine.js';
+import { assign, createLevel, firstEligible, GOAL, IMPACT_TICKS, LEVEL_SECONDS, MAX_SAFE_FALL, step, TICKS_PER_SECOND, TOTAL } from './engine.js';
 import { BRICK, BUILD_ZONE_START, GAP, MAX_BRICKS, STAIR_RISE, STAIR_RUN, stairBricks, stairSpan } from './terrain.js';
+import { RAVINE, TURN } from './levels.js';
 
 const advance = (level, limit, until = () => false) => {
   for (let i = 0; i < limit && !level.result && !until(); i++) step(level);
@@ -19,7 +20,7 @@ describe('El barranco', () => {
   });
 
   it('targets the leading eligible walker toward the exit, not a blocker ahead', () => {
-    const level = createLevel();
+    const level = createLevel({ ...RAVINE, tools: { build: 1, block: 1 } });
     level.crew = [
       { id: 1, x: 129, y: 116, dir: 1, role: 'block' },
       { id: 2, x: 127, y: 116, dir: 1, role: 'walk' },
@@ -192,10 +193,53 @@ describe('El barranco', () => {
   });
 
   it('makes a walker reverse at a blocker', () => {
-    const level = createLevel();
+    const level = createLevel({ ...RAVINE, tools: { build: 1, block: 1 } });
     advance(level, 50);
     expect(assign(level, 1, 'block')).toBe(true);
     advance(level, 150, () => level.crew.find(a => a.id === 2)?.dir === -1);
     expect(level.crew.find(a => a.id === 2)?.dir).toBe(-1);
   });
+});
+
+
+describe('Media vuelta', () => {
+  it('uses one blocker to turn the following seven back toward the exit', () => {
+    const level = createLevel(TURN);
+    advance(level, 150, () => level.crew[0]?.x >= 165);
+    expect(assign(level, 1, 'block')).toBe(true);
+    advance(level, 800, () => level.saved === TURN.goal);
+    expect(level.saved).toBe(7);
+    expect(level.lost).toBe(0);
+    expect(level.crew).toHaveLength(1);
+    expect(level.crew[0].role).toBe('block');
+    expect(level.result).toBeNull();
+    advance(level, 800);
+    expect(level.result).toBe('win');
+    expect(level.leftBehind).toBe(1);
+  });
+
+  it('shows a fatal impact on the lower shelf, with one loss event per topo', () => {
+    const level = createLevel(TURN), events = [];
+    while (!level.result && !level.crew.some(a => a.role === 'impact')) step(level, (...event) => events.push(event));
+    expect(level.crew[0]).toMatchObject({ role: 'impact', y: 147 });
+    expect(events).toContainEqual(['fall', 1]);
+    expect(events.filter(([kind, id]) => id === 1 && kind === 'lost')).toHaveLength(1);
+    expect(level.saved).toBe(0);
+    advance(level, IMPACT_TICKS);
+    expect(level.crew.some(a => a.id === 1)).toBe(false);
+    advance(level, 800);
+    expect(level.result).toBe('lose');
+    expect(level.lost).toBe(8);
+  });
+
+  it.each([[MAX_SAFE_FALL, 'walk'], [MAX_SAFE_FALL + 1, 'impact']])(
+    'resolves a %i-pixel fall as %s on landing', (drop, role) => {
+      const level = createLevel(TURN);
+      level.spawned = 1;
+      level.tick = 3;
+      level.crew = [{ id: 1, x: 230, y: 146, dir: 1, role: 'fall', fallFrom: 147 - drop }];
+      step(level);
+      expect(level.crew[0]).toMatchObject({ x: 230, y: 147, role });
+    },
+  );
 });

@@ -39,15 +39,22 @@ function createCaveRaster(width, height, land, seed) {
   for (const { start, end, y } of land) for (let x = start; x < end; x++) floor[x] = y;
   const gaps = gapsIn(land);
   const cliffs = new Map();
-  for (const { left, right } of gaps) {
-    for (const [edge, direction, salt] of [[left.end, -1, 21], [right.start, 1, 45]]) {
-      const rim = direction < 0 ? edge - 1 : edge;
-      for (let distance = 0; distance < 8; distance++) {
-        const col = rim + direction * distance;
-        if (!Number.isFinite(floor[col])) break;
-        cliffs.set(col, { y: floor[rim], distance, seed: seed + salt + edge });
-      }
+  function addCliff(edge, direction, salt, base = Infinity) {
+    const rim = direction < 0 ? edge - 1 : edge;
+    for (let distance = 0; distance < 8; distance++) {
+      const col = rim + direction * distance;
+      if (!Number.isFinite(floor[col])) break;
+      cliffs.set(col, { y: floor[rim], distance, seed: seed + salt + edge, base });
     }
+  }
+  for (const { left, right } of gaps) {
+    addCliff(left.end, -1, 21);
+    addCliff(right.start, 1, 45);
+  }
+  for (let i = 1; i < land.length; i++) {
+    const left = land[i - 1], right = land[i];
+    if (left.end !== right.start || Math.abs(left.y - right.y) < 8) continue;
+    addCliff(left.end, left.y < right.y ? -1 : 1, 34, Math.max(left.y, right.y));
   }
   const roof = Array.from(floor, (_, col) => {
     const x = col - col % ROCK_PIXEL;
@@ -58,7 +65,7 @@ function createCaveRaster(width, height, land, seed) {
 
   function pixel(x, y) {
     const cliff = cliffs.get(x);
-    const recessed = cliff && cliff.distance < cliffInset(y - cliff.y, cliff.seed, 8);
+    const recessed = cliff && y < cliff.base && cliff.distance < cliffInset(y - cliff.y, cliff.seed, 8);
     const floorDepth = recessed ? -Infinity : y - floor[x];
     const roofDepth = roof[x] - y;
     const side = Math.min(x, width - 1 - x);
@@ -140,28 +147,29 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
   ctx.drawImage(layer.canvas, 0, 0);
 }
 
-export function paintPortals(rect, tick) {
+export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT) {
   // Oversized wooden hatch, centered above the same spawn point.
-  const entrance = GROUND_Y - 9;
-  rect('#421b15', 11, entrance - 21, 33, 17);
-  rect('#672d1c', 12, entrance - 20, 31, 14);
-  rect('#b96b33', 13, entrance - 21, 29, 3);
-  rect('#eab45b', 14, entrance - 20, 27, 1);
-  rect('#17343a', 18, entrance - 16, 19, 9);
-  rect('#398184', 19, entrance - 15, 17, 2);
-  rect('#58a89e', 20, entrance - 15, 8, 1);
-  rect('#090a0d', 19, entrance - 9, 17, 5);
+  const entrance = spawn.y - 9;
+  const hatch = (color, x, ...bounds) => rect(color, x + spawn.x - 27, ...bounds);
+  hatch('#421b15', 11, entrance - 21, 33, 17);
+  hatch('#672d1c', 12, entrance - 20, 31, 14);
+  hatch('#b96b33', 13, entrance - 21, 29, 3);
+  hatch('#eab45b', 14, entrance - 20, 27, 1);
+  hatch('#17343a', 18, entrance - 16, 19, 9);
+  hatch('#398184', 19, entrance - 15, 17, 2);
+  hatch('#58a89e', 20, entrance - 15, 8, 1);
+  hatch('#090a0d', 19, entrance - 9, 17, 5);
   for (const column of [13, 38]) {
-    rect('#91441e', column, entrance - 18, 5, 19);
-    rect('#cf7d38', column, entrance - 17, 2, 16);
-    rect('#4e2416', column + 4, entrance - 16, 1, 16);
-    rect('#ecc170', column + 1, entrance - 14, 2, 1);
-    rect('#ecc170', column + 1, entrance - 4, 2, 1);
+    hatch('#91441e', column, entrance - 18, 5, 19);
+    hatch('#cf7d38', column, entrance - 17, 2, 16);
+    hatch('#4e2416', column + 4, entrance - 16, 1, 16);
+    hatch('#ecc170', column + 1, entrance - 14, 2, 1);
+    hatch('#ecc170', column + 1, entrance - 4, 2, 1);
   }
-  rect('#65503d', 18, entrance - 8, 3, 3);
-  rect('#65503d', 34, entrance - 8, 3, 3);
+  hatch('#65503d', 18, entrance - 8, 3, 3);
+  hatch('#65503d', 34, entrance - 8, 3, 3);
 
-  const x = EXIT.x + 2, y = EXIT.y;
+  const x = exit.x + 2, y = exit.y;
   // Taller arch, with wider voussoirs around the same exit coordinate.
   rect('#392925', x - 13, y - 17, 26, 17);
   rect('#62524a', x - 11, y - 21, 22, 19);

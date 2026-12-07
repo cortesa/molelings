@@ -25,3 +25,7 @@
   .screen { grid-row: span 2; align-self: start; max-width: min(100%, calc((100dvh - 8rem) * 2.05)); justify-self: center; width: 100%; }
   .hint { margin: 0; }
 }
+
+.level-picker { display: grid; min-width: 0; gap: .1rem; }
+.level-picker select { min-width: 0; max-width: 100%; color: #f9e1a2; background: #2b2034; border: 1px solid #735b80; font: bold .85rem ui-monospace, monospace; padding: .18rem; }
+.level-picker select:disabled { opacity: 1; }

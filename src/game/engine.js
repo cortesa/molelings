@@ -1,26 +1,33 @@
-import { BRICK, EXIT, GAP, GROUND_Y, MAX_BRICKS, platesToCross, stairSpan, surfaceAt, WALK_STEP } from './terrain.js';
+import { BRICK, MAX_BRICKS, platesToCross, stairSpan, surfaceAt, WALK_STEP } from './terrain.js';
 import { actionSpeed, brickWorkPerTick } from './effort.js';
+
+import { RAVINE } from './levels.js';
 
 export const WIDTH = 320;
 export const HEIGHT = 156;
 export { GAP } from './terrain.js';
-export const GOAL = 6;
-export const TOTAL = 8;
-export const LEVEL_SECONDS = 45;
+export const GOAL = RAVINE.goal;
+export const TOTAL = RAVINE.releaseTicks.length;
+export const LEVEL_SECONDS = RAVINE.seconds;
 export const TICKS_PER_SECOND = 60;
 export const STEP_MS = 1000 / TICKS_PER_SECOND;
-// Close first pair makes overtaking observable at the new construction pace.
-const RELEASE_TICKS = [1, 15, 99, 164, 229, 294, 359, 424];
+export const MAX_SAFE_FALL = 32; // logical pixels, measured from ledge to impact
+export const IMPACT_TICKS = 24;
 const FALL_SPEED = 1.65;
 
-export function createLevel() {
-  return { tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0, tools: { build: 1, block: 1 }, stairs: null, result: null };
+export function createLevel(definition = RAVINE) {
+  return {
+    definition, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
+    tools: { ...definition.tools }, stairs: null, result: null,
+  };
 }
+
+const support = (level, x) => surfaceAt(level.stairs, x, level.definition.platforms);
 
 export function canAssign(level, agent, tool) {
   if (!agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
-  if (tool === 'build') return !level.stairs && surfaceAt(level.stairs, agent.x) === agent.y;
-  if (tool === 'block') return surfaceAt(level.stairs, agent.x) === agent.y;
+  if (tool === 'build') return !level.stairs && support(level, agent.x) === agent.y;
+  if (tool === 'block') return support(level, agent.x) === agent.y;
   return false;
 }
 
@@ -31,7 +38,9 @@ export function assign(level, id, tool) {
     const { dir, y } = agent;
     // Begin at the builder's leading foot, with the first brick present even on pause.
     const start = dir === 1 ? Math.ceil(agent.x) : Math.floor(agent.x);
-    const desired = dir === 1 && start <= GAP[0] && y === GROUND_Y ? platesToCross(start) : MAX_BRICKS;
+    const { crossing, entrance } = level.definition;
+    const desired = crossing && dir === 1 && start <= crossing.gap[0] && y === entrance.y
+      ? platesToCross(start, crossing) : MAX_BRICKS;
     const total = Math.min(MAX_BRICKS, desired);
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
@@ -60,14 +69,27 @@ function extendStairs(level) {
 
 function advanceAgent(level, agent, blockers, emit) {
   if (agent.role === 'block') return;
+  if (agent.role === 'impact') {
+    if (level.tick - agent.impactTick >= IMPACT_TICKS) agent.role = 'lost';
+    return;
+  }
   const stairs = level.stairs;
   if (agent.role === 'fall') {
     // Gravity is vertical: use the same x for both the fall and landing check.
-    const ground = surfaceAt(stairs, agent.x);
+    const ground = support(level, agent.x);
     const y = agent.y + FALL_SPEED;
     if (ground !== null && agent.y <= ground && y >= ground) {
+      const fallHeight = ground - (agent.fallFrom ?? agent.y);
       agent.y = ground;
-      agent.role = 'walk';
+      delete agent.fallFrom;
+      if (fallHeight > MAX_SAFE_FALL) {
+        agent.role = 'impact';
+        agent.impactTick = level.tick;
+        level.lost++;
+        emit?.('lost', agent.id);
+      } else {
+        agent.role = 'walk';
+      }
     } else {
       agent.y = y;
       if (agent.y >= HEIGHT + 8) { agent.role = 'lost'; level.lost++; emit?.('lost', agent.id); }
@@ -81,7 +103,7 @@ function advanceAgent(level, agent, blockers, emit) {
   const distance = building ? (next - stairs.start) * stairs.dir : 0;
   if (building && stairs.count < stairs.total && distance >= stairSpan(stairs.count)) return;
 
-  const ground = surfaceAt(stairs, next);
+  const ground = support(level, next);
   if (next < 10 || next >= WIDTH || (ground !== null && ground < agent.y - WALK_STEP) ||
       blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
         Math.abs(b.y - (ground ?? agent.y)) < 10)) {
@@ -95,28 +117,31 @@ function advanceAgent(level, agent, blockers, emit) {
   agent.x = next;
   if (ground === null || ground > agent.y + WALK_STEP) {
     agent.role = 'fall';
+    agent.fallFrom = agent.y;
     emit?.('fall', agent.id);
     return;
   }
   agent.y = ground;
   if (building && distance >= stairSpan(stairs.count)) agent.role = 'walk';
-  if (agent.x >= EXIT.x && agent.y === EXIT.y) { agent.role = 'saved'; level.saved++; emit?.('rescue', agent.id); }
+  const exit = level.definition.exit;
+  if (Math.abs(agent.x - exit.x) < 1 && agent.y === exit.y) { agent.role = 'saved'; level.saved++; emit?.('rescue', agent.id); }
 }
 
 export function step(level, emit) {
   if (level.result) return;
   level.tick++;
-  if (level.tick === RELEASE_TICKS[level.spawned]) {
-    level.crew.push({ id: ++level.spawned, x: 27, y: GROUND_Y, dir: 1, role: 'walk' });
+  const { releaseTicks, entrance, goal, seconds } = level.definition;
+  if (level.tick === releaseTicks[level.spawned]) {
+    level.crew.push({ id: ++level.spawned, ...entrance, role: 'walk' });
     emit?.('spawn', level.spawned);
   }
   const blockers = level.crew.filter(a => a.role === 'block');
   extendStairs(level);
   for (const agent of level.crew) advanceAgent(level, agent, blockers, emit);
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
-  const unresolved = TOTAL - level.saved - level.lost;
-  if (unresolved === 0 || level.tick >= TICKS_PER_SECOND * LEVEL_SECONDS) {
+  const unresolved = releaseTicks.length - level.saved - level.lost;
+  if ((unresolved === 0 && !level.crew.some(a => a.role === 'impact')) || level.tick >= TICKS_PER_SECOND * seconds) {
     level.leftBehind = unresolved;
-    level.result = level.saved >= GOAL ? 'win' : 'lose';
+    level.result = level.saved >= goal ? 'win' : 'lose';
   }
 }

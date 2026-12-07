@@ -101,10 +101,31 @@ const fall = [0, 1].map(flail => cell(put => {
   head(put, 1, 1, true);
 }));
 
-export const SPRITE_SHEETS = { walk, build, block, fall };
+// Original, non-graphic impact: flattened overalls, a bouncing helmet and a dust puff.
+const impact = [0, 1, 2, 3].map(frame => cell(put => {
+  if (frame < 3) {
+    put('deep', frame, 13, 11 - frame, 2);
+    put('plum', 3, 12 + Math.min(frame, 1), 5, 1);
+    put('sole', 0, 14, 2, 1);
+  }
+  if (frame < 3) {
+    const x = 6 + frame * 2, y = [10, 7, 11][frame];
+    put('rim', x, y + 2, 4);
+    put('amber', x + 1, y, 3, 2);
+    put('lamp', x + 3, y + 1);
+  }
+  const spread = Math.min(6, 2 + frame * 2);
+  for (const direction of [-1, 1]) {
+    put(frame < 2 ? 'glove' : 'sole', CENTER + direction * spread, 12 - frame);
+    put('cuff', CENTER + direction * (spread - 1), 14 - frame);
+  }
+}));
 
-export function spriteFrame(role, tick, id, work = 0) {
+export const SPRITE_SHEETS = { walk, build, block, fall, impact };
+
+export function spriteFrame(role, tick, id, work = 0, age = 0) {
   const frames = SPRITE_SHEETS[role] ?? walk;
+  if (role === 'impact') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(age / 6)))];
   if (role === 'build') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(work * frames.length)))];
   const cadence = role === 'block' ? 22 : role === 'fall' ? 5 : 6;
   return frames[Math.floor(tick / cadence + id) % frames.length];
@@ -113,7 +134,7 @@ export function spriteFrame(role, tick, id, work = 0) {
 export function paintLemming(rect, agent, tick, work) {
   const left = Math.floor(agent.x) - CENTER;
   const top = Math.floor(agent.y) - SPRITE_HEIGHT;
-  for (const { color, x, y } of spriteFrame(agent.role, tick, agent.id, work)) {
+  for (const { color, x, y } of spriteFrame(agent.role, tick, agent.id, work, tick - (agent.impactTick ?? tick))) {
     const column = agent.dir === 1 ? x : SPRITE_WIDTH - 1 - x;
     rect(color, left + column, top + y, 1, 1);
   }

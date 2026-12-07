@@ -21,10 +21,10 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(panel.querySelector('canvas').getAttribute('aria-hidden')).toBe('true');
     const build = panel.querySelector('button[data-icon="build"]');
     const block = panel.querySelector('button[data-icon="block"]');
-    expect(build.getAttribute('aria-pressed')).toBe('true');
-    await act(async () => block.click());
+    const levelPicker = el.querySelector('select');
+    expect(levelPicker.value).toBe('media-vuelta');
     expect(block.getAttribute('aria-pressed')).toBe('true');
-    expect(build.getAttribute('aria-pressed')).toBe('false');
+    expect(build.disabled).toBe(true);
     expect(panel.querySelector('.apply').disabled).toBe(true);
     await act(async () => el.querySelector('.primary').click());
     expect(el.querySelector('.primary')?.textContent).toBe('Pausar');
@@ -40,6 +40,14 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     expect(block.disabled).toBe(true);
     expect(apply.disabled).toBe(true);
+    await act(async () => {
+      levelPicker.value = 'barranco';
+      levelPicker.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(build.getAttribute('aria-pressed')).toBe('true');
+    expect(build.disabled).toBe(false);
+    expect(block.disabled).toBe(true);
+    expect(el.querySelector('.primary').textContent).toBe('Jugar');
   } finally {
     await act(async () => root.unmount());
     el.remove();

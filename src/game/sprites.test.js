@@ -2,11 +2,11 @@ import { expect, it } from 'vitest';
 import { paintLemming, SPRITE_HEIGHT, SPRITE_SHEETS, SPRITE_WIDTH, spriteFrame } from './sprites.js';
 
 it('has distinct animated silhouettes for each action', () => {
-  for (const frames of Object.values(SPRITE_SHEETS)) {
+  for (const [role, frames] of Object.entries(SPRITE_SHEETS)) {
     expect(frames.length).toBeGreaterThan(1);
     expect(new Set(frames.map(frame => JSON.stringify(frame))).size).toBe(frames.length);
     for (const frame of frames) {
-      expect(Math.max(...frame.map(pixel => pixel.y))).toBe(SPRITE_HEIGHT - 1);
+      if (role !== 'impact') expect(Math.max(...frame.map(pixel => pixel.y))).toBe(SPRITE_HEIGHT - 1);
       expect(frame.every(({ x, y }) => x >= 0 && x < SPRITE_WIDTH && y >= 0 && y < SPRITE_HEIGHT)).toBe(true);
     }
   }

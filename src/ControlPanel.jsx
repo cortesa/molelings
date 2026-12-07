@@ -18,6 +18,7 @@ export function ControlPanel({ skills, game }) {
   const surface = useRef(null);
   const { status, tool, sound, view: { tools, available } } = game;
   const { build, block } = tools;
+  const mainLabel = status === 'finished' && game.view.result === 'win' && game.hasNext ? 'Siguiente nivel' : BUTTON[status];
   const canApply = (status === 'running' || status === 'paused') && available[tool];
 
   useLayoutEffect(() => {
@@ -72,7 +73,7 @@ export function ControlPanel({ skills, game }) {
         Aplicar al líder
       </Pad>
       <div className="panel-row" role="group" aria-label="Partida">
-        <Pad icon={status === 'running' ? 'pause' : 'play'} className="primary" onClick={game.toggle}>{BUTTON[status]}</Pad>
+        <Pad icon={status === 'running' ? 'pause' : 'play'} className="primary" onClick={game.toggle}>{mainLabel}</Pad>
         <Pad icon="reset" disabled={status === 'ready'} onClick={() => game.reset()}>Reiniciar</Pad>
       </div>
       <Pad icon={sound ? 'sound' : 'muted'} className="sound-pad"

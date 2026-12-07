@@ -18,10 +18,11 @@ export function paint(ctx, level, tool) {
     ctx.fillStyle = color;
     ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
   };
-  paintCave(ctx, WIDTH, HEIGHT);
-  paintPortals(rect, level.tick);
+  const { platforms, seed, entrance, exit } = level.definition;
+  paintCave(ctx, WIDTH, HEIGHT, platforms, seed);
+  paintPortals(rect, level.tick, entrance, exit);
 
-  for (const slab of stairRects(level.stairs)) rect('#aeb2b6', ...slab);
+  for (const slab of stairRects(level.stairs, platforms)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
     if (a.role === 'block') rect('#f2cf66', a.x - 4, a.y - SPRITE_HEIGHT - 4, 8, 2);
