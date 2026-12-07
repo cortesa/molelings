@@ -2,18 +2,7 @@ import { WIDTH, HEIGHT, firstEligible } from './engine.js';
 import { BUILD_ZONE_START, GAP, stairRects } from './terrain.js';
 import { paintCave, paintPortals } from './cave.js';
 
-const sprite = [
-  '  gggg  ',
-  ' gggggg ',
-  '  sgs   ',
-  '  sss   ',
-  '  bbb   ',
-  ' sb b   ',
-  '  bbbb  ',
-  '   bb   ',
-  '  w  w  ',
-];
-const colors = { g: '#71ef4e', s: '#ffcf9c', b: '#446ff5', w: '#c4e7fd' };
+import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
 export function paint(ctx, level, tool) {
   const rect = (color, x, y, w, h) => {
@@ -30,18 +19,14 @@ export function paint(ctx, level, tool) {
   for (const slab of stairRects(level.stairs)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
-    if (a.role === 'block') rect('#f2cf66', a.x - 4, a.y - 17, 8, 2);
+    if (a.role === 'block') rect('#f2cf66', a.x - 4, a.y - SPRITE_HEIGHT - 4, 8, 2);
     if (a === target) {
-      rect('#c4ee61', a.x - 7, a.y - 13, 4, 1);
-      rect('#c4ee61', a.x + 4, a.y - 13, 4, 1);
-      rect('#c4ee61', a.x - 7, a.y + 2, 4, 1);
-      rect('#c4ee61', a.x + 4, a.y + 2, 4, 1);
+      rect('#c4ee61', a.x - 8, a.y - SPRITE_HEIGHT - 2, 4, 1);
+      rect('#c4ee61', a.x + 5, a.y - SPRITE_HEIGHT - 2, 4, 1);
+      rect('#c4ee61', a.x - 8, a.y + 2, 4, 1);
+      rect('#c4ee61', a.x + 5, a.y + 2, 4, 1);
     }
-    const stride = a.role === 'block' ? 0 : (Math.floor(level.tick / 7) + a.id) % 2;
-    sprite.forEach((row, y) => [...row].forEach((c, i) => {
-      if (!colors[c]) return;
-      const x = a.dir === 1 ? i : 7 - i;
-      rect(a.role === 'build' && c === 'b' ? '#ef9d4e' : colors[c], a.x - 4 + x, a.y - 10 + y + (y === 8 && i > 4 ? stride : 0), 1, 1);
-    }));
+    const work = a.id === level.stairs?.builderId ? level.stairs.work : 0;
+    paintLemming(rect, a, level.tick, work);
   }
 }
