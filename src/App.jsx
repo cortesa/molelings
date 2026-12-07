@@ -26,7 +26,7 @@ export default function App() {
   const { status, view, tool } = game;
   const active = TOOLS.find(s => s.id === tool);
   return (
-    <main className="game">
+    <main className="game" onClickCapture={game.unlockAudio} onKeyDownCapture={game.unlockAudio}>
       <header className="heading">
         <p>PUZLE RETRO · PROTOTIPO TÁCTIL</p>
         <h1>React Lemmings</h1>

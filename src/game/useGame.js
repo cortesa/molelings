@@ -53,7 +53,6 @@ export function useGame() {
           const previousSaved = current.saved;
           const previousLost = current.lost;
           step(current, emit);
-          if (!current.result) audio.current.tick(current.tick);
           carry -= STEP_MS;
           if (current.tick % TICKS_PER_SECOND === 0 || current.result ||
               current.saved !== previousSaved || current.lost !== previousLost || current.stairs?.count !== previousBricks) {
@@ -78,6 +77,7 @@ export function useGame() {
 
   useEffect(() => {
     const onVisibilityChange = () => {
+      audio.current.setAudible(!document.hidden);
       if (document.hidden) {
         audio.current.setPlaying(false);
         setStatus(s => s === 'running' ? 'paused' : s);
@@ -109,6 +109,7 @@ export function useGame() {
   }
 
   return { canvas, status, view, tool, message, reset, applyToLeader, sound,
+    unlockAudio() { if (sound) audio.current.unlock(); },
     toggleSound() {
       const next = !sound;
       audio.current.setEnabled(next);
@@ -118,7 +119,6 @@ export function useGame() {
     },
     choose(next) { setTool(next); setMessage(''); },
     toggle() {
-      if (sound && status !== 'running') audio.current.unlock();
       if (status === 'ready' || status === 'finished') reset('running', tool);
       else setStatus(status === 'running' ? 'paused' : 'running');
     },

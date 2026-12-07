@@ -6,6 +6,15 @@ const LEAD = [
   64, 0, 68, 0, 71, 0, 74, 72, 71, 0, 68, 0, 64, 0, 0, 0,
 ];
 const BASS = [45, 41, 43, 40];
+const WAIT = [
+  69, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 64, 0, 0, 0,
+  69, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 65, 0, 0, 0,
+  71, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 67, 0, 0, 0,
+  68, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 64, 0, 0, 0,
+];
+const BEAT_SECONDS = 8 / 60;
+const LOOKAHEAD_SECONDS = .12;
+const FADE = .28; // A gain time constant; the mix settles in roughly one second.
 const EVENTS = {
   spawn: [['square', 76, 80, 0, .048, .17], ['triangle', 88, 88, .056, .07, .19]],
   rescue: [['triangle', 72, 72, 0, .12, .23], ['square', 76, 76, .07, .13, .11],
@@ -25,14 +34,18 @@ export function saveSoundPreference(enabled) {
 }
 
 export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
-  let context, music, effects, output;
-  let enabled = true, playing = false;
+  let context, actionBus, waitBus, effects, output, timer, nextBeat;
+  let beat = 0, enabled = true, playing = false, audible = true;
 
-  function configure() {
+  function setVolume() {
+    if (context) output.gain.setTargetAtTime(enabled && audible ? .7 : 0, context.currentTime, .02);
+  }
+
+  function mixTracks() {
     if (!context) return;
     const at = context.currentTime;
-    output.gain.setTargetAtTime(enabled ? .7 : 0, at, .012);
-    music.gain.setTargetAtTime(playing ? .29 : 0, at, .016);
+    actionBus.gain.setTargetAtTime(playing ? .29 : 0, at, FADE);
+    waitBus.gain.setTargetAtTime(playing ? 0 : .28, at, FADE);
   }
 
   function tone(bus, at, type, note, endNote, duration, amount) {
@@ -51,52 +64,81 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
     oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
   }
 
+  function schedule() {
+    if (!audible || context?.state !== 'running') return;
+    const now = context.currentTime;
+    if (nextBeat == null || nextBeat < now) nextBeat = now + .012;
+    while (nextBeat <= now + LOOKAHEAD_SECONDS) {
+      const t = nextBeat;
+      const root = BASS[Math.floor(beat / 16)];
+      const melody = LEAD[beat], echo = WAIT[beat];
+      if (melody) tone(actionBus, t, 'square', melody, melody, .1, .14);
+      if (beat % 4 === 0) {
+        const note = beat % 8 ? root + 7 : root;
+        tone(actionBus, t, 'triangle', note, note, .25, .27);
+        if (beat % 8 === 4) tone(actionBus, t, 'triangle', root + 24, root + 24, .12, .075);
+      }
+      if (echo) tone(waitBus, t, 'triangle', echo, echo, .29, .21);
+      if (beat % 8 === 0) {
+        tone(waitBus, t, 'triangle', root, root, .72, .24);
+        tone(waitBus, t, 'square', root + 19, root + 19, .45, .05);
+      }
+      beat = (beat + 1) % LEAD.length;
+      nextBeat += BEAT_SECONDS;
+    }
+  }
+
   return {
-    // Must run in the Jugar / Continuar / Activar sonido gesture on mobile.
+    // Bootstrap the shared musical clock from a real click or key press.
     unlock() {
       if (!enabled || !Audio) return;
       try {
         if (!context) {
           context = new Audio();
           output = context.createGain();
-          music = context.createGain();
+          actionBus = context.createGain();
+          waitBus = context.createGain();
           effects = context.createGain();
           effects.gain.value = .55;
-          music.gain.value = 0;
+          actionBus.gain.value = 0;
+          waitBus.gain.value = .28;
           output.gain.value = 0;
-          music.connect(output);
+          actionBus.connect(output);
+          waitBus.connect(output);
           effects.connect(output);
           output.connect(context.destination);
-          configure();
+          setVolume();
+          mixTracks();
+          timer = setInterval(schedule, 26);
         }
-        if (context.state !== 'running') context.resume()?.catch(() => {});
+        if (context.state !== 'running') context.resume()?.then(schedule, () => {});
+        else schedule();
       } catch { /* unavailable audio must never prevent play */ }
     },
-    setEnabled(value) { enabled = value; configure(); },
-    setPlaying(value) { playing = value; configure(); },
-    tick(tick) {
-      if (!enabled || !playing || context?.state !== 'running' || (tick - 1) % 8) return;
-      const beat = Math.floor((tick - 1) / 8) % LEAD.length;
-      const now = context.currentTime + .008;
-      const melody = LEAD[beat];
-      const root = BASS[Math.floor(beat / 16)];
-      if (melody) tone(music, now, 'square', melody, melody, .1, .14);
-      if (beat % 4 === 0) {
-        const note = beat % 8 ? root + 7 : root;
-        tone(music, now, 'triangle', note, note, .25, .27);
-        if (beat % 8 === 4) tone(music, now, 'triangle', root + 24, root + 24, .12, .075);
-      }
+    setEnabled(value) { enabled = value; setVolume(); },
+    setAudible(value) {
+      audible = value;
+      setVolume();
+      if (value) schedule();
+    },
+    setPlaying(value) {
+      if (playing === value) return;
+      playing = value;
+      mixTracks();
     },
     cue(event) {
-      if (!enabled || context?.state !== 'running') return;
+      if (!enabled || !audible || context?.state !== 'running') return;
       const now = context.currentTime + .008;
       for (const [type, start, end, delay, duration, volume] of EVENTS[event] ?? []) {
         tone(effects, now + delay, type, start, end, duration, volume);
       }
     },
     dispose() {
+      clearInterval(timer);
       context?.close()?.catch(() => {});
       context = undefined;
+      nextBeat = undefined;
+      beat = 0;
     },
   };
 }
