@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assign, createLevel, GOAL, pickAgent, step } from './engine.js';
+import { assign, createLevel, firstEligible, GOAL, pickAgent, step } from './engine.js';
 
 const advance = (level, limit, until = () => false) => {
   for (let i = 0; i < limit && !level.result && !until(); i++) step(level);
@@ -17,13 +17,24 @@ describe('El barranco', () => {
     expect(level.saved).toBe(GOAL);
   });
 
-  it('fails without a bridge and refuses to spend a build away from the edge', () => {
+  it('fails without a bridge and refuses to spend a build while the walker is facing away from the gap', () => {
     const level = createLevel();
     step(level);
+    level.crew[0].dir = -1;
     expect(assign(level, 1, 'build')).toBe(false);
     expect(level.tools.build).toBe(1);
     advance(level, 1600);
     expect(level.result).toBe('lose');
+  });
+
+  it('queues an early assignment and builds only on reaching the ledge', () => {
+    const level = createLevel();
+    step(level);
+    expect(assign(level, firstEligible(level, 'build').id, 'build')).toBe(true);
+    advance(level, 30);
+    expect(level.bridge.started).toBeNull();
+    advance(level, 1600);
+    expect(level.result).toBe('win');
   });
 
   it('makes a walker reverse at a blocker', () => {

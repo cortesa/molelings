@@ -9,27 +9,35 @@ export function createLevel() {
   return { tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, tools: { build: 1, block: 1 }, bridge: null, result: null };
 }
 
+export function canAssign(level, agent, tool) {
+  if (!agent || agent.role !== 'walk' || agent.y !== 116 || !level.tools[tool] || level.result) return false;
+  if (tool === 'build') return !level.bridge && agent.dir === 1 && agent.x < GAP[0];
+  if (tool === 'block') return agent.x < 108 || agent.x > 184;
+  return false;
+}
+
 export function assign(level, id, tool) {
   const agent = level.crew.find(a => a.id === id);
-  if (!agent || agent.role !== 'walk' || agent.y !== 116 || !level.tools[tool] || level.result) return false;
+  if (!canAssign(level, agent, tool)) return false;
   if (tool === 'build') {
-    // The bridge needs solid ground at this ledge and an agent facing the gap.
-    if (level.bridge || agent.dir !== 1 || agent.x < 102 || agent.x >= GAP[0]) return false;
-    level.bridge = { end: GAP[0], started: level.tick };
+    level.bridge = { end: GAP[0], started: null, builderId: id };
     agent.role = 'build';
-  } else if (tool === 'block') {
-    if (agent.x >= 108 && agent.x <= 184) return false;
+  } else {
     agent.role = 'block';
-  } else return false;
+  }
   level.tools[tool]--;
   return true;
 }
 
+export function firstEligible(level, tool) {
+  return level.crew.filter(agent => canAssign(level, agent, tool))
+    .reduce((first, agent) => !first || agent.x > first.x ? agent : first, null);
+}
+
 export function pickAgent(level, x, y, radius = 23, tool = null) {
-  const eligible = a => a.role === 'walk' && a.y === 116 && (tool !== 'build' ||
-    (!level.bridge && a.dir === 1 && a.x >= 102 && a.x < GAP[0]));
   const distance = a => Math.hypot(a.x - x, a.y - 7 - y);
-  return level.crew.filter(eligible).filter(a => distance(a) <= radius)
+  return level.crew.filter(a => tool ? canAssign(level, a, tool) : a.role === 'walk' && a.y === 116)
+    .filter(a => distance(a) <= radius)
     .sort((a, b) => distance(a) - distance(b) || b.x - a.x)[0];
 }
 
@@ -40,7 +48,13 @@ export function step(level) {
     level.crew.push({ id: ++level.spawned, x: 27, y: 116, dir: 1, role: 'walk' });
   }
   if (level.bridge) {
-    level.bridge.end = Math.min(188, GAP[0] + Math.floor((level.tick - level.bridge.started) / 5) * 4);
+    const bridge = level.bridge;
+    if (bridge.started === null && level.crew.some(a => a.id === bridge.builderId && a.x >= GAP[0] - 4)) {
+      bridge.started = level.tick;
+    }
+    if (bridge.started !== null) {
+      bridge.end = Math.min(188, GAP[0] + Math.floor((level.tick - bridge.started) / 5) * 4);
+    }
   }
   const blockers = level.crew.filter(a => a.role === 'block');
   for (const agent of level.crew) {

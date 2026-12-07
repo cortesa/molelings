@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { assign, createLevel, HEIGHT, pickAgent, STEP_MS, step, WIDTH } from './engine.js';
+import { assign, createLevel, firstEligible, STEP_MS, step } from './engine.js';
 import { paint } from './paint.js';
+import { finishTap, makeTap } from './pointer.js';
 
 const snapshot = level => ({
   saved: level.saved, lost: level.lost, tools: { ...level.tools },
@@ -11,6 +12,7 @@ export function useGame() {
   const level = useRef(null);
   if (!level.current) level.current = createLevel();
   const canvas = useRef(null);
+  const tap = useRef(null);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
   const [tool, setTool] = useState('build');
@@ -51,31 +53,48 @@ export function useGame() {
 
   const reset = useCallback((next = 'ready') => {
     level.current = createLevel();
+    tap.current = null;
     setView(snapshot(level.current));
     setTool('build');
     setMessage('');
     setStatus(next);
   }, []);
 
-  function interact(event) {
-    if (status !== 'running' && status !== 'paused') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) * WIDTH / bounds.width;
-    const y = (event.clientY - bounds.top) * HEIGHT / bounds.height;
+  const canInteract = status === 'running' || status === 'paused';
+
+  function activate(targetId) {
+    if (!canInteract || targetId === undefined) return;
     const current = level.current;
-    const target = pickAgent(current, x, y, 23, tool);
-    if (!target || !assign(current, target.id, tool)) {
-      if (tool === 'build' && !current.bridge) setMessage('Espera a que uno llegue a la flecha.');
-      return;
-    }
+    if (!assign(current, targetId, tool)) return;
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paint(ctx, current, tool);
     setView(snapshot(current));
-    setMessage(tool === 'build' ? '¡Puente en marcha!' : 'Bloqueador asignado.');
+    setMessage(tool === 'build' ? '¡Constructor asignado! Empezará al llegar al borde.' : 'Bloqueador asignado.');
   }
 
-  return { canvas, status, view, tool, message, interact, reset,
-    choose(next) { setTool(next); setMessage(''); },
+  return { canvas, status, view, tool, message, reset,
+    assignFirst() {
+      const first = firstEligible(level.current, tool);
+      if (first) activate(first.id);
+      else if (canInteract) setMessage('Espera a que salga un lemming disponible.');
+    },
+    pointer: {
+      onPointerDown(event) {
+        if (canInteract && event.button === 0 && event.isPrimary !== false) {
+          tap.current = makeTap(event, level.current, tool);
+        }
+      },
+      onPointerUp(event) {
+        if (!tap.current || tap.current.id !== event.pointerId) return;
+        const id = finishTap(tap.current, event);
+        tap.current = null;
+        activate(id);
+      },
+      onPointerCancel(event) {
+        if (tap.current?.id === event.pointerId) tap.current = null;
+      },
+    },
+    choose(next) { tap.current = null; setTool(next); setMessage(''); },
     toggle() {
       if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');

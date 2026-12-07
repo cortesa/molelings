@@ -14,8 +14,9 @@ The app uses React 19, Vite for development and production builds, and Vitest wi
 
 ## Mobile prototype
 
-The first level, El barranco, uses original procedural pixel art. Choose a skill and tap a lemming; pause to assign a skill without time pressure. Save six of eight to win.
+The first level, El barranco, uses original procedural pixel art. Choose a skill and tap near a lemming, or use the button to assign it to the first eligible walker. You can queue a builder early; it starts at the ledge. Pause to assign a skill without time pressure. Save six of eight to win.
 
 - `src/game/engine.js` owns the deterministic simulation and skill rules.
 - `src/game/paint.js` draws the scene and sprites on a low-resolution canvas.
-- `src/game/useGame.js` handles timing, pointer coordinates and React state.
+- `src/game/pointer.js` handles tap tolerance and locks the target on touch-down.
+- `src/game/useGame.js` coordinates timing, input and React state.

@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, GAP } from './engine.js';
+import { WIDTH, HEIGHT, GAP, firstEligible } from './engine.js';
 
 const sprite = [
   '  gggg  ',
@@ -82,10 +82,14 @@ export function paint(ctx, level, tool) {
       rect('#68434a', x, 119, 1, 2);
     }
   }
+  const target = firstEligible(level, tool);
   for (const a of level.crew) {
     if (a.role === 'block') rect('#f2cf66', a.x - 4, a.y - 17, 8, 2);
-    if (tool === 'build' && !level.bridge && a.role === 'walk' && a.dir === 1 && a.x >= 102 && a.x < GAP[0]) {
-      rect('#c4ee61', a.x - 6, a.y + 2, 12, 1);
+    if (a === target) {
+      rect('#c4ee61', a.x - 7, a.y - 13, 4, 1);
+      rect('#c4ee61', a.x + 4, a.y - 13, 4, 1);
+      rect('#c4ee61', a.x - 7, a.y + 2, 4, 1);
+      rect('#c4ee61', a.x + 4, a.y + 2, 4, 1);
     }
     const stride = a.role === 'block' ? 0 : (Math.floor(level.tick / 7) + a.id) % 2;
     sprite.forEach((row, y) => [...row].forEach((c, i) => {

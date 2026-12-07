@@ -4,7 +4,7 @@ import { useGame } from './game/useGame.js';
 import './App.css';
 
 const TOOLS = [
-  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Toca un lemming cerca de la flecha para tender un puente.' },
+  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Toca cerca de un lemming: empezará el puente al llegar al borde.' },
   { id: 'block', name: 'Bloquear', symbol: '▉', hint: 'Toca un lemming para que haga girar al resto. No se moverá de ahí.' },
 ];
 const BUTTON = { ready: 'Jugar', running: 'Pausar', paused: 'Continuar', finished: 'Jugar otra vez' };
@@ -36,7 +36,7 @@ export default function App() {
           <span>TIEMPO <strong>{view.seconds}s</strong></span>
         </div>
         <div className="screen">
-          <canvas ref={game.canvas} width={WIDTH} height={HEIGHT} onPointerUp={game.interact}
+          <canvas ref={game.canvas} width={WIDTH} height={HEIGHT} {...game.pointer}
             aria-label="Barranco: entrada a la izquierda y salida a la derecha" />
           {(status === 'ready' || status === 'finished') && (
             <div className="screen-note" role="status">
@@ -49,6 +49,9 @@ export default function App() {
           {TOOLS.map(skill => <SkillButton key={skill.id} skill={skill} selected={skill.id === tool}
             count={view.tools[skill.id]} onSelect={game.choose} />)}
         </div>
+        <button type="button" className="assist" disabled={status === 'ready' || status === 'finished' || !view.tools[tool]} onClick={game.assignFirst}>
+          {tool === 'build' ? 'Construir con el primero' : 'Bloquear con el primero'}
+        </button>
         <p className="hint" aria-live="polite">{game.message || active.hint}</p>
         <div className="actions">
           <button type="button" className="primary" onClick={game.toggle}>{BUTTON[status]}</button>
