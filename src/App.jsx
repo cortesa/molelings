@@ -2,24 +2,13 @@ import React from 'react';
 import { GOAL, HEIGHT, TOTAL, WIDTH } from './game/engine.js';
 import { useGame } from './game/useGame.js';
 import { DISPLAY_SCALE } from './game/paint.js';
+import { ControlPanel } from './ControlPanel.jsx';
 import './App.css';
 
 const TOOLS = [
-  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Para cruzar, asigna Construir a un personaje cerca del borde y mirando hacia el barranco.' },
-  { id: 'block', name: 'Bloquear', symbol: '▉', hint: 'Toca un lemming para que haga girar al resto. No se moverá de ahí.' },
+  { id: 'build', name: 'Construir', hint: 'Para cruzar, asigna Construir a un personaje cerca del borde y mirando hacia el barranco.' },
+  { id: 'block', name: 'Bloquear', hint: 'Toca un lemming para que haga girar al resto. No se moverá de ahí.' },
 ];
-const BUTTON = { ready: 'Jugar', running: 'Pausar', paused: 'Continuar', finished: 'Jugar otra vez' };
-
-function SkillButton({ skill, selected, count, onSelect }) {
-  return (
-    <button className="skill" type="button" aria-pressed={selected} disabled={!count} onClick={() => onSelect(skill.id)}>
-      <span className="skill-icon" aria-hidden="true">{skill.symbol}</span>
-      <span>{skill.name}</span>
-      <span className="count" aria-label={count + ' disponibles'}>{count}</span>
-    </button>
-  );
-}
-
 function EffortMeter({ activity }) {
   const { action, factor } = activity;
   const speed = factor.toLocaleString('es-ES', { maximumFractionDigits: 2 });
@@ -59,18 +48,8 @@ export default function App() {
           )}
           {status === 'paused' && <span className="paused">PAUSA</span>}
         </div>
-        <div className="tools" aria-label="Habilidades">
-          {TOOLS.map(skill => <SkillButton key={skill.id} skill={skill} selected={skill.id === tool}
-            count={view.tools[skill.id]} onSelect={game.choose} />)}
-        </div>
-        <button type="button" className="assist" disabled={status === 'ready' || status === 'finished' || !view.tools[tool]} onClick={game.assignFirst}>
-          {tool === 'build' ? 'Construir con el primero' : 'Bloquear con el primero'}
-        </button>
+        <ControlPanel skills={TOOLS} game={game} />
         <p className="hint" aria-live="polite">{game.message || active.hint}</p>
-        <div className="actions">
-          <button type="button" className="primary" onClick={game.toggle}>{BUTTON[status]}</button>
-          <button type="button" className="secondary" disabled={status === 'ready'} onClick={() => game.reset()}>Reiniciar</button>
-        </div>
       </section>
       <p className="foot">
         {view.saved >= GOAL && status !== 'finished'

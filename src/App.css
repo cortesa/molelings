@@ -10,21 +10,11 @@
 .effort meter { width: 100%; height: .75rem; accent-color: #e6b066; }
 .effort span { color: #f9e1a2; font-family: ui-monospace, monospace; }
 .screen { position: relative; border: 2px solid #100c19; background: #15152c; }
-canvas { display: block; width: 100%; aspect-ratio: 320 / 156; image-rendering: pixelated; touch-action: manipulation; cursor: crosshair; }
+.screen canvas { display: block; width: 100%; aspect-ratio: 320 / 156; image-rendering: pixelated; touch-action: manipulation; cursor: crosshair; }
 .screen-note, .paused { position: absolute; pointer-events: none; color: #f7e6ac; background: #151025eb; border: 1px solid #d6bd78; font: bold clamp(.84rem, 3.8vw, 1.3rem) ui-monospace, monospace; padding: .45rem .65rem; }
 .screen-note { inset: 12% auto auto 50%; transform: translateX(-50%); white-space: nowrap; }
 .paused { right: .5rem; top: .5rem; }
-.tools, .actions { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
-.tools { margin-top: .55rem; }
-button { min-height: 48px; border: 2px solid #716087; color: #f5eefe; background: #372b49; font-weight: 720; border-radius: 2px; touch-action: manipulation; cursor: pointer; }
-button:disabled { opacity: .63; cursor: default; }
-.skill { display: flex; align-items: center; justify-content: center; gap: .35rem; padding: .2rem .3rem; font-size: clamp(.82rem, 3.7vw, 1rem); }
-.skill[aria-pressed="true"] { border-color: #b7de71; background: #38482e; }
-.skill-icon { color: #edad69; }
-.count { font: bold .78rem ui-monospace, monospace; padding: .16rem .27rem; background: #180e23; }
-.assist { display: block; width: 100%; margin-top: .35rem; background: #293d32; border-color: #9db974; color: #e4f6c9; }
 .hint { color: #e4d8ec; min-height: 2.6em; margin: .36rem 0; font-size: .95rem; line-height: 1.3; }
-.primary { background: #c9ee85; color: #1d301a; border-color: #a4ce6c; }
 .foot { margin: .65rem 0 0; font-size: .83rem; color: #ccbde3; }
 @media (orientation: landscape) and (max-height: 550px) {
   .game { width: min(100%, 67rem); padding-top: .4rem; }
@@ -32,8 +22,6 @@ button:disabled { opacity: .63; cursor: default; }
   .heading p { display: none; }
   .cabinet { display: grid; grid-template-columns: minmax(0, 3fr) minmax(10rem, 1.05fr); gap: .35rem .65rem; }
   .stats, .effort { grid-column: 1 / -1; padding-bottom: 0; }
-  .screen { grid-row: span 4; align-self: start; max-width: min(100%, calc((100dvh - 8rem) * 2.05)); justify-self: center; width: 100%; }
-  .tools { margin: 0; grid-template-columns: 1fr; }
-  .actions { grid-template-columns: 1fr 1fr; }
-  .assist, .hint { margin: 0; }
+  .screen { grid-row: span 2; align-self: start; max-width: min(100%, calc((100dvh - 8rem) * 2.05)); justify-self: center; width: 100%; }
+  .hint { margin: 0; }
 }
