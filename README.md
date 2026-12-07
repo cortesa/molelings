@@ -18,6 +18,7 @@ The first level, El barranco, uses original procedural pixel art. Choose a skill
 
 - `src/game/engine.js` owns the deterministic simulation and skill rules.
 - `src/game/terrain.js` shares platform and 45° stair geometry between the simulation and the canvas. One-pixel horizontal plates overlap, with one pixel of rise and run per plate. Support is sampled in a single pixel column directly below the lemming. Walkers climb a one-pixel rise, turn at walls two pixels or higher, and fall vertically on descents greater than one pixel.
+- `src/game/cave.js` rasterizes and caches the reusable cave palette, terrain textures and portal artwork.
 - `src/game/paint.js` draws the scene and sprites on a low-resolution canvas.
 - `src/game/effort.js` defines one base speed and configurable task multipliers. Walking is ×1 and building is ×0.8; movement, brick placement and the HUD share that configuration. Falling uses independent vertical physics.
 - `src/game/pointer.js` handles tap tolerance and locks the target on touch-down.
