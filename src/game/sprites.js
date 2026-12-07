@@ -135,10 +135,10 @@ export const EXPLOSION_FRAMES = [0, 1, 2, 3].map(frame => cell(put => {
 export const SPRITE_SHEETS = { walk, build, block, fall, impact };
 
 export function spriteFrame(role, tick, id, work = 0, age = 0) {
-  const frames = SPRITE_SHEETS[role] ?? walk;
+  const frames = SPRITE_SHEETS[role === 'fuse' ? 'fall' : role] ?? walk;
   if (role === 'impact') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(age / 6)))];
   if (role === 'build') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(work * frames.length)))];
-  const cadence = role === 'block' ? 22 : role === 'fall' ? 5 : 6;
+  const cadence = role === 'block' ? 22 : (role === 'fall' || role === 'fuse') ? 5 : 6;
   return frames[Math.floor(tick / cadence + id) % frames.length];
 }
 

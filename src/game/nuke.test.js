@@ -56,3 +56,16 @@ it('counts down independently, staggers the blasts, then lets the particles fini
   expect(level.result).toBe('nuke');
   expect(level.spawned).toBe(2);
 });
+
+
+it('finishes every armed fuse even while the topos go over the fatal drop', () => {
+  const level = createLevel(TURN), events = [];
+  for (let i = 0; i < 101; i++) step(level);
+  const targetCount = level.spawned;
+  expect(armNuke(level)).toBe(true);
+  for (let i = 0; i < 400 && !level.result; i++) step(level, (...event) => events.push(event));
+  expect(level.craters).toHaveLength(targetCount);
+  expect(events.filter(([event]) => event === 'fall').length).toBeGreaterThan(0);
+  expect(events.filter(([event]) => event === 'lost')).toHaveLength(0);
+  expect(level.result).toBe('nuke');
+});

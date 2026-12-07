@@ -69,6 +69,7 @@ function extendStairs(level) {
 }
 
 function advanceAgent(level, agent, blockers, emit) {
+  if (agent.role === 'fuse') return;
   if (agent.role === 'block') {
     const floor = support(level, agent.x);
     if (floor === null || floor > agent.y) {
@@ -92,7 +93,9 @@ function advanceAgent(level, agent, blockers, emit) {
       const fallHeight = ground - (agent.fallFrom ?? agent.y);
       agent.y = ground;
       delete agent.fallFrom;
-      if (fallHeight > MAX_SAFE_FALL) {
+      if (fallHeight > MAX_SAFE_FALL && agent.nukeAt !== undefined) {
+        agent.role = 'fuse';
+      } else if (fallHeight > MAX_SAFE_FALL) {
         agent.role = 'impact';
         agent.impactTick = level.tick;
         level.lost++;
@@ -102,7 +105,12 @@ function advanceAgent(level, agent, blockers, emit) {
       }
     } else {
       agent.y = y;
-      if (agent.y >= HEIGHT + 8) { agent.role = 'lost'; level.lost++; emit?.('lost', agent.id); }
+      if (agent.nukeAt !== undefined && agent.y >= HEIGHT - 1) {
+        agent.y = HEIGHT - 1;
+        agent.role = 'fuse';
+      } else if (agent.y >= HEIGHT + 8) {
+        agent.role = 'lost'; level.lost++; emit?.('lost', agent.id);
+      }
     }
     return;
   }
