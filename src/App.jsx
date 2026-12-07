@@ -54,7 +54,7 @@ export default function App() {
             aria-label="Barranco: entrada abajo a la izquierda y salida en la plataforma elevada a la derecha" />
           {(status === 'ready' || status === 'finished') && (
             <div className="screen-note" role="status">
-              {view.result === 'win' ? '¡Nivel superado!' : view.result === 'lose' ? 'No llegaron suficientes' : 'Salva a ' + GOAL + ' de ' + TOTAL}
+              {view.result === 'win' ? `¡Nivel superado! ${view.saved}/${TOTAL}` : view.result === 'lose' ? `Rescatados: ${view.saved}/${TOTAL}` : 'Salva a ' + GOAL + ' de ' + TOTAL}
             </div>
           )}
           {status === 'paused' && <span className="paused">PAUSA</span>}
@@ -72,7 +72,11 @@ export default function App() {
           <button type="button" className="secondary" disabled={status === 'ready'} onClick={() => game.reset()}>Reiniciar</button>
         </div>
       </section>
-      <p className="foot">Objetivo: {GOAL} a salvo · {view.lost} perdidos</p>
+      <p className="foot">
+        {view.saved >= GOAL && status !== 'finished'
+          ? <span role="status">Meta cumplida. Quedan {TOTAL - view.saved - view.lost} por rescatar.</span>
+          : <>Objetivo: {GOAL} a salvo · {view.lost} perdidos{view.leftBehind > 0 && ` · ${view.leftBehind} sin rescatar`}</>}
+      </p>
     </main>
   );
 }

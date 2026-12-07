@@ -6,13 +6,15 @@ export const HEIGHT = 156;
 export { GAP } from './terrain.js';
 export const GOAL = 6;
 export const TOTAL = 8;
-export const STEP_MS = 1000 / 60;
+export const LEVEL_SECONDS = 45;
+export const TICKS_PER_SECOND = 60;
+export const STEP_MS = 1000 / TICKS_PER_SECOND;
 const SPAWN_INTERVAL = 65;
 const WALK_SPEED = 0.63;
 const FALL_SPEED = 1.65;
 
 export function createLevel() {
-  return { tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, tools: { build: 1, block: 1 }, stairs: null, result: null };
+  return { tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0, tools: { build: 1, block: 1 }, stairs: null, result: null };
 }
 
 export function canAssign(level, agent, tool) {
@@ -121,6 +123,9 @@ export function step(level) {
   extendStairs(level, blockers);
   for (const agent of level.crew) advanceAgent(level, agent, blockers);
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
-  if (level.saved >= GOAL) level.result = 'win';
-  else if (TOTAL - level.lost - blockers.length < GOAL || level.tick >= 60 * 45) level.result = 'lose';
+  const unresolved = TOTAL - level.saved - level.lost;
+  if (unresolved === 0 || level.tick >= TICKS_PER_SECOND * LEVEL_SECONDS) {
+    level.leftBehind = unresolved;
+    level.result = level.saved >= GOAL ? 'win' : 'lose';
+  }
 }
