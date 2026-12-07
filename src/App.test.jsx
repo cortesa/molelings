@@ -35,7 +35,15 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(block.getAttribute('aria-pressed')).toBe('true');
     const apply = panel.querySelector('.apply');
     expect(apply.disabled).toBe(true);
-    await act(async () => { nextFrame(0); nextFrame(20); });
+    await act(async () => {
+      for (let time = 0; time <= 2000; time += 50) nextFrame(time);
+    });
+    expect(apply.disabled).toBe(true);
+    expect(el.querySelector('.screen .board-nuke').disabled).toBe(true);
+    expect(el.querySelector('.stats').textContent).toContain('13s');
+    await act(async () => {
+      for (let time = 2050; time <= 2350; time += 50) nextFrame(time);
+    });
     expect(apply.disabled).toBe(false);
     await act(async () => panel.querySelector('[data-icon="pause"]').click());
     expect(el.querySelector('.paused')?.textContent).toBe('PAUSA');
@@ -86,7 +94,9 @@ it('selects and applies a skill to the leader without touching the board', async
     const blast = panel.querySelector('button[data-icon="blast"]');
     expect(blast.getAttribute('aria-pressed')).toBe('true');
     await act(async () => el.querySelector('.board-cta').click());
-    await act(async () => { nextFrame(0); nextFrame(20); });
+    await act(async () => {
+      for (let time = 0; time <= 2350; time += 50) nextFrame(time);
+    });
     await act(async () => apply.click());
     expect(blast.disabled).toBe(true);
     expect(el.querySelector('.hint').textContent).toContain('Mecha encendida');
@@ -99,7 +109,9 @@ it('selects and applies a skill to the leader without touching the board', async
     const dig = panel.querySelector('button[data-icon="dig"]');
     expect(dig.getAttribute('aria-pressed')).toBe('true');
     await act(async () => el.querySelector('.board-cta').click());
-    await act(async () => { nextFrame(0); nextFrame(20); });
+    await act(async () => {
+      for (let time = 0; time <= 2350; time += 50) nextFrame(time);
+    });
     await act(async () => apply.click());
     expect(dig.disabled).toBe(true);
     expect(el.querySelector('.hint').textContent).toContain('Excavación iniciada');

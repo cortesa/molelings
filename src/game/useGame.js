@@ -28,7 +28,7 @@ const snapshot = level => ({
 
 export function useGame() {
   const level = useRef(null);
-  if (!level.current) level.current = createLevel(LEVELS[0]);
+  if (!level.current) level.current = createLevel(LEVELS[0], { intro: true });
   const canvas = useRef(null);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
@@ -62,12 +62,13 @@ export function useGame() {
         const effects = new Set();
         const emit = event => effects.add(event);
         while (carry >= STEP_MS) {
+          const previousTick = current.tick;
           const previousBricks = current.stairs?.count;
           const previousSaved = current.saved;
           const previousLost = current.lost;
           step(current, emit);
           carry -= STEP_MS;
-          if (current.tick % TICKS_PER_SECOND === 0 || current.result ||
+          if ((current.tick !== previousTick && current.tick % TICKS_PER_SECOND === 0) || current.result ||
               current.saved !== previousSaved || current.lost !== previousLost || current.stairs?.count !== previousBricks) {
             changed = true;
           }
@@ -101,7 +102,7 @@ export function useGame() {
   }, []);
 
   const reset = useCallback((next = 'ready', nextLevel = level.current.definition) => {
-    level.current = createLevel(nextLevel);
+    level.current = createLevel(nextLevel, { intro: true });
     setView(snapshot(level.current));
     setTool(defaultSkill(nextLevel));
     setMessage('');

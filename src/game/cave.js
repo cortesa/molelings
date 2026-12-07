@@ -176,7 +176,7 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
   ctx.drawImage(layer.canvas, 0, 0);
 }
 
-export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, exitClosed = false) {
+export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, { exitClosed = false, hatchOpen = 1 } = {}) {
   // Oversized wooden hatch, centered above the same spawn point.
   const entrance = spawn.y - 9;
   const hatch = (color, x, ...bounds) => rect(color, x + spawn.x - 27, ...bounds);
@@ -188,6 +188,18 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
   hatch('#398184', 19, entrance - 15, 17, 2);
   hatch('#58a89e', 20, entrance - 15, 8, 1);
   hatch('#090a0d', 19, entrance - 9, 17, 5);
+  // Lift a slatted wooden gate behind the jambs, revealing the entrance from below.
+  const gateRows = Math.ceil(13 * (1 - hatchOpen));
+  for (let row = 0; row < gateRows; row++) {
+    const y = entrance - 17 + row;
+    const slat = (row + 13 - gateRows) % 4;
+    hatch(slat === 3 ? '#51261a' : slat === 0 ? '#b3764d' : '#895034', 18, y, 19, 1);
+    hatch('#563224', 20, y, 1, 1);
+    hatch('#563224', 34, y, 1, 1);
+  }
+  if (gateRows > 0) {
+    hatch('#d2985c', 19, entrance - 18 + gateRows, 17, 1);
+  }
   for (const column of [13, 38]) {
     hatch('#91441e', column, entrance - 18, 5, 19);
     hatch('#cf7d38', column, entrance - 17, 2, 16);

@@ -1,4 +1,4 @@
-import { WIDTH, HEIGHT, firstEligible } from './engine.js';
+import { WIDTH, HEIGHT, firstEligible, hatchOpening } from './engine.js';
 import { stairRects } from './terrain.js';
 import { paintBlast, paintCrater, paintFuse } from './blastArt.js';
 import { paintDigChips, paintShaft } from './dig.js';
@@ -24,7 +24,7 @@ export function paint(ctx, level, tool) {
   paintCave(ctx, WIDTH, HEIGHT, platforms, seed);
   for (const crater of level.craters) paintCrater(rect, crater, WIDTH, HEIGHT);
   for (const shaft of level.shafts) paintShaft(rect, shaft, WIDTH, HEIGHT);
-  paintPortals(rect, level.tick, entrance, exit, level.nuke);
+  paintPortals(rect, level.tick, entrance, exit, { exitClosed: level.nuke, hatchOpen: hatchOpening(level) });
 
   for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);

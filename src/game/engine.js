@@ -13,14 +13,21 @@ export const TOTAL = RAVINE.releaseTicks.length;
 export const LEVEL_SECONDS = RAVINE.seconds;
 export const TICKS_PER_SECOND = 60;
 export const STEP_MS = 1000 / TICKS_PER_SECOND;
+export const HATCH_WAIT_TICKS = 2 * TICKS_PER_SECOND;
+export const HATCH_OPEN_TICKS = 18;
+const HATCH_READY_TICK = HATCH_WAIT_TICKS + HATCH_OPEN_TICKS;
 export const MAX_SAFE_FALL = 32; // logical pixels, measured from ledge to impact
 export const IMPACT_TICKS = 24;
 const FALL_SPEED = 1.65;
 const FALL_CUE_THRESHOLD = 3; // logical pixels, independent of display scale
 
-export function createLevel(definition = RAVINE) {
+export function hatchOpening(level) {
+  return Math.max(0, Math.min(1, (level.introTick - HATCH_WAIT_TICKS) / HATCH_OPEN_TICKS));
+}
+
+export function createLevel(definition = RAVINE, { intro = false } = {}) {
   return {
-    definition, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
+    definition, introTick: intro ? 0 : HATCH_READY_TICK, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
     tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], nuke: false,
   };
 }
@@ -179,6 +186,10 @@ function advanceAgent(level, agent, blockers, emit) {
 
 export function step(level, emit) {
   if (level.result) return;
+  if (level.introTick < HATCH_READY_TICK) {
+    level.introTick++;
+    if (level.introTick < HATCH_READY_TICK) return;
+  }
   level.tick++;
   const { releaseTicks, entrance, goal, seconds } = level.definition;
   if (!level.nuke && level.tick === releaseTicks[level.spawned]) {
