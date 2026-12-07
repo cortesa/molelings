@@ -1,4 +1,4 @@
-import { EXIT, GAP, GROUND_Y, PLATFORMS } from './terrain.js';
+import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
 const cache = new WeakMap();
@@ -19,9 +19,36 @@ function noise(x, y, size, seed) {
   return upper * (1 - v) + lower * v;
 }
 
+function gapsIn(land) {
+  return land.slice(1).flatMap((right, i) => {
+    const left = land[i];
+    return left.end < right.start ? [{ left, right }] : [];
+  });
+}
+
+/** Recess the rock under each lip, not the walkable surface. */
+function cliffInset(depth, seed, height) {
+  if (depth < 3) return 0;
+  const row = 2 * Math.floor((depth - 3) / 2);
+  const relief = noise(row, 0, 12, seed) * 5 + noise(row, 2, 4, seed + 2) * 2;
+  return Math.min(height, 1 + Math.floor(relief));
+}
+
 function createCaveRaster(width, height, land, seed) {
   const floor = Array(width).fill(Infinity);
   for (const { start, end, y } of land) for (let x = start; x < end; x++) floor[x] = y;
+  const gaps = gapsIn(land);
+  const cliffs = new Map();
+  for (const { left, right } of gaps) {
+    for (const [edge, direction, salt] of [[left.end, -1, 21], [right.start, 1, 45]]) {
+      const rim = direction < 0 ? edge - 1 : edge;
+      for (let distance = 0; distance < 8; distance++) {
+        const col = rim + direction * distance;
+        if (!Number.isFinite(floor[col])) break;
+        cliffs.set(col, { y: floor[rim], distance, seed: seed + salt + edge });
+      }
+    }
+  }
   const roof = Array.from(floor, (_, col) => {
     const x = col - col % ROCK_PIXEL;
     const jagged = noise(x, 2, 13, seed) * 11 + noise(x, 3, 5, seed + 5) * 11;
@@ -30,7 +57,9 @@ function createCaveRaster(width, height, land, seed) {
   });
 
   function pixel(x, y) {
-    const floorDepth = y - floor[x];
+    const cliff = cliffs.get(x);
+    const recessed = cliff && cliff.distance < cliffInset(y - cliff.y, cliff.seed, 8);
+    const floorDepth = recessed ? -Infinity : y - floor[x];
     const roofDepth = roof[x] - y;
     const side = Math.min(x, width - 1 - x);
     const wall = side < 2 + Math.floor(noise(y, x, 12, seed + 1) * 7);
@@ -55,11 +84,11 @@ function createCaveRaster(width, height, land, seed) {
     return '#080707';
   }
 
-  return { roof, pixel };
+  return { roof, pixel, gaps };
 }
 
 function drawCave(rect, width, height, land, seed) {
-  const { roof, pixel } = createCaveRaster(width, height, land, seed);
+  const { roof, pixel, gaps } = createCaveRaster(width, height, land, seed);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width;) {
       const color = pixel(x, y);
@@ -81,9 +110,9 @@ function drawCave(rect, width, height, land, seed) {
     if (length > 8) rect(shades[0], x + 1, y + length - 2, 1, 3);
   }
 
-  for (let x = GAP[0]; x < GAP[1]; x++) {
-    rect(hash(x, 149, seed) > .5 ? '#74280f' : '#4b1a0d', x, height - 4, 1, 4);
-    if (x % 3 === 0) rect('#a84416', x, height - 4, 1, 1);
+  for (const { left, right } of gaps) for (let x = left.end - 1; x <= right.start; x++) {
+    const rubble = 1 + Math.floor(hash(x, 149, seed) * 5);
+    rect(hash(x, 151, seed) > .5 ? '#74280f' : '#4b1a0d', x, height - rubble, 1, rubble);
   }
 }
 

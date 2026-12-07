@@ -10,14 +10,30 @@ export const MAX_BRICKS = 16;
 export const stairSpan = count => count > 0 ? BRICK + (count - 1) * STAIR_RUN : 0;
 export const BUILD_ZONE_START = GAP[1] - stairSpan(MAX_BRICKS);
 
+// Features are authored as short runs so the collision and art use the same silhouette.
+function profile(start, end, y, features) {
+  const segments = [];
+  let x = start;
+  for (const [from, to, dy] of features) {
+    if (x < from) segments.push({ start: x, end: from, y });
+    segments.push({ start: from, end: to, y: y + dy });
+    x = to;
+  }
+  if (x < end) segments.push({ start: x, end, y });
+  return segments;
+}
+
 export const PLATFORMS = [
-  { start: 0, end: 20, y: GROUND_Y - 2 },
-  { start: 20, end: 46, y: GROUND_Y },
-  { start: 46, end: 62, y: GROUND_Y - 1 },
-  { start: 62, end: 78, y: GROUND_Y - 2 },
-  { start: 78, end: 94, y: GROUND_Y - 1 },
-  { start: 94, end: GAP[0], y: GROUND_Y },
-  { start: GAP[1], end: 320, y: LEDGE_Y },
+  ...profile(0, 20, GROUND_Y - 2, [[6, 12, 1]]),
+  ...profile(20, 46, GROUND_Y, [[32, 38, -1]]),
+  ...profile(46, 62, GROUND_Y - 1, [[53, 58, 1]]),
+  ...profile(62, 78, GROUND_Y - 2, [[69, 73, -1]]),
+  ...profile(78, 94, GROUND_Y - 1, [[83, 90, 1]]),
+  ...profile(94, GAP[0], GROUND_Y, [[105, 113, -1], [116, 120, 1]]),
+  ...profile(GAP[1], 320, LEDGE_Y, [
+    [164, 173, 1], [181, 188, -1], [202, 207, 1], [214, 225, -1],
+    [232, 245, 1], [250, 257, -1], [263, 270, 1], [298, 307, -1], [313, 318, 1],
+  ]),
 ];
 
 const stairTop = (stairs, i) => stairs.y - (i + 1) * STAIR_RISE;

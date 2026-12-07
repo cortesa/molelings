@@ -19,6 +19,14 @@ it('renders two-pixel rock clusters without shifting the one-pixel ground contou
     expect(['#405018', '#596b1b', '#788626', '#8e9530']).toContain(values.get(`${x},${y}`));
     expect(values.get(`${x},${y-1}`)).toBe('#080707');
   }
+  for (const [rim, direction] of [[GAP[0] - 1, -1], [GAP[1], 1]]) {
+    const top = surfaceAt(null, rim);
+    const notches = [4, 8, 12, 16, 20, 24].map(offset =>
+      Array.from({ length: 8 }, (_, n) => n)
+        .find(n => values.get(`${rim + n * direction},${top + offset}`) !== '#080707'));
+    expect(notches.every(n => n > 0)).toBe(true);
+    expect(new Set(notches).size).toBeGreaterThan(1);
+  }
 });
 
 it('draws the portal details on the integer pixel grid', () => {

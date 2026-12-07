@@ -53,3 +53,17 @@ it('doubles the display scale without changing the one-pixel logical plate', () 
   expect(ctx.imageSmoothingEnabled).toBe(false);
   expect(ops).toEqual([[132, 115, 4, 1]]);
 });
+
+it('keeps build selection visible without painting guides on an empty board', () => {
+  const calls = [];
+  const ctx = { fillRect(...rect) { calls.push([this.fillStyle, ...rect]); } };
+  const level = createLevel();
+  paint(ctx, level, 'build');
+  const build = calls.splice(0);
+  paint(ctx, level, 'block');
+  expect(calls.splice(0)).toEqual(build);
+
+  level.crew.push({ id: 1, x: 100, y: 116, dir: 1, role: 'walk' });
+  paint(ctx, level, 'build');
+  expect(calls.filter(([color]) => color === '#c4ee61')).toHaveLength(4);
+});

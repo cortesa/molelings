@@ -1,5 +1,5 @@
 import { WIDTH, HEIGHT, firstEligible } from './engine.js';
-import { BUILD_ZONE_START, GAP, stairRects } from './terrain.js';
+import { stairRects } from './terrain.js';
 import { paintCave, paintPortals } from './cave.js';
 
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
@@ -21,10 +21,6 @@ export function paint(ctx, level, tool) {
   paintCave(ctx, WIDTH, HEIGHT);
   paintPortals(rect, level.tick);
 
-  if (tool === 'build' && level.tools.build && !level.result) {
-    rect('#b9e768', BUILD_ZONE_START, 113, GAP[0] - BUILD_ZONE_START, 1);
-    rect('#e1ff9d', GAP[0] - 4, 111, 4, 1);
-  }
   for (const slab of stairRects(level.stairs)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
