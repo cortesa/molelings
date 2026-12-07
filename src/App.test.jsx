@@ -36,13 +36,13 @@ it('selects and applies a skill to the leader without touching the board', async
     const apply = panel.querySelector('.apply');
     expect(apply.disabled).toBe(true);
     await act(async () => {
-      for (let time = 0; time <= 2000; time += 50) nextFrame(time);
+      for (let time = 0; time <= 1000; time += 50) nextFrame(time);
     });
     expect(apply.disabled).toBe(true);
     expect(el.querySelector('.screen .board-nuke').disabled).toBe(true);
     expect(el.querySelector('.stats').textContent).toContain('13s');
     await act(async () => {
-      for (let time = 2050; time <= 2350; time += 50) nextFrame(time);
+      for (let time = 1050; time <= 1350; time += 50) nextFrame(time);
     });
     expect(apply.disabled).toBe(false);
     await act(async () => panel.querySelector('[data-icon="pause"]').click());
@@ -95,7 +95,7 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(blast.getAttribute('aria-pressed')).toBe('true');
     await act(async () => el.querySelector('.board-cta').click());
     await act(async () => {
-      for (let time = 0; time <= 2350; time += 50) nextFrame(time);
+      for (let time = 0; time <= 1350; time += 50) nextFrame(time);
     });
     await act(async () => apply.click());
     expect(blast.disabled).toBe(true);
@@ -110,7 +110,7 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(dig.getAttribute('aria-pressed')).toBe('true');
     await act(async () => el.querySelector('.board-cta').click());
     await act(async () => {
-      for (let time = 0; time <= 2350; time += 50) nextFrame(time);
+      for (let time = 0; time <= 1350; time += 50) nextFrame(time);
     });
     await act(async () => apply.click());
     expect(dig.disabled).toBe(true);

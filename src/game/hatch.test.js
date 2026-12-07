@@ -3,11 +3,11 @@ import { paintPortals } from './cave.js';
 import { createLevel, hatchOpening, HATCH_OPEN_TICKS, HATCH_WAIT_TICKS, step, TICKS_PER_SECOND } from './engine.js';
 import { TURN } from './levels.js';
 
-it('waits two seconds, then animates the hatch before spawning and starting the game clock', () => {
+it('waits one second, then animates the hatch before spawning and starting the game clock', () => {
   const level = createLevel(TURN, { intro: true }), events = [];
   const emit = (...event) => events.push(event);
   expect(hatchOpening(level)).toBe(0);
-  expect(HATCH_WAIT_TICKS / TICKS_PER_SECOND).toBe(2);
+  expect(HATCH_WAIT_TICKS / TICKS_PER_SECOND).toBe(1);
   for (let i = 0; i < HATCH_WAIT_TICKS; i++) step(level, emit);
   expect(level.tick).toBe(0);
   expect(hatchOpening(level)).toBe(0);
