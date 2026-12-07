@@ -1,10 +1,10 @@
 export const GROUND_Y = 116;
 export const LEDGE_Y = 103;
-export const GAP = [132, 168];
+export const GAP = [132, 156];
 export const EXIT = { x: 286, y: LEDGE_Y };
 export const BRICK = 4;
 export const WALK_STEP = 1;
-export const STAIR_RUN = 3;
+export const STAIR_RUN = 2;
 export const STAIR_RISE = 1;
 export const MAX_BRICKS = 16;
 export const stairSpan = count => count > 0 ? BRICK + (count - 1) * STAIR_RUN : 0;

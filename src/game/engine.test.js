@@ -40,14 +40,14 @@ describe('El barranco', () => {
     expect(second.x - first.x).toBe(STAIR_RUN * dir);
   });
 
-  it('advances three per pixel of rise with a shared column between plates', () => {
+  it('advances two per pixel of rise with two shared columns between plates', () => {
     const stairs = { start: 130, dir: 1, count: 8, y: 116 };
     const bricks = [...stairBricks(stairs)];
     for (let i = 1; i < bricks.length; i++) {
       const prev = bricks[i - 1], curr = bricks[i];
-      expect(curr.x - prev.x).toBe(3);
+      expect(curr.x - prev.x).toBe(2);
       expect(prev.y - curr.y).toBe(1);
-      expect(prev.x + BRICK - curr.x).toBe(1);
+      expect(prev.x + BRICK - curr.x).toBe(2);
     }
   });
 
