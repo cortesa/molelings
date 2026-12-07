@@ -102,16 +102,46 @@ describe('El barranco', () => {
     expect(level.leftBehind).toBe(0);
   });
 
+  it('walks smoothly up and down a one-pixel change in ground height', () => {
+    const level = createLevel();
+    level.spawned = 1;
+    level.tick = 3;
+    const climber = { id: 1, x: 45.8, y: 116, dir: 1, role: 'walk' };
+    const descender = { id: 2, x: 93.8, y: 115, dir: 1, role: 'walk' };
+    level.crew = [climber, descender];
+    step(level);
+    expect(climber).toMatchObject({ y: 115, dir: 1, role: 'walk' });
+    expect(climber.x).toBeGreaterThan(46);
+    expect(descender).toMatchObject({ y: 116, dir: 1, role: 'walk' });
+    expect(descender.x).toBeGreaterThan(94);
+  });
+
+  it('turns at a two-pixel rise and falls vertically off a two-pixel drop', () => {
+    const level = createLevel();
+    level.spawned = 1;
+    level.tick = 3;
+    const climber = { id: 1, x: 20.2, y: 116, dir: -1, role: 'walk' };
+    const descender = { id: 2, x: 19.8, y: 114, dir: 1, role: 'walk' };
+    level.crew = [climber, descender];
+    step(level);
+    expect(climber).toMatchObject({ x: 20.2, y: 116, dir: 1, role: 'walk' });
+    expect(descender).toMatchObject({ y: 114, dir: 1, role: 'fall' });
+    const edgeX = descender.x;
+    step(level);
+    expect(descender.x).toBe(edgeX);
+    expect(descender.y).toBeGreaterThan(114);
+  });
+
   it('lands vertically on solid terrain and resumes walking on the next step', () => {
     const level = createLevel();
     level.spawned = 1;
     level.tick = 3;
-    const walker = { id: 1, x: 90.5, y: 112, dir: -1, role: 'fall' };
+    const walker = { id: 1, x: 99.5, y: 112, dir: -1, role: 'fall' };
     level.crew = [walker];
     advance(level, 3);
-    expect(walker).toMatchObject({ x: 90.5, y: 116, role: 'walk' });
+    expect(walker).toMatchObject({ x: 99.5, y: 116, role: 'walk' });
     step(level);
-    expect(walker.x).toBeLessThan(90.5);
+    expect(walker.x).toBeLessThan(99.5);
   });
 
   it('reports lemmings still in the level when the timer expires', () => {

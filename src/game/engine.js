@@ -1,4 +1,4 @@
-import { BRICK, EXIT, GAP, GROUND_Y, MAX_BRICKS, platesToCross, stairSpan, surfaceAt } from './terrain.js';
+import { BRICK, EXIT, GAP, GROUND_Y, MAX_BRICKS, platesToCross, stairSpan, surfaceAt, WALK_STEP } from './terrain.js';
 import { actionSpeed, brickWorkPerTick } from './effort.js';
 
 export const WIDTH = 320;
@@ -89,7 +89,7 @@ function advanceAgent(level, agent, blockers) {
   if (building && stairs.count < stairs.total && distance >= stairSpan(stairs.count)) return;
 
   const ground = surfaceAt(stairs, next);
-  if (next < 10 || next >= WIDTH || (ground !== null && ground < agent.y - BRICK) ||
+  if (next < 10 || next >= WIDTH || (ground !== null && ground < agent.y - WALK_STEP) ||
       blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
         Math.abs(b.y - (ground ?? agent.y)) < 10)) {
     if (building) {
@@ -100,7 +100,7 @@ function advanceAgent(level, agent, blockers) {
     return;
   }
   agent.x = next;
-  if (ground === null || ground > agent.y + BRICK) {
+  if (ground === null || ground > agent.y + WALK_STEP) {
     agent.role = 'fall';
     return;
   }

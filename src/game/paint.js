@@ -44,12 +44,16 @@ export function paint(ctx, level, tool) {
     rect('#8c5937', start, y, end - start, 13);
     rect('#dcad61', start, y, end - start, 2);
     rect('#dffd74', start, y - 1, end - start, 1);
+    const detail = (color, x, yy, w, h) => {
+      const clipped = Math.min(w, end - x);
+      if (clipped > 0) rect(color, x, yy, clipped, h);
+    };
     for (let x = start; x < end; x += 8) {
       const n = Math.floor(x / 8);
-      rect('#829845', x, y + 2, 4, 2 + n % 3);
-      rect('#3f2a32', x + 1, y + 17 + n * 11 % 19, 5, 2);
-      rect('#a16b41', x + 3, y + 8 + n * 7 % 17, 3, 2);
-      if (y + 60 < HEIGHT) rect('#51323a', x + 2, y + 42 + n * 9 % 27, 4, 3);
+      detail('#829845', x, y + 2, 4, 2 + n % 3);
+      detail('#3f2a32', x + 1, y + 17 + n * 11 % 19, 5, 2);
+      detail('#a16b41', x + 3, y + 8 + n * 7 % 17, 3, 2);
+      if (y + 60 < HEIGHT) detail('#51323a', x + 2, y + 42 + n * 9 % 27, 4, 3);
     }
   }
   rect('#1a1725', GAP[0], 149, GAP[1] - GAP[0], 7);

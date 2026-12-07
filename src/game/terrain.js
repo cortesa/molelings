@@ -3,6 +3,7 @@ export const LEDGE_Y = 103;
 export const GAP = [132, 144];
 export const EXIT = { x: 286, y: LEDGE_Y };
 export const BRICK = 4;
+export const WALK_STEP = 1;
 export const STAIR_RUN = 1;
 export const STAIR_RISE = 1;
 export const MAX_BRICKS = 16;
@@ -10,7 +11,12 @@ export const stairSpan = count => count > 0 ? BRICK + (count - 1) * STAIR_RUN : 
 export const BUILD_ZONE_START = GAP[1] - stairSpan(MAX_BRICKS);
 
 export const PLATFORMS = [
-  { start: 0, end: GAP[0], y: GROUND_Y },
+  { start: 0, end: 20, y: GROUND_Y - 2 },
+  { start: 20, end: 46, y: GROUND_Y },
+  { start: 46, end: 62, y: GROUND_Y - 1 },
+  { start: 62, end: 78, y: GROUND_Y - 2 },
+  { start: 78, end: 94, y: GROUND_Y - 1 },
+  { start: 94, end: GAP[0], y: GROUND_Y },
   { start: GAP[1], end: 320, y: LEDGE_Y },
 ];
 
