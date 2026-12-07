@@ -37,6 +37,8 @@ function cliffInset(depth, seed, height) {
 function createCaveRaster(width, height, land, seed) {
   const floor = Array(width).fill(Infinity);
   for (const { start, end, y } of land) for (let x = start; x < end; x++) floor[x] = y;
+  const fractures = Array(width).fill(false);
+  for (const { start, end, fractured } of land) if (fractured) fractures.fill(true, start, end);
   const gaps = gapsIn(land);
   const cliffs = new Map();
   function addCliff(edge, direction, salt, base = Infinity) {
@@ -76,6 +78,10 @@ function createCaveRaster(width, height, land, seed) {
       const lighting = floorDepth >= 0
         ? 1.05 - Math.min(1.75, (ly - floor[x]) / 23)
         : Math.min(0.65, (roof[x] - ly) / 13) - (roof[x] - ly < 4 ? 0.8 : 0);
+      if (fractures[x] && floorDepth >= 0 && floorDepth < 10 &&
+          (floorDepth < 2 || (Math.abs((x % 6) - 2) === Math.floor(floorDepth / 3)))) {
+        return floorDepth < 2 ? '#f0b976' : '#572a20';
+      }
       if (floorDepth >= 0 && floorDepth <= 1 + Math.floor(hash(x, 4, seed) * 2)) {
         return ['#405018', '#596b1b', '#788626', '#8e9530'][Math.floor(hash(x, y, seed + 2) * 4)];
       }

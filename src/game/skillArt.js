@@ -14,6 +14,18 @@ const TURN_ARROW = [
   '..#......',
 ];
 
+const SPARK = [
+  '....#....',
+  '.#..#..#.',
+  '..#.#.#..',
+  '...###...',
+  '####.####',
+  '...###...',
+  '..#.#.#..',
+  '.#..#..#.',
+  '....#....',
+];
+
 const dim = color => {
   const values = color.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16));
   const luma = values[0] * .28 + values[1] * .6 + values[2] * .12;
@@ -23,6 +35,7 @@ const dim = color => {
 const sprites = {
   build: SPRITE_SHEETS.build[1],
   block: SPRITE_SHEETS.block[0],
+  blast: SPRITE_SHEETS.walk[0],
 };
 const mutedSprites = Object.fromEntries(Object.entries(sprites).map(([skill, pixels]) => [
   skill, pixels.map(({ color, ...point }) => ({ ...point, color: dim(color) })),
@@ -42,8 +55,8 @@ export function paintSkillArt(rect, skill, x, y, muted) {
       draw(muted ? '#494445' : '#617780', 15 + i * 2, 15 - i * 2, 5);
     }
   } else {
-    TURN_ARROW.forEach((row, dy) => [...row].forEach((pixel, dx) => {
-      if (pixel === '#') draw(muted ? '#776445' : '#ffc76d', 17 + dx, 5 + dy);
+    (skill === 'blast' ? SPARK : TURN_ARROW).forEach((row, dy) => [...row].forEach((pixel, dx) => {
+      if (pixel === '#') draw(muted ? '#776445' : skill === 'blast' && dy % 2 ? '#f8944f' : '#ffc76d', 17 + dx, 5 + dy);
     }));
   }
   return true;

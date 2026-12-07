@@ -1,5 +1,5 @@
 import { BRICK, MAX_BRICKS, platesToCross, stairSpan, surfaceAt, WALK_STEP, WORLD_HEIGHT } from './terrain.js';
-import { BLAST_TICKS, detonate } from './nuke.js';
+import { armBlast, BLAST_TICKS, detonate } from './nuke.js';
 import { actionSpeed, brickWorkPerTick } from './effort.js';
 
 import { RAVINE } from './levels.js';
@@ -28,7 +28,7 @@ const support = (level, x) => surfaceAt(level.stairs, x, level.definition.platfo
 export function canAssign(level, agent, tool) {
   if (level.nuke || !agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
   if (tool === 'build') return !level.stairs && support(level, agent.x) === agent.y;
-  if (tool === 'block') return support(level, agent.x) === agent.y;
+  if (tool === 'block' || tool === 'blast') return support(level, agent.x) === agent.y;
   return false;
 }
 
@@ -45,6 +45,8 @@ export function assign(level, id, tool) {
     const total = Math.min(MAX_BRICKS, desired);
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
+  } else if (tool === 'blast') {
+    armBlast(agent, level.tick);
   } else {
     agent.role = 'block';
   }
@@ -70,7 +72,7 @@ function extendStairs(level) {
 
 function advanceAgent(level, agent, blockers, emit) {
   if (agent.role === 'fuse') return;
-  if (agent.role === 'block') {
+  if (agent.role === 'block' || agent.role === 'armed') {
     const floor = support(level, agent.x);
     if (floor === null || floor > agent.y) {
       // Losing support is ordinary gravity, not blast damage.
@@ -93,8 +95,8 @@ function advanceAgent(level, agent, blockers, emit) {
       const fallHeight = ground - (agent.fallFrom ?? agent.y);
       agent.y = ground;
       delete agent.fallFrom;
-      if (fallHeight > MAX_SAFE_FALL && agent.nukeAt !== undefined) {
-        agent.role = 'fuse';
+      if (agent.blastAt !== undefined) {
+        detonate(level, agent, emit);
       } else if (fallHeight > MAX_SAFE_FALL) {
         agent.role = 'impact';
         agent.impactTick = level.tick;
@@ -105,7 +107,7 @@ function advanceAgent(level, agent, blockers, emit) {
       }
     } else {
       agent.y = y;
-      if (agent.nukeAt !== undefined && agent.y >= HEIGHT - 1) {
+      if (agent.blastAt !== undefined && agent.y >= HEIGHT - 1) {
         agent.y = HEIGHT - 1;
         agent.role = 'fuse';
       } else if (agent.y >= HEIGHT + 8) {
@@ -154,7 +156,7 @@ export function step(level, emit) {
     emit?.('spawn', level.spawned);
   }
   for (const agent of level.crew) {
-    if (agent.nukeAt !== undefined && level.tick >= agent.nukeAt && agent.role !== 'impact') {
+    if (agent.blastAt !== undefined && level.tick >= agent.blastAt && agent.role !== 'impact') {
       detonate(level, agent, emit);
     }
   }
@@ -170,7 +172,9 @@ export function step(level, emit) {
     }
     return;
   }
-  if ((unresolved === 0 && !level.crew.some(a => a.role === 'impact')) || level.tick >= TICKS_PER_SECOND * seconds) {
+  const activeBlast = level.crew.some(a => a.blastAt !== undefined) ||
+    level.craters.some(crater => level.tick - crater.tick < BLAST_TICKS);
+  if (!activeBlast && ((unresolved === 0 && !level.crew.some(a => a.role === 'impact')) || level.tick >= TICKS_PER_SECOND * seconds)) {
     level.leftBehind = unresolved;
     level.result = level.saved >= goal ? 'win' : 'lose';
   }

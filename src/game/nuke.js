@@ -28,12 +28,17 @@ export function removedAt(craters, x, y) {
   });
 }
 
+export function armBlast(agent, tick) {
+  agent.role = 'armed';
+  agent.blastAt = tick + FUSE_TICKS;
+}
+
 export function armNuke(level) {
   if (level.nuke || level.result) return false;
-  const targets = level.crew.filter(agent => ['walk', 'build', 'block', 'fall'].includes(agent.role));
+  const targets = level.crew.filter(agent => ['walk', 'build', 'block', 'fall', 'armed', 'fuse'].includes(agent.role));
   if (!targets.length) return false;
   targets.sort((a, b) => b.x - a.x || a.id - b.id);
-  targets.forEach((agent, i) => { agent.nukeAt = level.tick + FUSE_TICKS + i * STAGGER_TICKS; });
+  targets.forEach((agent, i) => { agent.blastAt ??= level.tick + FUSE_TICKS + i * STAGGER_TICKS; });
   level.nuke = true;
   return true;
 }

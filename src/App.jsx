@@ -10,6 +10,7 @@ import './App.css';
 const TOOLS = [
   { id: 'build', name: 'Construir' },
   { id: 'block', name: 'Bloquear' },
+  { id: 'blast', name: 'Explosión' },
 ];
 function EffortMeter({ activity }) {
   const { action, factor } = activity;

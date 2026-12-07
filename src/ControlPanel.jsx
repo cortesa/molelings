@@ -15,10 +15,9 @@ function Pad({ icon, children, className = '', illustrated = false, ...props }) 
 export function ControlPanel({ skills, game }) {
   const panel = useRef(null);
   const surface = useRef(null);
-  const { status, tool, view: { tools, available, canNuke, nuke } } = game;
-  const { build, block } = tools;
+  const { status, tool, view: { tools, available } } = game;
+  const { build, block, blast } = tools;
   const canApply = (status === 'running' || status === 'paused') && available[tool];
-  const nukeEnabled = (status === 'running' || status === 'paused') && canNuke;
 
   useLayoutEffect(() => {
     const container = panel.current;
@@ -46,7 +45,7 @@ export function ControlPanel({ skills, game }) {
           iconY: py(icon.top + icon.height / 2 - area.top) - (illustrated ? SKILL_ART_HEIGHT / 2 : 4),
           icon: icon.width ? button.dataset.icon : null,
           variant: button.disabled ? 'inactive' : (button.getAttribute('aria-pressed') === 'true' || button.classList.contains('apply'))
-            ? 'active' : button.classList.contains('primary') ? 'primary' : button.classList.contains('nuke-pad') ? 'warning' : 'stone',
+            ? 'active' : button.classList.contains('primary') ? 'primary' : 'stone',
         };
       });
       ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -58,7 +57,7 @@ export function ControlPanel({ skills, game }) {
     const observer = new ResizeObserver(draw);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [status, tool, build, block, canApply, nukeEnabled, nuke]);
+  }, [status, tool, build, block, blast, canApply]);
 
   return (
     <div ref={panel} className="control-panel">
@@ -73,10 +72,8 @@ export function ControlPanel({ skills, game }) {
       <Pad icon="apply" className="apply" disabled={!canApply} onClick={game.applyToLeader}>
         Aplicar al líder
       </Pad>
-      <div className="panel-row" role="group" aria-label="Partida">
+      <div className="panel-row match-row" role="group" aria-label="Partida">
         <Pad icon="pause" disabled={status !== 'running'} onClick={game.toggle}>Pausar</Pad>
-        <Pad icon="nuke" className="nuke-pad" disabled={!nukeEnabled} onClick={game.nuke}
-          aria-label="Nuke: abandonar la partida">{nuke && status !== 'finished' ? 'En cuenta atrás' : 'Nuke'}</Pad>
       </div>
     </div>
   );

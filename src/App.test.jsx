@@ -44,9 +44,27 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     expect(block.disabled).toBe(true);
     expect(apply.disabled).toBe(true);
-    const nuke = panel.querySelector('[data-icon="nuke"]');
+    const nuke = el.querySelector('.screen .board-nuke');
+    expect(nuke.disabled).toBe(false);
+    expect(panel.querySelector('[data-icon="nuke"]')).toBeNull();
+    const dialog = el.querySelector('dialog');
+    // jsdom has HTMLDialogElement but doesn't implement the modal methods.
+    dialog.showModal ??= () => { dialog.open = true; };
+    dialog.close ??= () => { dialog.open = false; };
+    await act(async () => nuke.click());
+    expect(dialog.open).toBe(true);
+    expect(document.activeElement).toBe(dialog.querySelector('button'));
+    expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
+    await act(async () => dialog.querySelector('button').click());
+    expect(dialog.open).toBe(false);
+    expect(el.querySelector('.paused')?.textContent).toBe('PAUSA');
+    await act(async () => nuke.click());
+    await act(async () => dialog.dispatchEvent(new Event('cancel', { cancelable: true })));
+    expect(dialog.open).toBe(false);
     expect(nuke.disabled).toBe(false);
     await act(async () => nuke.click());
+    await act(async () => dialog.querySelector('button:last-child').click());
+    expect(dialog.open).toBe(false);
     expect(nuke.disabled).toBe(true);
     expect(el.querySelector('.hint').textContent).toContain('cuenta atrás');
     await act(async () => {
@@ -61,6 +79,18 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(build.disabled).toBe(false);
     expect(block.disabled).toBe(true);
     expect(el.querySelector('.board-cta').textContent).toBe('Jugar');
+    await act(async () => {
+      levelPicker.value = 'grieta';
+      levelPicker.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const blast = panel.querySelector('button[data-icon="blast"]');
+    expect(blast.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => el.querySelector('.board-cta').click());
+    await act(async () => { nextFrame(0); nextFrame(20); });
+    await act(async () => apply.click());
+    expect(blast.disabled).toBe(true);
+    expect(el.querySelector('.hint').textContent).toContain('Mecha encendida');
+    expect(nuke.disabled).toBe(false);
   } finally {
     await act(async () => root.unmount());
     el.remove();

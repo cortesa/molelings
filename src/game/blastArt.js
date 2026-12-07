@@ -19,8 +19,8 @@ export function paintCrater(rect, crater, width, height) {
 }
 
 export function paintFuse(rect, agent, tick) {
-  if (agent.nukeAt === undefined || agent.role === 'impact') return;
-  const value = Math.max(1, Math.min(3, Math.ceil((agent.nukeAt - tick) / 60)));
+  if (agent.blastAt === undefined || agent.role === 'impact') return;
+  const value = Math.max(1, Math.min(3, Math.ceil((agent.blastAt - tick) / 60)));
   const x = Math.floor(agent.x) - 1, y = Math.floor(agent.y) - SPRITE_HEIGHT - 9;
   rect('#2b1410', x - 1, y - 1, 5, 7);
   for (const [dy, row] of COUNT[value].entries()) for (let dx = 0; dx < row.length; dx++) {

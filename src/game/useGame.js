@@ -6,10 +6,15 @@ import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
 import { currentEffort } from './effort.js';
 
-const availability = level => ({
-  build: Boolean(firstEligible(level, 'build')),
-  block: Boolean(firstEligible(level, 'block')),
-});
+const SKILL_MESSAGES = {
+  build: '¡Construcción iniciada!',
+  block: 'Bloqueador asignado.',
+  blast: 'Mecha encendida. El resto de los topos sigue en marcha.',
+};
+
+const availability = level => Object.fromEntries(
+  Object.keys(SKILL_MESSAGES).map(skill => [skill, Boolean(firstEligible(level, skill))]),
+);
 
 const snapshot = level => ({
   saved: level.saved, lost: level.lost, leftBehind: level.leftBehind, tools: { ...level.tools },
@@ -28,6 +33,7 @@ export function useGame() {
   const [tool, setTool] = useState(() => defaultSkill(LEVELS[0]));
   const definition = view.definition;
   const [message, setMessage] = useState('');
+  const [confirmingNuke, setConfirmingNuke] = useState(false);
   const [sound, setSound] = useState(readSoundPreference);
   const audio = useRef(null);
   if (!audio.current) audio.current = createGameAudio();
@@ -38,8 +44,8 @@ export function useGame() {
   }, []);
   useEffect(() => {
     audio.current.setEnabled(sound);
-    audio.current.setPlaying(status === 'running');
-  }, [sound, status]);
+    audio.current.setPlaying(status === 'running' && !confirmingNuke);
+  }, [sound, status, confirmingNuke]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -48,7 +54,7 @@ export function useGame() {
     let lastAvailable = availability(level.current);
     function draw(now) {
       const current = level.current;
-      if (last !== undefined && status === 'running' && !document.hidden) {
+      if (last !== undefined && status === 'running' && !confirmingNuke && !document.hidden) {
         carry += Math.min(Math.max(0, now - last), 100);
         let changed = false;
         const effects = new Set();
@@ -67,18 +73,18 @@ export function useGame() {
         }
         for (const effect of effects) audio.current.cue(effect);
         const available = availability(current);
-        if (changed || available.build !== lastAvailable.build || available.block !== lastAvailable.block) {
+        if (changed || Object.keys(available).some(skill => available[skill] !== lastAvailable[skill])) {
           setView(snapshot(current));
           lastAvailable = available;
         }
       }
       last = now;
       paintDisplay(ctx, current, tool);
-      if (status === 'running' && !current.result) frame = requestAnimationFrame(draw);
+      if (status === 'running' && !confirmingNuke && !current.result) frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [status, tool, definition]);
+  }, [status, tool, definition, confirmingNuke]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -97,30 +103,35 @@ export function useGame() {
     setView(snapshot(level.current));
     setTool(defaultSkill(nextLevel));
     setMessage('');
+    setConfirmingNuke(false);
     setStatus(next);
   }, []);
 
   const canInteract = status === 'running' || status === 'paused';
 
   function applyToLeader() {
-    if (!canInteract) return;
+    if (!canInteract || confirmingNuke) return;
     const current = level.current;
     const leader = firstEligible(current, tool);
     if (!leader || !assign(current, leader.id, tool)) return;
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paintDisplay(ctx, current, tool);
     setView(snapshot(current));
-    setMessage(tool === 'build' ? '¡Construcción iniciada!' : 'Bloqueador asignado.');
+    setMessage(SKILL_MESSAGES[tool]);
   }
 
   const levelNumber = LEVELS.indexOf(definition) + 1;
   const hasNext = levelNumber < LEVELS.length;
-  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext,
+  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, confirmingNuke,
     selectLevel(id) {
       const selected = LEVELS.find(candidate => candidate.id === id);
       if (selected && selected !== definition) reset('ready', selected);
     },
-    nuke() {
+    requestNuke() { if (canInteract && view.canNuke) setConfirmingNuke(true); },
+    cancelNuke() { setConfirmingNuke(false); },
+    confirmNuke() {
+      if (!confirmingNuke) return;
+      setConfirmingNuke(false);
       if (!canInteract || !armNuke(level.current)) return;
       setView(snapshot(level.current));
       setMessage('Nuke activado. Mira la cuenta atrás sobre los topos.');
@@ -136,6 +147,7 @@ export function useGame() {
     },
     choose(next) { setTool(next); setMessage(''); },
     toggle() {
+      if (confirmingNuke) return;
       if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', LEVELS[levelNumber]);
       else if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');

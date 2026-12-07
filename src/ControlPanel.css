@@ -19,9 +19,9 @@
 .pad.apply { min-height: 54px; }
 .pad.apply:not(:disabled) { color: #e6ffc7; }
 
-.pad.nuke-pad { background-color: #73392a; }
+.panel-row.match-row { grid-template-columns: minmax(0, 1fr); }
 
-.skill-tray { grid-template-columns: repeat(auto-fit, minmax(4.15rem, 1fr)); gap: .3rem; }
+.skill-tray { grid-template-columns: repeat(auto-fit, minmax(3.9rem, 1fr)); gap: .3rem; }
 .pad.skill-tile { flex-direction: column; min-height: 67px; gap: .18rem; padding: .38rem .12rem .45rem; }
 .skill-tile .pad-icon { width: 56px; height: 36px; flex: 0 0 36px; }
 .skill-tile .skill-name { font-size: clamp(.66rem, 2.8vw, .87rem); }
