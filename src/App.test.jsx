@@ -27,6 +27,8 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(build.disabled).toBe(true);
     expect(panel.querySelector('.apply').disabled).toBe(true);
     const speaker = el.querySelector('.screen .board-sound');
+    const pause = el.querySelector('.screen .board-pause');
+    expect(pause.disabled).toBe(true);
     const start = el.querySelector('.screen .board-cta');
     expect(start.textContent).toBe('Jugar');
     expect(speaker.getAttribute('aria-label')).toBe('Sonido');
@@ -45,8 +47,14 @@ it('selects and applies a skill to the leader without touching the board', async
       for (let time = 1050; time <= 1500; time += 50) nextFrame(time);
     });
     expect(apply.disabled).toBe(false);
-    await act(async () => panel.querySelector('[data-icon="pause"]').click());
+    await act(async () => pause.click());
     expect(el.querySelector('.paused')?.textContent).toBe('PAUSA');
+    expect(pause.getAttribute('aria-label')).toBe('Continuar');
+    expect(el.querySelector('.board-cta')).toBeNull();
+    await act(async () => pause.click());
+    expect(pause.getAttribute('aria-label')).toBe('Pausar');
+    expect(el.querySelector('.paused')).toBeNull();
+    await act(async () => pause.click());
     expect(apply.textContent).toBe('Aplicar al líder');
     await act(async () => apply.click());
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
@@ -101,7 +109,7 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(blast.disabled).toBe(true);
     expect(el.querySelector('.hint').textContent).toContain('Mecha encendida');
     expect(nuke.disabled).toBe(false);
-    await act(async () => panel.querySelector('[data-icon="pause"]').click());
+    await act(async () => pause.click());
     await act(async () => {
       levelPicker.value = 'bajo-la-roca';
       levelPicker.dispatchEvent(new Event('change', { bubbles: true }));

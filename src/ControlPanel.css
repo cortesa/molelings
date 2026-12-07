@@ -13,13 +13,11 @@
 @media (orientation: landscape) and (max-height: 550px) {
   .control-panel { margin-top: 0; align-self: start; }
   .pad { padding-inline: .2rem; }
-  .panel-row[aria-label="Partida"] .pad-icon { display: none; }
 }
 
 .pad.apply { min-height: 54px; }
 .pad.apply:not(:disabled) { color: #e6ffc7; }
 
-.panel-row.match-row { grid-template-columns: minmax(0, 1fr); }
 
 .skill-tray { grid-template-columns: repeat(auto-fit, minmax(3.9rem, 1fr)); gap: .3rem; }
 .pad.skill-tile { flex-direction: column; min-height: 67px; gap: .18rem; padding: .38rem .12rem .45rem; }

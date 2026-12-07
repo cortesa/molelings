@@ -72,9 +72,6 @@ export function ControlPanel({ skills, game }) {
       <Pad icon="apply" className="apply" disabled={!canApply} onClick={game.applyToLeader}>
         Aplicar al líder
       </Pad>
-      <div className="panel-row match-row" role="group" aria-label="Partida">
-        <Pad icon="pause" disabled={status !== 'running'} onClick={game.toggle}>Pausar</Pad>
-      </div>
     </div>
   );
 }

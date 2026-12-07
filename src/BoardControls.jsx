@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import './BoardControls.css';
 
-const LABELS = { ready: 'Jugar', paused: 'Continuar', finished: 'Jugar otra vez' };
+const LABELS = { ready: 'Jugar', finished: 'Jugar otra vez' };
 
 export function BoardControls({ game, goal, total, world }) {
   const { status, view, sound, confirmingNuke } = game;
@@ -26,6 +26,15 @@ export function BoardControls({ game, goal, total, world }) {
 
   return (
     <div className="board-controls" data-world={world}>
+      <button type="button" className="board-pause" aria-label={status === 'paused' ? 'Continuar' : 'Pausar'}
+        title={status === 'paused' ? 'Continuar' : 'Pausar'}
+        disabled={status !== 'running' && status !== 'paused'} onClick={game.toggle}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+          {status === 'paused'
+            ? <path fill="currentColor" d="M4 3h2v1h2v1h2v1h2v1h2v2h-2v1h-2v1H8v1H6v1H4z" />
+            : <path fill="currentColor" d="M4 3h3v10H4zm5 0h3v10H9z" />}
+        </svg>
+      </button>
       <button type="button" className="board-sound" aria-label="Sonido" aria-pressed={sound}
         title={sound ? 'Silenciar' : 'Activar sonido'} onClick={game.toggleSound}>
         <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
@@ -54,7 +63,7 @@ export function BoardControls({ game, goal, total, world }) {
       {status !== 'running' && (
         <div className="board-start">
           <span className={status === 'paused' ? 'board-note paused' : 'board-note'} role="status">{note}</span>
-          <button type="button" className="board-cta" onClick={game.toggle}>{label}</button>
+          {status !== 'paused' && <button type="button" className="board-cta" onClick={game.toggle}>{label}</button>}
         </div>
       )}
     </div>
