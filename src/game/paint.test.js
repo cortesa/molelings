@@ -117,14 +117,26 @@ it('seals the exit after the final rescue, not after reaching the quota', () => 
   expect(isExitClosed(createLevel(definition))).toBe(false);
 });
 
-it('does not close just because the timer runs out with a blocker still on the board', () => {
+it('closes when the win message appears even with a blocker still on the board', () => {
   const level = createLevel({ ...createLevel().definition, goal: 1, seconds: 1, releaseTicks: [1, 2] });
   const { x, y } = level.definition.exit;
   level.spawned = 2;
   level.saved = 1;
   level.crew.push({ id: 2, x: x - 6, y, role: 'block', dir: 1 });
-  for (let i = 0; i < 60; i++) step(level);
+  for (let i = 0; i < 59; i++) step(level);
+  expect(isExitClosed(level)).toBe(false);
+  step(level);
   expect(level.result).toBe('win');
   expect(level.leftBehind).toBe(1);
+  expect(isExitClosed(level)).toBe(true);
+});
+
+it('stays open on a timeout without a win', () => {
+  const level = createLevel({ ...createLevel().definition, goal: 2, seconds: 1, releaseTicks: [1, 2] });
+  level.spawned = 1;
+  level.saved = 1;
+  level.tick = 59;
+  step(level);
+  expect(level.result).toBe('lose');
   expect(isExitClosed(level)).toBe(false);
 });

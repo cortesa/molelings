@@ -27,7 +27,7 @@ export function hatchOpening(level) {
   return Math.max(0, Math.min(1, (level.introTick - HATCH_WAIT_TICKS) / HATCH_OPEN_TICKS));
 }
 
-export const isExitClosed = level => level.nuke || level.exitSealedByRescue;
+export const isExitClosed = level => level.nuke || level.exitSealedByRescue || level.result === 'win';
 
 export function createLevel(definition = RAVINE, { intro = false } = {}) {
   return {
