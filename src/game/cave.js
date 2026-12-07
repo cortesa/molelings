@@ -3,6 +3,8 @@ import { EXIT, GAP, GROUND_Y, PLATFORMS } from './terrain.js';
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
 const cache = new WeakMap();
 const ROCK_PIXEL = 2;
+const GRASS = ['#414a1b', '#566727', '#718035', '#a2a348'];
+const GRASS_PIXEL = 2;
 
 function hash(x, y, seed) {
   let n = Math.imul(x + 739, 374761393) ^ Math.imul(y + 911, 668265263) ^ Math.imul(seed, 1274126177);
@@ -34,15 +36,25 @@ function createCaveRaster(width, height, land, seed) {
     const roofDepth = roof[x] - y;
     const side = Math.min(x, width - 1 - x);
     const wall = side < 2 + Math.floor(noise(y, x, 12, seed + 1) * 7);
+    if (Number.isFinite(floorDepth)) {
+      // Draw rooted clumps instead of independent green specks. Blades are decorative only.
+      const cell = Math.floor(x / GRASS_PIXEL);
+      const patch = noise(cell, 0, 5, seed + 14);
+      const blade = hash(cell, 0, seed + 17);
+      const height = patch > .49 && blade > .38 ? GRASS_PIXEL : 0;
+      const roots = patch > .42 && blade > .22 ? 2 * GRASS_PIXEL : GRASS_PIXEL;
+      if (floorDepth >= -height && floorDepth < roots) {
+        if (floorDepth < 0) return GRASS[patch > .68 ? 3 : 2];
+        if (floorDepth < GRASS_PIXEL) return GRASS[patch > .49 ? 2 : 1];
+        return GRASS[0];
+      }
+    }
     if (floorDepth >= 0 || roofDepth >= 0 || wall) {
       // Color is sampled on a coarser grid, but the mask still uses the exact level contour.
       const lx = x - x % ROCK_PIXEL, ly = y - y % ROCK_PIXEL;
       const lighting = floorDepth >= 0
         ? 1.05 - Math.min(1.75, (ly - floor[x]) / 23)
         : Math.min(0.65, (roof[x] - ly) / 13) - (roof[x] - ly < 4 ? 0.8 : 0);
-      if (floorDepth >= 0 && floorDepth <= 1 + Math.floor(hash(x, 4, seed) * 2)) {
-        return ['#405018', '#596b1b', '#788626', '#8e9530'][Math.floor(hash(x, y, seed + 2) * 4)];
-      }
       const broad = noise(lx, ly, 20, seed);
       const medium = noise(lx, ly, 8, seed + 2);
       const fine = noise(lx, ly, 4, seed + 7);

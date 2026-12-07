@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createLevel } from './engine.js';
 import { paint, paintDisplay } from './paint.js';
-import { surfaceAt } from './terrain.js';
+import { BRICK, stairSpan, surfaceAt } from './terrain.js';
 
 it.each([1, -1])('draws one connected, walkable line of slabs in direction %i', dir => {
   const ops = [];
@@ -29,8 +29,10 @@ it.each([1, -1])('draws one connected, walkable line of slabs in direction %i', 
     }
   }
   expect(visited.size).toBe(pixels.size);
-  const start = dir === 1 ? 132 : 126;
-  for (let x = start; x < start + 6; x++) {
+  const span = stairSpan(level.stairs.count);
+  const start = dir === 1 ? 132 : 132 - span;
+  expect(pixels.size).toBe(BRICK * level.stairs.count);
+  for (let x = start; x < start + span; x++) {
     const top = Math.min(...[...pixels.values()].filter(([col]) => col === x).map(([, y]) => y));
     expect(surfaceAt(level.stairs, x + 0.75)).toBe(top);
   }

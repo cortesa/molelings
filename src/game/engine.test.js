@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assign, createLevel, firstEligible, GOAL, LEVEL_SECONDS, pickAgent, step, TICKS_PER_SECOND, TOTAL } from './engine.js';
-import { GAP, MAX_BRICKS, STAIR_RISE, STAIR_RUN, stairBricks, stairSpan } from './terrain.js';
+import { BRICK, BUILD_ZONE_START, GAP, MAX_BRICKS, STAIR_RISE, STAIR_RUN, stairBricks, stairSpan } from './terrain.js';
 
 const advance = (level, limit, until = () => false) => {
   for (let i = 0; i < limit && !level.result && !until(); i++) step(level);
@@ -40,24 +40,30 @@ describe('El barranco', () => {
     expect(second.x - first.x).toBe(STAIR_RUN * dir);
   });
 
-  it('overlaps plates at 45 degrees and lets the builder pass above a blocker', () => {
+  it('advances three per pixel of rise with a shared column between plates', () => {
+    const stairs = { start: 130, dir: 1, count: 8, y: 116 };
+    const bricks = [...stairBricks(stairs)];
+    for (let i = 1; i < bricks.length; i++) {
+      const prev = bricks[i - 1], curr = bricks[i];
+      expect(curr.x - prev.x).toBe(3);
+      expect(prev.y - curr.y).toBe(1);
+      expect(prev.x + BRICK - curr.x).toBe(1);
+    }
+  });
+
+  it.each([BUILD_ZONE_START, GAP[0] - 1])('crosses with one builder starting at x=%i', start => {
     const level = createLevel();
-    advance(level, 220, () => level.crew[0]?.x >= 125);
-    expect(assign(level, 1, 'block')).toBe(true);
-    advance(level, 260, () => level.crew.find(a => a.id === 3)?.x >= 106);
-    expect(assign(level, 3, 'build')).toBe(true);
-    advance(level, 400, () => level.crew.find(a => a.id === 3)?.x >= 125.5);
-    const builder = level.crew.find(a => a.id === 3);
-    const blocker = level.crew.find(a => a.id === 1);
-    expect(builder.y).toBeLessThan(blocker.y - 9);
-    const bricks = [...stairBricks(level.stairs)];
-    expect(bricks[1].x - bricks[0].x).toBe(STAIR_RUN);
-    expect(bricks[0].y - bricks[1].y).toBe(STAIR_RISE);
+    advance(level, 250, () => level.crew[0]?.x > start - 1);
+    expect(assign(level, 1, 'build')).toBe(true);
+    advance(level, 1600);
+    expect(level.stairs.start).toBe(start);
+    expect(level.saved).toBe(7);
+    expect(level.result).toBe('win');
   });
 
   it('uses the limited plates: starting too soon cannot reach the opposite bank', () => {
     const level = createLevel();
-    advance(level, 220, () => level.crew[0]?.x >= 120);
+    advance(level, 220, () => level.crew[0]?.x >= BUILD_ZONE_START - 2);
     expect(assign(level, 1, 'build')).toBe(true);
     advance(level, 1600);
     expect(level.stairs.count).toBe(MAX_BRICKS);
