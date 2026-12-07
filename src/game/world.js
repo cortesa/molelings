@@ -45,6 +45,8 @@ export const support = (level, x, y) => surfaceAt(level.stairs, x, level.definit
   level.craters, level.shafts, y, level.height, level.tunnels);
 export const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms,
   level.craters, level.shafts, level.height, level.tunnels);
+export const hasTerrain = (level, x, y) => solidAt(null, Math.floor(x), y, level.definition.platforms,
+  level.craters, level.shafts, level.height, level.tunnels);
 export const insideWalkingBounds = (level, x) => x >= 10 && x < level.width;
 
 export const isExitClosed = level => level.nuke || level.exitSealedByRescue || level.result === 'win';

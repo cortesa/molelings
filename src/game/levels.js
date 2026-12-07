@@ -3,10 +3,11 @@ import { TURN, RAVINE } from './levels/classic.js';
 import { FISSURE, DEEP_PASS } from './levels/blast.js';
 import { SHAFT, SHAFT_TURN, SHAFT_BRIDGE } from './levels/shaft.js';
 import { SOFT_LANDING, THROUGH_ROCK } from './levels/advanced.js';
+import { CHIMNEY } from './levels/chimney.js';
 
-export { TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SHAFT_TURN, SHAFT_BRIDGE, SOFT_LANDING, THROUGH_ROCK };
+export { TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SHAFT_TURN, SHAFT_BRIDGE, SOFT_LANDING, THROUGH_ROCK, CHIMNEY };
 
-export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING, THROUGH_ROCK];
+export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING, THROUGH_ROCK, CHIMNEY];
 
 export function chooseLayout(level, random = Math.random) {
   if (level.id !== SHAFT.id) return level;

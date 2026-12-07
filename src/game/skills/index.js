@@ -4,13 +4,15 @@ import { blast } from './blast.js';
 import { dig } from './dig.js';
 import { umbrella } from './umbrella.js';
 import { tunnel } from './tunnel.js';
+import { climb } from './climb.js';
 
-const byId = Object.freeze({ build, block, blast, dig, umbrella, tunnel });
+const byId = Object.freeze({ build, block, blast, dig, umbrella, tunnel, climb });
 const SKILL_RULES = Object.freeze(Object.values(byId));
 export const ROLE_RULES = Object.freeze(Object.fromEntries(SKILL_RULES.filter(rule => rule.role)
   .map(rule => [rule.role, rule.advance])));
 
 export const PREPARE_RULES = SKILL_RULES.filter(rule => rule.prepareAgent);
+export const WALL_RULES = SKILL_RULES.filter(rule => rule.onWall);
 export const FALL_RULES = SKILL_RULES.filter(rule => rule.onFall || rule.onLanding || rule.beforeLanding || rule.onFallToEdge);
 export const PRE_MOVE = SKILL_RULES.filter(rule => rule.beforeCrew).sort((a, b) => a.beforeCrewOrder - b.beforeCrewOrder);
 

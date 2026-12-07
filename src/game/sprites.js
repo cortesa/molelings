@@ -131,6 +131,16 @@ const tunnel = [0, 1, 2].map(beat => cell(put => {
   put('edge', arm, 6 + beat, 3);
 }));
 
+const climb = [[6, 11], [8, 10], [10, 8], [7, 9]].map(([hand, foot]) => cell(put => {
+  boot(put, 5, 11, 14, true);
+  boot(put, 8, 9, foot + 2);
+  body(put, 4, 6, true);
+  head(put, 1, 0);
+  put('lilac', 8, Math.min(7, hand), 3, 3);
+  put('glove', 11, hand - 3, 2, 2);
+  put('glove', 10, 8, 2);
+}));
+
 const fall = [0, 1].map(flail => cell(put => {
   boot(put, 2 + flail, 11, 14, true);
   boot(put, 8 - flail, 11, 13);
@@ -173,7 +183,7 @@ export const EXPLOSION_FRAMES = [0, 1, 2, 3].map(frame => cell(put => {
   }
 }));
 
-export const SPRITE_SHEETS = { walk, build, block, dig, tunnel, fall, impact };
+export const SPRITE_SHEETS = { walk, build, block, dig, tunnel, fall, impact, climb };
 
 export function spriteFrame(role, tick, id, work = 0, age = 0) {
   const frames = SPRITE_SHEETS[role === 'fuse' ? 'fall' : role] ?? walk;
@@ -185,12 +195,13 @@ export function spriteFrame(role, tick, id, work = 0, age = 0) {
     const bob = phase % 30 >= 15 ? 1 : 0;
     return frames[look * 2 + bob];
   }
-  const cadence = (role === 'fall' || role === 'fuse') ? 5 : 6;
+  const cadence = role === 'climb' ? 8 : (role === 'fall' || role === 'fuse') ? 5 : 6;
   return frames[Math.floor(tick / cadence + id) % frames.length];
 }
 
 export function paintLemming(rect, agent, tick, work) {
-  const left = Math.floor(agent.x) - CENTER;
+  const anchor = agent.role === 'climb' ? agent.climbFace - agent.dir * 6 : agent.x;
+  const left = Math.floor(anchor) - CENTER;
   const top = Math.floor(agent.y) - SPRITE_HEIGHT;
   for (const { color, x, y } of spriteFrame(agent.role, tick, agent.id, work, tick - (agent.impactTick ?? tick))) {
     const column = agent.dir === 1 ? x : SPRITE_WIDTH - 1 - x;

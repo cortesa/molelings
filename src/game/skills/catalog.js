@@ -10,6 +10,8 @@ export const SKILL_CATALOG = Object.freeze({
   tunnel: { name: 'Tunelar', message: a => a.role === 'tunnel' ? 'El topo está abriendo un túnel.'
     : 'Tunelador asignado. Abrirá paso al llegar al muro.', factor: .5,
     effort: { action: 'Túnel', priority: 3, active: (_, a) => a.role === 'tunnel' } },
+  climb: { name: 'Escalar', message: 'Escalador equipado. Trepará al llegar a una pared de roca.', factor: .6,
+    effort: { action: 'Escalada', priority: 2, active: (_, a) => a.role === 'climb' } },
 });
 
 export const SKILL_IDS = Object.freeze(Object.keys(SKILL_CATALOG));

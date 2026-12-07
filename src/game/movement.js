@@ -13,14 +13,17 @@ export function holdPosition(level, agent) {
 }
 
 export function advanceWalker(level, agent, blockers, emit, {
-  speed = actionSpeed('walk'), canAdvance, onTurn, onStep,
+  speed = actionSpeed('walk'), canAdvance, onTurn, onStep, onWall,
 } = {}) {
   const next = agent.x + agent.dir * speed;
   if (canAdvance && !canAdvance(next)) return;
   const ground = support(level, next, agent.y);
-  if (!insideWalkingBounds(level, next) || (ground !== null && ground < agent.y - WALK_STEP) ||
-      blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
-        Math.abs(b.y - (ground ?? agent.y)) < 10)) {
+  const atEdge = !insideWalkingBounds(level, next);
+  const atWall = ground !== null && ground < agent.y - WALK_STEP;
+  const blocked = blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
+    Math.abs(b.y - (ground ?? agent.y)) < 10);
+  if (!atEdge && !blocked && atWall && onWall?.(next)) return;
+  if (atEdge || atWall || blocked) {
     onTurn?.();
     agent.dir *= -1;
     return;

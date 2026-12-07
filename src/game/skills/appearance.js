@@ -34,5 +34,10 @@ function drawPick(draw, agent) {
 export function paintSkillEquipment(rect, draw, agent, tick) {
   drawUmbrella(rect, draw, agent);
   drawPick(draw, agent);
+  if (agent.climber && (agent.role === 'walk' || agent.role === 'fall')) {
+    const back = agent.x - agent.dir * 4;
+    draw('#41777c', back, agent.y - 7, 2, 4);
+    draw('#a4ffea', back, agent.y - 6, 2, 1);
+  }
   paintFuse(rect, agent, tick);
 }
