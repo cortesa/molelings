@@ -24,7 +24,7 @@ export function paint(ctx, level, tool) {
   paintCave(ctx, WIDTH, HEIGHT, platforms, seed);
   for (const crater of level.craters) paintCrater(rect, crater, WIDTH, HEIGHT);
   for (const shaft of level.shafts) paintShaft(rect, shaft, WIDTH, HEIGHT);
-  paintPortals(rect, level.tick, entrance, exit);
+  paintPortals(rect, level.tick, entrance, exit, level.nuke);
 
   for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);

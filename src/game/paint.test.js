@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { createLevel } from './engine.js';
+import { armNuke } from './nuke.js';
 import { paint, paintDisplay } from './paint.js';
 import { BRICK, stairSpan, surfaceAt } from './terrain.js';
 
@@ -66,4 +67,25 @@ it('keeps build selection visible without painting guides on an empty board', ()
   level.crew.push({ id: 1, x: 100, y: 116, dir: 1, role: 'walk' });
   paint(ctx, level, 'build');
   expect(calls.filter(([color]) => color === '#c4ee61')).toHaveLength(4);
+});
+
+it('closes the visible exit with Nuke, but not with a single charged topo', () => {
+  const ops = [];
+  const ctx = { fillRect(x, y, w, h) { ops.push([this.fillStyle, x, y, w, h]); } };
+  const level = createLevel();
+  const exit = level.definition.exit;
+  level.crew = [{ id: 1, x: 90, y: 116, role: 'armed', dir: 1, blastAt: 180 }];
+  const open = ['#1a3935', exit.x - 4, exit.y - 15, 12, 15];
+  const closed = ['#e88759', exit.x + 1, exit.y - 7, 3, 2];
+  paint(ctx, level, 'blast');
+  expect(ops).toContainEqual(open);
+  expect(ops).not.toContainEqual(closed);
+  expect(armNuke(level)).toBe(true);
+  ops.length = 0;
+  paint(ctx, level, 'blast');
+  expect(ops).toContainEqual(closed);
+  expect(ops).not.toContainEqual(open);
+  ops.length = 0;
+  paint(ctx, createLevel(), 'blast');
+  expect(ops).toContainEqual(open);
 });

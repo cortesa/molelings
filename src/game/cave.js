@@ -176,7 +176,7 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
   ctx.drawImage(layer.canvas, 0, 0);
 }
 
-export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT) {
+export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, exitClosed = false) {
   // Oversized wooden hatch, centered above the same spawn point.
   const entrance = spawn.y - 9;
   const hatch = (color, x, ...bounds) => rect(color, x + spawn.x - 27, ...bounds);
@@ -212,10 +212,25 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
   arch('#8d7561', x - 8, y - 24, 16, 4);
   arch('#b19876', x - 5, y - 25, 10, 2);
   arch('#2b2729', x - 8, y - 16, 16, 16);
-  arch('#1a3935', x - 6, y - 15, 12, 15);
-  arch('#346b5f', x - 5, y - 14, 10, 3);
-  arch('#58412b', x - 6, y - 4, 12, 4);
-  arch('#d48639', x - 4, y - 1, 8, 1);
+  if (exitClosed) {
+    // The stone frame stays put; the two metal shutters cover the green interior.
+    arch('#232024', x - 6, y - 15, 12, 15);
+    arch('#836356', x - 5, y - 14, 5, 13);
+    arch('#674c48', x + 1, y - 14, 5, 13);
+    arch('#b79670', x - 5, y - 14, 10, 1);
+    arch('#32262a', x, y - 13, 1, 13);
+    for (const offset of [-4, 4]) {
+      arch('#a48a78', x + offset, y - 12, 1, 1);
+      arch('#a48a78', x + offset, y - 4, 1, 1);
+    }
+    arch('#3f262a', x - 2, y - 8, 5, 4);
+    arch('#e88759', x - 1, y - 7, 3, 2);
+  } else {
+    arch('#1a3935', x - 6, y - 15, 12, 15);
+    arch('#346b5f', x - 5, y - 14, 10, 3);
+    arch('#58412b', x - 6, y - 4, 12, 4);
+    arch('#d48639', x - 4, y - 1, 8, 1);
+  }
   for (const side of [-1, 1]) {
     const stone = side < 0 ? x - 13 : x + 7;
     arch('#63514a', stone, y - 15, 6, 6);

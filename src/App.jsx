@@ -51,7 +51,7 @@ export default function App() {
         <EffortMeter activity={view.activity} />
         <div className="screen">
           <canvas ref={game.canvas} width={WIDTH * DISPLAY_SCALE} height={HEIGHT * DISPLAY_SCALE}
-            aria-label={level.boardLabel} />
+            aria-label={view.nuke ? level.boardLabel + ' La salida está cerrada.' : level.boardLabel} />
           <BoardControls game={game} goal={goal} total={total} world={level.world} />
         </div>
         <ControlPanel skills={TOOLS} game={game} />
