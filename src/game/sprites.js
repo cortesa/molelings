@@ -80,30 +80,31 @@ const build = [
   if (pose.plate) put('rock', ...pose.plate, 4);
 }));
 
-const block = ['right', 'center', 'left'].map(look => cell(put => {
+const block = ['right', 'center', 'left'].flatMap(look => [0, 1].map(bob => cell(put => {
   boot(put, 2, 11, 14, true);
   boot(put, 8, 11, 14);
-  body(put, 4, 6, true);
-  put('lilac', 1, 8, 11, 2);
-  put('glove', 0, 7, 2, 3);
-  put('glove', 11, 7, 2, 3);
-  // Only the helmet and face turn. Hands, feet and collision stay put.
-  if (look === 'right') head(put, 1, 1);
+  const upper = (color, x, y, w, h) => put(color, x, y + bob, w, h);
+  body(upper, 4, 6, true);
+  upper('lilac', 1, 8, 11, 2);
+  upper('glove', 0, 7, 2, 3);
+  upper('glove', 11, 7, 2, 3);
+  // Upper body bobs one pixel; the turn only changes the helmet and face.
+  if (look === 'right') head(upper, 1, 1);
   else if (look === 'left') {
-    head((color, x, y, w = 1, h = 1) => put(color, SPRITE_WIDTH - x - w, y, w, h), 1, 1);
+    head((color, x, y, w = 1, h = 1) => upper(color, SPRITE_WIDTH - x - w, y, w, h), 1, 1);
   } else {
-    put('rim', 2, 4, 9);
-    put('amber', 3, 2, 7, 2);
-    put('gold', 4, 1, 5);
-    put('lens', 5, 2, 3, 2);
-    put('lamp', 6, 2, 1, 2);
-    put('fur', 3, 5, 7, 3);
-    put('eye', 4, 5);
-    put('eye', 8, 5);
-    put('muzzle', 5, 6, 3, 2);
-    put('nose', 6, 6);
+    upper('rim', 2, 4, 9);
+    upper('amber', 3, 2, 7, 2);
+    upper('gold', 4, 1, 5);
+    upper('lens', 5, 2, 3, 2);
+    upper('lamp', 6, 2, 1, 2);
+    upper('fur', 3, 5, 7, 3);
+    upper('eye', 4, 5);
+    upper('eye', 8, 5);
+    upper('muzzle', 5, 6, 3, 2);
+    upper('nose', 6, 6);
   }
-}));
+})));
 
 const fall = [0, 1].map(flail => cell(put => {
   boot(put, 2 + flail, 11, 14, true);
@@ -155,7 +156,9 @@ export function spriteFrame(role, tick, id, work = 0, age = 0) {
   if (role === 'build') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(work * frames.length)))];
   if (role === 'block') {
     const phase = (tick + id * 7) % 60;
-    return frames[phase < 24 ? 0 : phase < 30 ? 1 : phase < 54 ? 2 : 1];
+    const look = phase < 24 ? 0 : phase < 30 ? 1 : phase < 54 ? 2 : 1;
+    const bob = phase % 30 >= 15 ? 1 : 0;
+    return frames[look * 2 + bob];
   }
   const cadence = (role === 'fall' || role === 'fuse') ? 5 : 6;
   return frames[Math.floor(tick / cadence + id) % frames.length];
