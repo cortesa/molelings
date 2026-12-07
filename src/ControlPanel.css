@@ -14,10 +14,21 @@
   .control-panel { margin-top: 0; align-self: start; }
   .pad { padding-inline: .2rem; }
   .panel-row[aria-label="Partida"] .pad-icon { display: none; }
-  .panel-row:first-of-type { grid-template-columns: minmax(0, 1fr); }
 }
 
 .pad.apply { min-height: 54px; }
 .pad.apply:not(:disabled) { color: #e6ffc7; }
 
 .pad.sound-pad { min-height: 44px; }
+
+.skill-tray { grid-template-columns: repeat(auto-fit, minmax(4.15rem, 1fr)); gap: .3rem; }
+.pad.skill-tile { flex-direction: column; min-height: 67px; gap: .18rem; padding: .38rem .12rem .45rem; }
+.skill-tile .pad-icon { width: 56px; height: 36px; flex: 0 0 36px; }
+.skill-tile .skill-name { font-size: clamp(.66rem, 2.8vw, .87rem); }
+.skill-tile .count { position: absolute; top: .27rem; right: .28rem; min-width: 1.15em; color: #ffdd9e; background: #1d1719; border: 1px solid #84664e; font-size: .79rem; text-align: center; }
+.skill-tile[aria-pressed="true"]:not(:disabled) .count { color: #e6ffc7; border-color: #86ba93; }
+.skill-tile:disabled .count { color: #b7a89d; border-color: #66544c; }
+@media (orientation: landscape) and (max-height: 550px) {
+  .skill-tile .skill-name { font-size: .66rem; }
+  .skill-tile .count { top: .19rem; right: .19rem; font-size: .65rem; }
+}

@@ -1,13 +1,14 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { paintPanel } from './game/panelArt.js';
+import { SKILL_ART_HEIGHT, SKILL_ART_WIDTH } from './game/skillArt.js';
 import './ControlPanel.css';
 
 const BUTTON = { ready: 'Jugar', running: 'Pausar', paused: 'Continuar', finished: 'Jugar otra vez' };
 
-function Pad({ icon, children, className = '', ...props }) {
+function Pad({ icon, children, className = '', illustrated = false, ...props }) {
   return (
-    <button className={'pad ' + className} data-icon={icon} type="button" {...props}>
-      <span className="pad-icon" aria-hidden="true" />
+    <button className={'pad ' + (illustrated ? 'skill-tile ' : '') + className} data-icon={icon} type="button" {...props}>
+      <span className="pad-icon" data-skill-art={illustrated || undefined} aria-hidden="true" />
       {children}
     </button>
   );
@@ -37,12 +38,14 @@ export function ControlPanel({ skills, game }) {
       const py = v => Math.round(v * height / area.height);
       const pads = [...container.querySelectorAll('button[data-icon]')].map(button => {
         const rect = button.getBoundingClientRect();
-        const icon = button.firstElementChild.getBoundingClientRect();
+        const element = button.firstElementChild;
+        const icon = element.getBoundingClientRect();
+        const illustrated = element.hasAttribute('data-skill-art');
         const x = px(rect.left - area.left), y = py(rect.top - area.top);
         return {
           x, y, w: px(rect.right - area.left) - x, h: py(rect.bottom - area.top) - y,
-          iconX: px(icon.left + icon.width / 2 - area.left) - 4,
-          iconY: py(icon.top + icon.height / 2 - area.top) - 4,
+          iconX: px(icon.left + icon.width / 2 - area.left) - (illustrated ? SKILL_ART_WIDTH / 2 : 4),
+          iconY: py(icon.top + icon.height / 2 - area.top) - (illustrated ? SKILL_ART_HEIGHT / 2 : 4),
           icon: icon.width ? button.dataset.icon : null,
           variant: button.disabled ? 'inactive' : (button.getAttribute('aria-pressed') === 'true' || button.classList.contains('apply'))
             ? 'active' : button.classList.contains('primary') ? 'primary' : 'stone',
@@ -62,10 +65,10 @@ export function ControlPanel({ skills, game }) {
   return (
     <div ref={panel} className="control-panel">
       <canvas ref={surface} className="panel-art" aria-hidden="true" />
-      <div className="panel-row" role="group" aria-label="Habilidades">
+      <div className="panel-row skill-tray" role="group" aria-label="Habilidades">
         {skills.map(({ id, name }) => (
-          <Pad key={id} icon={id} aria-pressed={id === tool} disabled={!tools[id]} onClick={() => game.choose(id)}>
-            <span>{name}</span><span className="count" aria-label={tools[id] + ' disponibles'}>{tools[id]}</span>
+          <Pad key={id} icon={id} illustrated aria-pressed={id === tool} disabled={!tools[id]} onClick={() => game.choose(id)}>
+            <span className="skill-name">{name}</span><span className="count" aria-label={tools[id] + ' disponibles'}>{tools[id]}</span>
           </Pad>
         ))}
       </div>

@@ -1,0 +1,50 @@
+import { SPRITE_SHEETS } from './sprites.js';
+
+export const SKILL_ART_WIDTH = 28;
+export const SKILL_ART_HEIGHT = 18;
+
+const TURN_ARROW = [
+  '.....###.',
+  '.......#.',
+  '.......#.',
+  '..#....#.',
+  '.##...##.',
+  '########.',
+  '.##......',
+  '..#......',
+];
+
+const dim = color => {
+  const values = color.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16));
+  const luma = values[0] * .28 + values[1] * .6 + values[2] * .12;
+  return '#' + values.map(value => Math.round(.48 * luma + .18 * value + 9).toString(16).padStart(2, '0')).join('');
+};
+
+const sprites = {
+  build: SPRITE_SHEETS.build[1],
+  block: SPRITE_SHEETS.block[0],
+};
+const mutedSprites = Object.fromEntries(Object.entries(sprites).map(([skill, pixels]) => [
+  skill, pixels.map(({ color, ...point }) => ({ ...point, color: dim(color) })),
+]));
+
+/** Small pictograms use the same bespoke topillos as the playable board. */
+export function paintSkillArt(rect, skill, x, y, muted) {
+  const pixels = (muted ? mutedSprites : sprites)[skill];
+  if (!pixels) return false;
+  const draw = (color, dx, dy, w = 1, h = 1) => rect(color, x + dx, y + dy, w, h);
+  draw(muted ? '#20191a' : '#1f2624', 0, 0, SKILL_ART_WIDTH, SKILL_ART_HEIGHT);
+  draw(muted ? '#493d3b' : '#5a756b', 1, SKILL_ART_HEIGHT - 2, SKILL_ART_WIDTH - 2, 1);
+  for (const { color, x: sx, y: sy } of pixels) draw(color, 2 + sx, 1 + sy);
+  if (skill === 'build') {
+    for (let i = 0; i < 4; i++) {
+      draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
+      draw(muted ? '#494445' : '#617780', 15 + i * 2, 15 - i * 2, 5);
+    }
+  } else {
+    TURN_ARROW.forEach((row, dy) => [...row].forEach((pixel, dx) => {
+      if (pixel === '#') draw(muted ? '#776445' : '#ffc76d', 17 + dx, 5 + dy);
+    }));
+  }
+  return true;
+}
