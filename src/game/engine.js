@@ -1,10 +1,11 @@
-import { BRICK, MAX_BRICKS, platesToCross, stairSpan, surfaceAt, WALK_STEP } from './terrain.js';
+import { BRICK, MAX_BRICKS, platesToCross, stairSpan, surfaceAt, WALK_STEP, WORLD_HEIGHT } from './terrain.js';
+import { BLAST_TICKS, detonate } from './nuke.js';
 import { actionSpeed, brickWorkPerTick } from './effort.js';
 
 import { RAVINE } from './levels.js';
 
 export const WIDTH = 320;
-export const HEIGHT = 156;
+export const HEIGHT = WORLD_HEIGHT;
 export { GAP } from './terrain.js';
 export const GOAL = RAVINE.goal;
 export const TOTAL = RAVINE.releaseTicks.length;
@@ -18,14 +19,14 @@ const FALL_SPEED = 1.65;
 export function createLevel(definition = RAVINE) {
   return {
     definition, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
-    tools: { ...definition.tools }, stairs: null, result: null,
+    tools: { ...definition.tools }, stairs: null, result: null, craters: [], nuke: false,
   };
 }
 
-const support = (level, x) => surfaceAt(level.stairs, x, level.definition.platforms);
+const support = (level, x) => surfaceAt(level.stairs, x, level.definition.platforms, level.craters);
 
 export function canAssign(level, agent, tool) {
-  if (!agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
+  if (level.nuke || !agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
   if (tool === 'build') return !level.stairs && support(level, agent.x) === agent.y;
   if (tool === 'block') return support(level, agent.x) === agent.y;
   return false;
@@ -68,7 +69,16 @@ function extendStairs(level) {
 }
 
 function advanceAgent(level, agent, blockers, emit) {
-  if (agent.role === 'block') return;
+  if (agent.role === 'block') {
+    const floor = support(level, agent.x);
+    if (floor === null || floor > agent.y) {
+      // Losing support is ordinary gravity, not blast damage.
+      agent.role = 'fall';
+      agent.fallFrom = agent.y;
+      emit?.('fall', agent.id);
+    }
+    return;
+  }
   if (agent.role === 'impact') {
     if (level.tick - agent.impactTick >= IMPACT_TICKS) agent.role = 'lost';
     return;
@@ -124,22 +134,34 @@ function advanceAgent(level, agent, blockers, emit) {
   agent.y = ground;
   if (building && distance >= stairSpan(stairs.count)) agent.role = 'walk';
   const exit = level.definition.exit;
-  if (Math.abs(agent.x - exit.x) < 1 && agent.y === exit.y) { agent.role = 'saved'; level.saved++; emit?.('rescue', agent.id); }
+  if (!level.nuke && Math.abs(agent.x - exit.x) < 1 && agent.y === exit.y) { agent.role = 'saved'; level.saved++; emit?.('rescue', agent.id); }
 }
 
 export function step(level, emit) {
   if (level.result) return;
   level.tick++;
   const { releaseTicks, entrance, goal, seconds } = level.definition;
-  if (level.tick === releaseTicks[level.spawned]) {
+  if (!level.nuke && level.tick === releaseTicks[level.spawned]) {
     level.crew.push({ id: ++level.spawned, ...entrance, role: 'walk' });
     emit?.('spawn', level.spawned);
   }
+  for (const agent of level.crew) {
+    if (agent.nukeAt !== undefined && level.tick >= agent.nukeAt && agent.role !== 'impact') {
+      detonate(level, agent, emit);
+    }
+  }
   const blockers = level.crew.filter(a => a.role === 'block');
   extendStairs(level);
-  for (const agent of level.crew) advanceAgent(level, agent, blockers, emit);
+  for (const agent of level.crew) if (agent.role !== 'lost') advanceAgent(level, agent, blockers, emit);
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
   const unresolved = releaseTicks.length - level.saved - level.lost;
+  if (level.nuke) {
+    if (level.crew.length === 0 && !level.craters.some(crater => level.tick - crater.tick < BLAST_TICKS)) {
+      level.result = 'nuke';
+      level.leftBehind = unresolved;
+    }
+    return;
+  }
   if ((unresolved === 0 && !level.crew.some(a => a.role === 'impact')) || level.tick >= TICKS_PER_SECOND * seconds) {
     level.leftBehind = unresolved;
     level.result = level.saved >= goal ? 'win' : 'lose';

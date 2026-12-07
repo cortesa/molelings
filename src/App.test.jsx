@@ -26,20 +26,33 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(block.getAttribute('aria-pressed')).toBe('true');
     expect(build.disabled).toBe(true);
     expect(panel.querySelector('.apply').disabled).toBe(true);
-    await act(async () => el.querySelector('.primary').click());
-    expect(el.querySelector('.primary')?.textContent).toBe('Pausar');
+    const speaker = el.querySelector('.screen .board-sound');
+    const start = el.querySelector('.screen .board-cta');
+    expect(start.textContent).toBe('Jugar');
+    expect(speaker.getAttribute('aria-label')).toBe('Sonido');
+    await act(async () => start.click());
+    expect(el.querySelector('.board-cta')).toBeNull();
     expect(block.getAttribute('aria-pressed')).toBe('true');
     const apply = panel.querySelector('.apply');
     expect(apply.disabled).toBe(true);
     await act(async () => { nextFrame(0); nextFrame(20); });
     expect(apply.disabled).toBe(false);
-    await act(async () => el.querySelector('.primary').click());
+    await act(async () => panel.querySelector('[data-icon="pause"]').click());
     expect(el.querySelector('.paused')?.textContent).toBe('PAUSA');
     expect(apply.textContent).toBe('Aplicar al líder');
     await act(async () => apply.click());
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     expect(block.disabled).toBe(true);
     expect(apply.disabled).toBe(true);
+    const nuke = panel.querySelector('[data-icon="nuke"]');
+    expect(nuke.disabled).toBe(false);
+    await act(async () => nuke.click());
+    expect(nuke.disabled).toBe(true);
+    expect(el.querySelector('.hint').textContent).toContain('cuenta atrás');
+    await act(async () => {
+      for (let time = 0; time <= 4100; time += 50) nextFrame(time);
+    });
+    expect(el.querySelector('.board-cta').textContent).toBe('Reiniciar');
     await act(async () => {
       levelPicker.value = 'barranco';
       levelPicker.dispatchEvent(new Event('change', { bubbles: true }));
@@ -47,7 +60,7 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(build.getAttribute('aria-pressed')).toBe('true');
     expect(build.disabled).toBe(false);
     expect(block.disabled).toBe(true);
-    expect(el.querySelector('.primary').textContent).toBe('Jugar');
+    expect(el.querySelector('.board-cta').textContent).toBe('Jugar');
   } finally {
     await act(async () => root.unmount());
     el.remove();

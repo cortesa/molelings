@@ -9,7 +9,7 @@ const PALETTE = {
   fur: '#715369', muzzle: '#e5b093', nose: '#f38983', eye: '#241724',
   deep: '#53335d', plum: '#8f569a', lilac: '#c387c1',
   glove: '#eccab3', sole: '#9b6655', cuff: '#d88752',
-  rock: '#aeb2b6', edge: '#e0dfe0',
+  rock: '#aeb2b6', edge: '#e0dfe0', flash: '#fff3bb', spark: '#ec822f', soot: '#82513c',
 };
 
 function cell(draw) {
@@ -118,6 +118,17 @@ const impact = [0, 1, 2, 3].map(frame => cell(put => {
   for (const direction of [-1, 1]) {
     put(frame < 2 ? 'glove' : 'sole', CENTER + direction * spread, 12 - frame);
     put('cuff', CENTER + direction * (spread - 1), 14 - frame);
+  }
+}));
+
+// Bespoke burst frames in the same grid as the topillo sprite atlas.
+export const EXPLOSION_FRAMES = [0, 1, 2, 3].map(frame => cell(put => {
+  const radius = 2 + frame;
+  const color = ['flash', 'gold', 'spark', 'soot'][frame];
+  for (let j = -radius; j <= radius; j++) for (let i = -radius; i <= radius; i++) {
+    const distance = Math.abs(i) + Math.abs(j);
+    const mark = frame < 2 ? distance <= radius + Math.abs(i * j % 3) : distance >= radius - 1 && distance <= radius;
+    if (mark && (frame < 3 || (i + j) % 3 !== 0)) put(color, CENTER + i, 7 + j);
   }
 }));
 

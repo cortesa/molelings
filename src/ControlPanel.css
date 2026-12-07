@@ -19,7 +19,7 @@
 .pad.apply { min-height: 54px; }
 .pad.apply:not(:disabled) { color: #e6ffc7; }
 
-.pad.sound-pad { min-height: 44px; }
+.pad.nuke-pad { background-color: #73392a; }
 
 .skill-tray { grid-template-columns: repeat(auto-fit, minmax(4.15rem, 1fr)); gap: .3rem; }
 .pad.skill-tile { flex-direction: column; min-height: 67px; gap: .18rem; padding: .38rem .12rem .45rem; }

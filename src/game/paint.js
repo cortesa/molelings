@@ -1,5 +1,6 @@
 import { WIDTH, HEIGHT, firstEligible } from './engine.js';
 import { stairRects } from './terrain.js';
+import { paintBlast, paintCrater, paintFuse } from './blastArt.js';
 import { paintCave, paintPortals } from './cave.js';
 
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
@@ -20,9 +21,10 @@ export function paint(ctx, level, tool) {
   };
   const { platforms, seed, entrance, exit } = level.definition;
   paintCave(ctx, WIDTH, HEIGHT, platforms, seed);
+  for (const crater of level.craters) paintCrater(rect, crater, WIDTH, HEIGHT);
   paintPortals(rect, level.tick, entrance, exit);
 
-  for (const slab of stairRects(level.stairs, platforms)) rect('#aeb2b6', ...slab);
+  for (const slab of stairRects(level.stairs, platforms, level.craters)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
     if (a.role === 'block') rect('#f2cf66', a.x - 4, a.y - SPRITE_HEIGHT - 4, 8, 2);
@@ -34,5 +36,7 @@ export function paint(ctx, level, tool) {
     }
     const work = a.id === level.stairs?.builderId ? level.stairs.work : 0;
     paintLemming(rect, a, level.tick, work);
+    paintFuse(rect, a, level.tick);
   }
+  for (const crater of level.craters) paintBlast(rect, crater, level.tick);
 }

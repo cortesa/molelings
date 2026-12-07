@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
 import { defaultSkill, LEVELS } from './levels.js';
+import { armNuke } from './nuke.js';
 import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
 import { currentEffort } from './effort.js';
@@ -15,6 +16,7 @@ const snapshot = level => ({
   definition: level.definition,
   seconds: Math.max(0, level.definition.seconds - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
   activity: currentEffort(level), available: availability(level),
+  nuke: level.nuke, canNuke: !level.nuke && !level.result && level.crew.some(a => a.role !== 'impact'),
 });
 
 export function useGame() {
@@ -117,6 +119,12 @@ export function useGame() {
     selectLevel(id) {
       const selected = LEVELS.find(candidate => candidate.id === id);
       if (selected && selected !== definition) reset('ready', selected);
+    },
+    nuke() {
+      if (!canInteract || !armNuke(level.current)) return;
+      setView(snapshot(level.current));
+      setMessage('Nuke activado. Mira la cuenta atrás sobre los topos.');
+      if (status === 'paused') setStatus('running');
     },
     unlockAudio() { if (sound) audio.current.unlock(); },
     toggleSound() {

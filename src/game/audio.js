@@ -16,6 +16,7 @@ const BEAT_SECONDS = 8 / 60;
 const LOOKAHEAD_SECONDS = .12;
 const FADE = .28; // A gain time constant; the mix settles in roughly one second.
 const EVENTS = {
+  blast: [['sawtooth', 52, 27, 0, .13, .18], ['triangle', 47, 33, .045, .18, .24]],
   spawn: [['square', 76, 80, 0, .048, .17], ['triangle', 88, 88, .056, .07, .19]],
   rescue: [['triangle', 72, 72, 0, .12, .23], ['square', 76, 76, .07, .13, .11],
     ['triangle', 81, 81, .14, .22, .28]],

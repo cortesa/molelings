@@ -1,3 +1,6 @@
+import { removedAt } from './nuke.js';
+
+export const WORLD_HEIGHT = 156;
 export const GROUND_Y = 116;
 export const LEDGE_Y = 103;
 export const GAP = [132, 156];
@@ -54,10 +57,11 @@ export function* stairBricks(stairs) {
 }
 
 /** A thin horizontal plate overlaps the previous plate; there are no vertical connectors. */
-export function* stairRects(stairs, land = PLATFORMS) {
+export function* stairRects(stairs, land = PLATFORMS, craters = []) {
   for (const { x, y } of stairBricks(stairs)) {
     for (let i = 0; i < BRICK;) {
-      const visible = offset => (platformAt(land, x + offset) ?? Infinity) >= y;
+      const visible = offset => (platformAt(land, x + offset) ?? Infinity) >= y &&
+        !removedAt(craters, x + offset, y);
       if (!visible(i)) { i++; continue; }
       let end = i + 1;
       while (end < BRICK && visible(end)) end++;
@@ -68,13 +72,19 @@ export function* stairRects(stairs, land = PLATFORMS) {
 }
 
 /** Top solid pixel in the single column directly below the center of the lemming. */
-export function surfaceAt(stairs, x, land = PLATFORMS) {
+export function surfaceAt(stairs, x, land = PLATFORMS, craters = []) {
   const footX = Math.floor(x);
-  const ground = platformAt(land, footX);
+  let ground = platformAt(land, footX);
+  if (ground !== null && craters.length) {
+    while (ground < WORLD_HEIGHT && removedAt(craters, footX, ground)) ground++;
+    if (ground >= WORLD_HEIGHT) ground = null;
+  }
   if (!stairs) return ground;
   const offset = stairs.dir === 1 ? footX - stairs.start : stairs.start - 1 - footX;
-  const i = Math.min(stairs.count - 1, Math.floor(offset / STAIR_RUN));
-  if (i < 0 || offset - i * STAIR_RUN >= BRICK) return ground;
-  const stair = stairTop(stairs, i);
-  return ground === null ? stair : Math.min(ground, stair);
+  for (let i = Math.min(stairs.count - 1, Math.floor(offset / STAIR_RUN)); i >= 0; i--) {
+    if (offset - i * STAIR_RUN >= BRICK) break;
+    const stair = stairTop(stairs, i);
+    if (!removedAt(craters, footX, stair)) return ground === null ? stair : Math.min(ground, stair);
+  }
+  return ground;
 }

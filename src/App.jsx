@@ -4,6 +4,7 @@ import { LEVELS } from './game/levels.js';
 import { useGame } from './game/useGame.js';
 import { DISPLAY_SCALE } from './game/paint.js';
 import { ControlPanel } from './ControlPanel.jsx';
+import { BoardControls } from './BoardControls.jsx';
 import './App.css';
 
 const TOOLS = [
@@ -49,12 +50,7 @@ export default function App() {
         <div className="screen">
           <canvas ref={game.canvas} width={WIDTH * DISPLAY_SCALE} height={HEIGHT * DISPLAY_SCALE}
             aria-label={level.boardLabel} />
-          {(status === 'ready' || status === 'finished') && (
-            <div className="screen-note" role="status">
-              {view.result === 'win' ? `¡Nivel superado! ${view.saved}/${total}` : view.result === 'lose' ? `Rescatados: ${view.saved}/${total}` : 'Salva a ' + goal + ' de ' + total}
-            </div>
-          )}
-          {status === 'paused' && <span className="paused">PAUSA</span>}
+          <BoardControls game={game} goal={goal} total={total} world={level.world} />
         </div>
         <ControlPanel skills={TOOLS} game={game} />
         <p className="hint" aria-live="polite">{game.message || level.hint}</p>

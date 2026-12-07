@@ -3,8 +3,6 @@ import { paintPanel } from './game/panelArt.js';
 import { SKILL_ART_HEIGHT, SKILL_ART_WIDTH } from './game/skillArt.js';
 import './ControlPanel.css';
 
-const BUTTON = { ready: 'Jugar', running: 'Pausar', paused: 'Continuar', finished: 'Jugar otra vez' };
-
 function Pad({ icon, children, className = '', illustrated = false, ...props }) {
   return (
     <button className={'pad ' + (illustrated ? 'skill-tile ' : '') + className} data-icon={icon} type="button" {...props}>
@@ -17,10 +15,10 @@ function Pad({ icon, children, className = '', illustrated = false, ...props }) 
 export function ControlPanel({ skills, game }) {
   const panel = useRef(null);
   const surface = useRef(null);
-  const { status, tool, sound, view: { tools, available } } = game;
+  const { status, tool, view: { tools, available, canNuke, nuke } } = game;
   const { build, block } = tools;
-  const mainLabel = status === 'finished' && game.view.result === 'win' && game.hasNext ? 'Siguiente nivel' : BUTTON[status];
   const canApply = (status === 'running' || status === 'paused') && available[tool];
+  const nukeEnabled = (status === 'running' || status === 'paused') && canNuke;
 
   useLayoutEffect(() => {
     const container = panel.current;
@@ -48,7 +46,7 @@ export function ControlPanel({ skills, game }) {
           iconY: py(icon.top + icon.height / 2 - area.top) - (illustrated ? SKILL_ART_HEIGHT / 2 : 4),
           icon: icon.width ? button.dataset.icon : null,
           variant: button.disabled ? 'inactive' : (button.getAttribute('aria-pressed') === 'true' || button.classList.contains('apply'))
-            ? 'active' : button.classList.contains('primary') ? 'primary' : 'stone',
+            ? 'active' : button.classList.contains('primary') ? 'primary' : button.classList.contains('nuke-pad') ? 'warning' : 'stone',
         };
       });
       ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -60,7 +58,7 @@ export function ControlPanel({ skills, game }) {
     const observer = new ResizeObserver(draw);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [status, tool, build, block, canApply, sound]);
+  }, [status, tool, build, block, canApply, nukeEnabled, nuke]);
 
   return (
     <div ref={panel} className="control-panel">
@@ -76,13 +74,10 @@ export function ControlPanel({ skills, game }) {
         Aplicar al líder
       </Pad>
       <div className="panel-row" role="group" aria-label="Partida">
-        <Pad icon={status === 'running' ? 'pause' : 'play'} className="primary" onClick={game.toggle}>{mainLabel}</Pad>
-        <Pad icon="reset" disabled={status === 'ready'} onClick={() => game.reset()}>Reiniciar</Pad>
+        <Pad icon="pause" disabled={status !== 'running'} onClick={game.toggle}>Pausar</Pad>
+        <Pad icon="nuke" className="nuke-pad" disabled={!nukeEnabled} onClick={game.nuke}
+          aria-label="Nuke: abandonar la partida">{nuke && status !== 'finished' ? 'En cuenta atrás' : 'Nuke'}</Pad>
       </div>
-      <Pad icon={sound ? 'sound' : 'muted'} className="sound-pad"
-        aria-label="Sonido" aria-pressed={sound} onClick={game.toggleSound}>
-        {sound ? 'Sonido activado' : 'Sonido silenciado'}
-      </Pad>
     </div>
   );
 }

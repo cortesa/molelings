@@ -5,6 +5,7 @@ const DROP_X = 229;
 
 export const TURN = {
   id: 'media-vuelta',
+  world: 'cave',
   title: 'Media vuelta',
   lesson: 'Bloquear',
   hint: 'La salida está detrás. Aplica Bloquear al líder antes del precipicio para que los demás den media vuelta.',
@@ -28,6 +29,7 @@ export const TURN = {
 
 export const RAVINE = {
   id: 'barranco',
+  world: 'cave',
   title: 'El barranco',
   lesson: 'Construir',
   hint: 'Aplica Construir cuando el líder esté cerca del borde y mirando hacia el barranco.',

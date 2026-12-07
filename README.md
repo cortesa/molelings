@@ -14,6 +14,8 @@ The app uses React 19, Vite for development and production builds, and Vitest wi
 
 ## Mobile prototype
 
+The cave-styled start button and speaker sit on the game board. During play, Nuke arms the active crew with staggered countdowns, then carves ellipse-shaped holes in the terrain using the same mask for graphics and support checks. Each explosion is four topillo widths by two topillo heights and produces an original pixel burst. Nearby explorers are not directly hurt by someone else's explosion, though they can fall if their footing disappears.
+
 The first underground lesson, Media vuelta, teaches blocking: turn the line back toward the exit before the drop. The second, El barranco, teaches building. Both use original procedural pixel art. Choose a skill and press Aplicar al líder. The game highlights the eligible walker furthest toward the exit, so the challenge is timing rather than tapping a moving sprite. The first brick appears immediately and the staircase rises in the direction the leader faces. Rising stair steps let the crew reach the upper exit. Builders place bricks more slowly than walkers move, so a walker reaching an unfinished edge falls. Pause to assign a skill without time pressure. Save at least six of eight. Reaching six does not stop the level: the remaining lemmings keep moving until everyone is accounted for or time runs out.
 
 - `src/game/engine.js` owns the deterministic simulation and skill rules.
