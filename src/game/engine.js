@@ -3,6 +3,7 @@ import { armBlast, BLAST_TICKS, detonate } from './nuke.js';
 import { actionSpeed, brickWorkPerTick, digWorkPerTick } from './effort.js';
 
 import { makeShaft } from './dig.js';
+import { shouldOpenUmbrella, UMBRELLA_SPEED_FACTOR } from './umbrella.js';
 import { ENTRY_DROP } from './hatchArt.js';
 import { RAVINE } from './levels.js';
 
@@ -37,7 +38,9 @@ const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.pla
 const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms, level.craters, level.shafts, level.height);
 
 export function canAssign(level, agent, tool) {
-  if (level.nuke || !agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
+  if (level.nuke || !agent || !level.tools[tool] || level.result) return false;
+  if (tool === 'umbrella') return !agent.umbrella && (agent.role === 'walk' || agent.role === 'fall');
+  if (agent.role !== 'walk') return false;
   if (tool === 'build') return !level.stairs && support(level, agent.x, agent.y) === agent.y;
   if (tool === 'block' || tool === 'blast' || tool === 'dig') return support(level, agent.x, agent.y) === agent.y;
   return false;
@@ -56,6 +59,8 @@ export function assign(level, id, tool) {
     const total = Math.min(MAX_BRICKS, desired);
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
+  } else if (tool === 'umbrella') {
+    agent.umbrella = true;
   } else if (tool === 'dig') {
     agent.role = 'dig';
     agent.shaft = makeShaft(agent);
@@ -124,7 +129,8 @@ function advanceAgent(level, agent, blockers, emit) {
   if (agent.role === 'fall') {
     // Gravity is vertical: use the same x for both the fall and landing check.
     const ground = support(level, agent.x, agent.y);
-    const y = agent.y + FALL_SPEED;
+    if (shouldOpenUmbrella(agent, agent.y + FALL_SPEED, ground)) agent.umbrellaOpen = true;
+    const y = agent.y + FALL_SPEED * (agent.umbrellaOpen ? UMBRELLA_SPEED_FACTOR : 1);
     const landing = ground !== null && agent.y <= ground && y >= ground;
     const fallFrom = agent.fallFrom ?? agent.y;
     const fallHeight = (landing ? ground : y) - fallFrom;
@@ -138,9 +144,11 @@ function advanceAgent(level, agent, blockers, emit) {
       const landingHeight = ground - (agent.entryFloor ?? fallFrom);
       delete agent.fallFrom;
       delete agent.entryFloor;
+      const protectedLanding = agent.umbrellaOpen;
+      delete agent.umbrellaOpen;
       if (agent.blastAt !== undefined) {
         detonate(level, agent, emit);
-      } else if (landingHeight > MAX_SAFE_FALL) {
+      } else if (!protectedLanding && landingHeight > MAX_SAFE_FALL) {
         agent.role = 'impact';
         agent.impactTick = level.tick;
         level.lost++;

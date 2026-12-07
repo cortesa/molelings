@@ -1,3 +1,4 @@
+import { paintUmbrella } from './umbrella.js';
 import { SPRITE_SHEETS } from './sprites.js';
 
 export const SKILL_ART_WIDTH = 28;
@@ -37,6 +38,7 @@ const sprites = {
   block: SPRITE_SHEETS.block[0],
   blast: SPRITE_SHEETS.walk[0],
   dig: SPRITE_SHEETS.dig[2],
+  umbrella: SPRITE_SHEETS.fall[0],
 };
 const mutedSprites = Object.fromEntries(Object.entries(sprites).map(([skill, pixels]) => [
   skill, pixels.map(({ color, ...point }) => ({ ...point, color: dim(color) })),
@@ -55,6 +57,8 @@ export function paintSkillArt(rect, skill, x, y, muted) {
       draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
       draw(muted ? '#494445' : '#617780', 15 + i * 2, 15 - i * 2, 5);
     }
+  } else if (skill === 'umbrella') {
+    paintUmbrella(draw, 20, 6, muted);
   } else if (skill === 'dig') {
     const ink = muted ? '#776445' : '#ffc76d';
     draw(ink, 21, 4, 2, 8);

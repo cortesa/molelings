@@ -12,6 +12,7 @@ const TOOLS = [
   { id: 'block', name: 'Bloquear' },
   { id: 'blast', name: 'Explosión' },
   { id: 'dig', name: 'Excavar' },
+  { id: 'umbrella', name: 'Paraguas' },
 ];
 function EffortMeter({ activity, compact }) {
   const { action, factor } = activity;
@@ -63,7 +64,7 @@ export default function App({ embed = embedFromSearch() } = {}) {
         </div>
         <EffortMeter activity={view.activity} compact={embed} />
         {embed ? <div className="board-space">{board}</div> : board}
-        <ControlPanel skills={TOOLS} game={game} />
+        <ControlPanel skills={embed ? TOOLS.filter(({ id }) => level.tools[id] > 0) : TOOLS} game={game} />
         {status !== 'finished' && <p className="hint" aria-live="polite">{game.message || level.hint}</p>}
       </section>
       <p className="foot">

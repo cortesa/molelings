@@ -177,7 +177,27 @@ export const SHAFT_BRIDGE = {
   seed: 570,
 };
 
-export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT];
+export const SOFT_LANDING = {
+  id: 'vuelo-de-lona',
+  world: 'cave',
+  title: 'Vuelo de lona',
+  lesson: 'Paraguas',
+  hint: 'Equipa un Paraguas a cada topo antes de que aterrice. Se abre solo en las caídas largas y se vuelve a plegar al llegar al suelo.',
+  boardLabel: 'Un balcón alto da a una caída muy profunda. La salida está abajo a la derecha.',
+  entrance: { x: 65, y: 76, dir: 1 },
+  exit: { x: 264, y: 137 },
+  platforms: [
+    ...profile(0, 153, 76, [[17, 26, 1], [41, 46, -1], [72, 81, -1], [88, 98, 1], [107, 116, -1], [130, 138, 1]]),
+    ...profile(153, 320, 137, [[168, 177, -1], [191, 199, 1], [215, 224, -1], [238, 247, 1], [277, 287, -1]]),
+  ],
+  tools: { build: 0, block: 0, blast: 0, dig: 0, umbrella: 5 },
+  releaseTicks: [1, 50, 99, 148, 197],
+  goal: 4,
+  seconds: 26,
+  seed: 777,
+};
+
+export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING];
 
 export function chooseLayout(level, random = Math.random) {
   if (level.id !== SHAFT.id) return level;
@@ -186,5 +206,5 @@ export function chooseLayout(level, random = Math.random) {
 }
 
 export function defaultSkill(level) {
-  return level.initialSkill ?? ['build', 'block', 'blast', 'dig'].find(skill => level.tools[skill] > 0);
+  return level.initialSkill ?? ['build', 'block', 'blast', 'dig', 'umbrella'].find(skill => level.tools[skill] > 0);
 }

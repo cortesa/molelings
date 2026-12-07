@@ -1,4 +1,4 @@
-import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT_TURN, SHAFT_BRIDGE, suspended } from './levels.js';
+import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SOFT_LANDING, SHAFT_TURN, SHAFT_BRIDGE, suspended } from './levels.js';
 import { profile } from './terrain.js';
 
 export const PORTRAIT_MEDIA = '(orientation: portrait) and (max-width: 520px)';
@@ -48,6 +48,14 @@ const levels = {
       ...shelves(89, 134, 121, 2), ...crag(134, 121),
       ...profile(144, 164, 130, []), ...profile(164, WIDTH, 150, [[173, 180, 1], [200, 206, -1]])],
     seed: 803,
+  }),
+  [SOFT_LANDING.id]: narrow(SOFT_LANDING, {
+    entrance: { x: 57, y: 59, dir: 1 }, exit: { x: 183, y: 149 },
+    platforms: [
+      ...profile(0, 116, 59, [[14, 23, 1], [34, 41, -1], [65, 73, 1], [84, 95, -1], [104, 109, 1]]),
+      ...profile(116, WIDTH, 149, [[127, 132, 1], [147, 156, -1], [166, 173, 1], [200, 206, -1]]),
+    ],
+    seed: 861,
   }),
 };
 function crag(x, y) {

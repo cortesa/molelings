@@ -5,6 +5,7 @@ import { HATCH_LIP_HEIGHT } from './hatchArt.js';
 import { paintDigChips, paintShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
+import { paintUmbrella } from './umbrella.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
 export const DISPLAY_SCALE = 2;
@@ -42,6 +43,13 @@ export function paint(ctx, level, tool) {
       if (y >= entrance.y - HATCH_LIP_HEIGHT) rect(color, x, y, w, h);
     };
     paintLemming(draw, a, level.tick, work);
+    if (a.umbrellaOpen) paintUmbrella(draw, Math.floor(a.x), Math.floor(a.y) - SPRITE_HEIGHT - 6);
+    else if (a.umbrella && a.role === 'walk') {
+      // A folded umbrella on the backpack, not another floating marker.
+      const back = a.x - a.dir * 4;
+      rect('#47324b', back, a.y - 7, 2, 5);
+      rect('#74d5bc', back, a.y - 7, 1, 4);
+    }
     paintFuse(rect, a, level.tick);
   }
   for (const shaft of level.shafts) paintDigChips(rect, shaft, level.tick);
