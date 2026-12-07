@@ -27,7 +27,6 @@ export function paint(ctx, level, tool) {
   for (const slab of stairRects(level.stairs, platforms, level.craters)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
-    if (a.role === 'block') rect('#f2cf66', a.x - 4, a.y - SPRITE_HEIGHT - 4, 8, 2);
     if (a === target) {
       rect('#c4ee61', a.x - 8, a.y - SPRITE_HEIGHT - 2, 4, 1);
       rect('#c4ee61', a.x + 5, a.y - SPRITE_HEIGHT - 2, 4, 1);
