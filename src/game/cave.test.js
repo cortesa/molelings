@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { paintCave, paintPortals } from './cave.js';
 import { HEIGHT, WIDTH } from './engine.js';
+import { SHAFT_BRIDGE, SHAFT_TURN } from './levels.js';
 import { GAP, surfaceAt } from './terrain.js';
 
 it('renders two-pixel rock clusters without shifting the one-pixel ground contour', () => {
@@ -40,4 +41,25 @@ it('draws the portal details on the integer pixel grid', () => {
   paintPortals((color, ...bounds) => calls.push(bounds), 0);
   expect(calls.length).toBeGreaterThan(20);
   expect(calls.every(bounds => bounds.length === 4 && bounds.every(Number.isInteger))).toBe(true);
+});
+
+it.each([SHAFT_TURN, SHAFT_BRIDGE])('breaks long straight faces in the layered cave ($lesson)', level => {
+  const values = Array.from({ length: HEIGHT }, () => Array(WIDTH));
+  const ctx = { fillRect(x, y, w, h) {
+    for (let dy = y; dy < y + h; dy++) for (let dx = x; dx < x + w; dx++) values[dy][dx] = this.fillStyle;
+  } };
+  paintCave(ctx, WIDTH, HEIGHT, level.platforms, level.seed);
+  const isStone = (x, y) => values[y][x] !== '#080707';
+  const columns = Array.from({ length: 60 }, (_, i) => i + 82);
+  const underside = columns.map(x => {
+    const shelf = level.platforms.find(p => p.bottom && x >= p.start && x < p.end);
+    expect(isStone(x, shelf.bottom - 1)).toBe(true);
+    expect(isStone(x, shelf.bottom)).toBe(false);
+    return shelf.bottom;
+  });
+  expect(new Set(underside).size).toBeGreaterThanOrEqual(4);
+  const wall = Array.from({ length: 22 }, (_, i) => i + 109)
+    .map(y => Array.from({ length: 10 }, (_, x) => x + 52).find(x => isStone(x, y)));
+  expect(wall.every(x => x > 52)).toBe(true);
+  expect(new Set(wall).size).toBeGreaterThanOrEqual(2);
 });

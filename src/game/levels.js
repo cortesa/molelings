@@ -98,6 +98,21 @@ export const DEEP_PASS = {
   seed: 417,
 };
 
+// Chipped overhangs share their underside data with the excavation engine.
+function suspended(segments, bottom, salt) {
+  return segments.flatMap(segment => {
+    const runs = [];
+    for (let x = segment.start; x < segment.end; x++) {
+      const col = x - x % 2;
+      const y = bottom + Math.round(1.7 * Math.sin((col + salt) / 7) + 1.2 * Math.sin((col + salt * 2) / 3));
+      const prev = runs.at(-1);
+      if (prev?.bottom === y) prev.end++;
+      else runs.push({ start: x, end: x + 1, y: segment.y, bottom: y });
+    }
+    return runs;
+  });
+}
+
 export const SHAFT = {
   id: 'bajo-la-roca',
   world: 'cave',
@@ -108,9 +123,9 @@ export const SHAFT = {
   entrance: { x: 85, y: 70, dir: 1 },
   exit: { x: 186, y: 99, compact: true },
   platforms: [
-    ...profile(43, 67, 66, [[47, 57, 1]]).map(p => ({ ...p, bottom: 83 })),
-    ...profile(67, 232, 70, [[72, 81, -1], [108, 116, 1], [131, 141, -1],
-      [157, 167, 1], [186, 200, -1], [210, 221, 1]]).map(p => ({ ...p, bottom: p.start < 200 ? 84 : 82 })),
+    ...suspended(profile(43, 67, 66, [[47, 57, 1]]), 83, 16),
+    ...suspended(profile(67, 232, 70, [[72, 81, -1], [108, 116, 1], [131, 141, -1],
+      [157, 167, 1], [186, 200, -1], [210, 221, 1]]), 82, 16),
     ...profile(0, 52, 136, [[15, 23, -1], [35, 44, 1]]),
     ...profile(52, 195, 99, [[62, 72, 1], [90, 101, -1], [115, 124, 1], [143, 151, -1], [192, 194, 1]]),
     ...profile(195, 320, 136, [[205, 217, 1], [239, 251, -1], [267, 276, 1], [292, 306, -1]]),
@@ -148,9 +163,8 @@ export const SHAFT_BRIDGE = {
   boardLabel: 'Repisa alta sobre la orilla izquierda de un barranco. La salida está al otro lado, a la derecha.',
   exit: { x: 246, y: 86 },
   platforms: [
-    ...profile(43, 67, 66, [[47, 57, 1]]).map(p => ({ ...p, bottom: 83 })),
-    ...profile(67, 154, 70, [[72, 81, -1], [108, 116, 1], [131, 139, -1]])
-      .map(p => ({ ...p, bottom: 83 })),
+    ...suspended(profile(43, 67, 66, [[47, 57, 1]]), 82, 38),
+    ...suspended(profile(67, 154, 70, [[72, 81, -1], [108, 116, 1], [131, 139, -1]]), 82, 38),
     ...profile(0, 52, 136, [[15, 23, -1], [35, 44, 1]]),
     ...profile(52, SECOND_GAP[0], 99, [[62, 72, 1], [90, 101, -1], [115, 124, 1], [132, 135, -1]]),
     ...profile(SECOND_GAP[1], 320, 86, [[180, 191, 1], [202, 215, -1],

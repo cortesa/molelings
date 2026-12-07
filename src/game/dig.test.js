@@ -18,6 +18,7 @@ it('digs one row at a time without horizontal motion and stops digging when it h
   const digger = digAt(level, 120);
   const { x, y } = digger;
   const shaft = level.shafts[0];
+  const underside = SHAFT.platforms.find(p => p.bottom && x >= p.start && x < p.end).bottom;
   const support = (px, height) => surfaceAt(null, px, SHAFT.platforms, [], level.shafts, height);
   expect(shaft.right - shaft.left).toBe(DIG_WIDTH);
   expect(currentEffort(level).action).toBe('Excavación');
@@ -30,13 +31,13 @@ it('digs one row at a time without horizontal motion and stops digging when it h
     expect(digger.y - before).toBeLessThanOrEqual(1);
     expect(support(x, digger.y)).toBe(digger.role === 'dig' ? digger.y : 100);
   }
-  expect(digger).toMatchObject({ role: 'fall', y: 84 });
+  expect(digger).toMatchObject({ role: 'fall', y: underside });
   expect(dugAt(level.shafts, Math.floor(x), y)).toBe(true);
   expect(dugAt(level.shafts, shaft.left - 1, y)).toBe(false);
-  expect(support(shaft.left - 1, y)).toBeLessThan(84);
+  expect(support(shaft.left - 1, y)).toBeLessThan(underside);
   const drawn = [];
   paintShaft((...op) => drawn.push(op), shaft, WIDTH, HEIGHT);
-  expect(drawn).toEqual([['#080707', shaft.left, y, DIG_WIDTH, 84 - y]]);
+  expect(drawn).toEqual([['#080707', shaft.left, y, DIG_WIDTH, underside - y]]);
   while (digger.role === 'fall') step(level);
   expect(digger).toMatchObject({ x, y: 100, role: 'walk' });
 });

@@ -27,39 +27,52 @@ function gapsIn(land) {
 }
 
 /** Keep a rocky nose under the rim, then chip away at its face. */
-function cliffInset(depth, seed) {
+function cliffInset(depth, seed, suspended) {
   if (depth < 4) return 0;
   if (depth < 8) return 1;
   const row = 2 * Math.floor((depth - 8) / 2);
-  const relief = noise(row, 0, 12, seed) * 3 + noise(row, 2, 4, seed + 2);
-  return Math.min(1 + Math.floor((depth - 5) / 3), 1 + Math.floor(relief));
+  const relief = noise(row, 0, 10, seed) * 4 + noise(row, 2, 4, seed + 2) * 2;
+  const cap = suspended ? 5 : 8;
+  return Math.min(cap, 1 + Math.floor((depth - 5) / 3), 1 + Math.floor(relief));
+}
+
+function cliffFaces(land, seed) {
+  const edges = new Map(), gaps = gapsIn(land);
+  function add(edge, direction, salt, base = Infinity) {
+    const rim = direction < 0 ? edge - 1 : edge;
+    const lip = land.find(p => rim >= p.start && rim < p.end);
+    if (!lip) return;
+    for (let distance = 0; distance < 8; distance++) {
+      const col = rim + direction * distance;
+      if (!land.some(p => col >= p.start && col < p.end)) break;
+      if ((edges.get(col)?.distance ?? Infinity) > distance) {
+        edges.set(col, { y: lip.y, distance, seed: seed + salt + edge, base });
+      }
+    }
+  }
+  for (const { left, right } of gaps) {
+    add(left.end, -1, 21);
+    add(right.start, 1, 45);
+  }
+  for (let i = 1; i < land.length; i++) {
+    const left = land[i - 1], right = land[i];
+    if (left.end !== right.start || Math.abs(left.y - right.y) < 8) continue;
+    add(left.end, left.y < right.y ? -1 : 1, 34, Math.max(left.y, right.y));
+  }
+  if (land[0]?.bottom !== undefined) {
+    add(land[0].start, 1, 71);
+    add(land.at(-1).end, -1, 82);
+  }
+  return { edges, gaps };
 }
 
 function createCaveRaster(width, height, land, seed) {
   const columns = Array.from({ length: width }, () => []);
   for (const layer of land) for (let x = layer.start; x < layer.end; x++) columns[x].push(layer);
   for (const col of columns) col.sort((a, b) => a.y - b.y);
-  const floor = columns.map(col => col[0]?.y ?? Infinity);
-  const gaps = gapsIn(land);
-  const cliffs = new Map();
-  function addCliff(edge, direction, salt, base = Infinity) {
-    const rim = direction < 0 ? edge - 1 : edge;
-    for (let distance = 0; distance < 8; distance++) {
-      const col = rim + direction * distance;
-      if (!Number.isFinite(floor[col])) break;
-      cliffs.set(col, { y: floor[rim], distance, seed: seed + salt + edge, base });
-    }
-  }
-  for (const { left, right } of gaps) {
-    addCliff(left.end, -1, 21);
-    addCliff(right.start, 1, 45);
-  }
-  for (let i = 1; i < land.length; i++) {
-    const left = land[i - 1], right = land[i];
-    if (left.end !== right.start || Math.abs(left.y - right.y) < 8) continue;
-    addCliff(left.end, left.y < right.y ? -1 : 1, 34, Math.max(left.y, right.y));
-  }
-  const roof = Array.from(floor, (_, col) => {
+  const { edges: floorFaces, gaps } = cliffFaces(land.filter(p => p.bottom === undefined), seed);
+  const { edges: shelfFaces } = cliffFaces(land.filter(p => p.bottom !== undefined), seed + 18);
+  const roof = Array.from({ length: width }, (_, col) => {
     const x = col - col % ROCK_PIXEL;
     const jagged = noise(x, 2, 13, seed) * 11 + noise(x, 3, 5, seed + 5) * 11;
     const overhang = 9 * Math.exp(-((x - 250) ** 2) / 620) + 10 * Math.exp(-((x - 76) ** 2) / 270);
@@ -67,10 +80,14 @@ function createCaveRaster(width, height, land, seed) {
   });
 
   function pixel(x, y) {
-    const cliff = cliffs.get(x);
-    const recessed = cliff && y < cliff.base && cliff.distance < cliffInset(y - cliff.y, cliff.seed);
-    const ground = columns[x].find(layer => y >= layer.y && y < (layer.bottom ?? height) &&
-      (!recessed || layer.y !== floor[x]));
+    const edgeFor = layer => (layer.bottom === undefined ? floorFaces : shelfFaces).get(x);
+    const ground = columns[x].find(layer => {
+      if (y < layer.y || y >= (layer.bottom ?? height)) return false;
+      const cliff = edgeFor(layer);
+      return !cliff || y >= cliff.base ||
+        cliff.distance >= cliffInset(y - cliff.y, cliff.seed, layer.bottom !== undefined);
+    });
+    const cliff = ground && edgeFor(ground);
     const floorDepth = ground ? y - ground.y : -Infinity;
     const roofDepth = roof[x] - y;
     const side = Math.min(x, width - 1 - x);
@@ -94,7 +111,8 @@ function createCaveRaster(width, height, land, seed) {
       const medium = noise(lx, ly, 8, seed + 2);
       const fine = noise(lx, ly, 4, seed + 7);
       const grain = hash(lx / ROCK_PIXEL, ly / ROCK_PIXEL, seed + 9);
-      const light = 0.45 + broad * 4 + medium * 2.4 + fine * 1.65 + grain * 1.35 + lighting;
+      const underside = ground?.bottom !== undefined ? Math.max(0, 3 - (ground.bottom - y)) * .45 : 0;
+      const light = 0.45 - underside + broad * 4 + medium * 2.4 + fine * 1.65 + grain * 1.35 + lighting;
       return ROCK[Math.max(0, Math.min(ROCK.length - 1, Math.floor(light)))];
     }
     if (roofDepth < 0 && roofDepth > -3) return '#2b100b';
