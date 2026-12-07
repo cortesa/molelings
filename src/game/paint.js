@@ -77,9 +77,7 @@ export function paint(ctx, level, tool) {
     rect('#e1ff9d', GAP[0] - 4, 111, 4, 1);
   }
   for (const { x, y } of stairBricks(level.stairs)) {
-    rect('#ae694c', x, y, BRICK, BRICK + 1);
-    rect('#ffd085', x, y, BRICK, 1);
-    rect('#68434a', x, y + BRICK, 1, 2);
+    rect('#aeb2b6', x, y, BRICK, 1);
   }
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
