@@ -15,6 +15,7 @@ export const STEP_MS = 1000 / TICKS_PER_SECOND;
 export const MAX_SAFE_FALL = 32; // logical pixels, measured from ledge to impact
 export const IMPACT_TICKS = 24;
 const FALL_SPEED = 1.65;
+const FALL_CUE_THRESHOLD = 3; // logical pixels, independent of display scale
 
 export function createLevel(definition = RAVINE) {
   return {
@@ -78,7 +79,6 @@ function advanceAgent(level, agent, blockers, emit) {
       // Losing support is ordinary gravity, not blast damage.
       agent.role = 'fall';
       agent.fallFrom = agent.y;
-      emit?.('fall', agent.id);
     }
     return;
   }
@@ -91,8 +91,14 @@ function advanceAgent(level, agent, blockers, emit) {
     // Gravity is vertical: use the same x for both the fall and landing check.
     const ground = support(level, agent.x);
     const y = agent.y + FALL_SPEED;
-    if (ground !== null && agent.y <= ground && y >= ground) {
-      const fallHeight = ground - (agent.fallFrom ?? agent.y);
+    const landing = ground !== null && agent.y <= ground && y >= ground;
+    const fallFrom = agent.fallFrom ?? agent.y;
+    const fallHeight = (landing ? ground : y) - fallFrom;
+    // Use the real landing height rather than overshooting shallow ledges.
+    if (agent.y - fallFrom <= FALL_CUE_THRESHOLD && fallHeight > FALL_CUE_THRESHOLD) {
+      emit?.('fall', agent.id);
+    }
+    if (landing) {
       agent.y = ground;
       delete agent.fallFrom;
       if (agent.blastAt !== undefined) {
@@ -138,7 +144,6 @@ function advanceAgent(level, agent, blockers, emit) {
   if (ground === null || ground > agent.y + WALK_STEP) {
     agent.role = 'fall';
     agent.fallFrom = agent.y;
-    emit?.('fall', agent.id);
     return;
   }
   agent.y = ground;

@@ -243,3 +243,23 @@ describe('Media vuelta', () => {
     },
   );
 });
+
+it.each([2, 3, 4, 20])('plays the fall cue only once and only after dropping more than 3 px (%i px ledge)', drop => {
+  const level = createLevel({
+    ...TURN,
+    platforms: [{ start: 0, end: 100, y: 100 }, { start: 100, end: 320, y: 100 + drop }],
+  });
+  const walker = { id: 1, x: 99.5, y: 100, dir: 1, role: 'walk' };
+  const cues = [];
+  level.spawned = 1;
+  level.crew.push(walker);
+  const emit = (kind, id) => { if (kind === 'fall') cues.push({ id, tick: level.tick }); };
+  step(level, emit); // Over the edge, but hasn't dropped yet.
+  expect(walker.role).toBe('fall');
+  expect(cues).toEqual([]);
+  step(level, emit); // Down 1.65 logical px.
+  expect(cues).toEqual([]);
+  for (let i = 0; i < 20; i++) step(level, emit);
+  expect(walker.y).toBe(100 + drop);
+  expect(cues).toEqual(drop > 3 ? [{ id: 1, tick: 3 }] : []);
+});

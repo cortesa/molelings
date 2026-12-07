@@ -62,7 +62,7 @@ it.each([{ useNuke: false, height: 5 }, { useNuke: false, height: 34 }, { useNuk
     while (!level.craters.length && level.tick < FUSE_TICKS) step(level, (...event) => events.push(event));
     expect(level.tick).toBeLessThan(FUSE_TICKS);
     expect(topo.y).toBe(ground);
-    expect(events).toEqual([['blast', 1]]);
+    expect(events).toEqual([['fall', 1], ['blast', 1]]);
     expect(level.lost).toBe(1);
   },
 );

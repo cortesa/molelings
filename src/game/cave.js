@@ -26,12 +26,13 @@ function gapsIn(land) {
   });
 }
 
-/** Recess the rock under each lip, not the walkable surface. */
-function cliffInset(depth, seed, height) {
-  if (depth < 3) return 0;
-  const row = 2 * Math.floor((depth - 3) / 2);
-  const relief = noise(row, 0, 12, seed) * 5 + noise(row, 2, 4, seed + 2) * 2;
-  return Math.min(height, 1 + Math.floor(relief));
+/** Keep a rocky nose under the rim, then chip away at its face. */
+function cliffInset(depth, seed) {
+  if (depth < 4) return 0;
+  if (depth < 8) return 1;
+  const row = 2 * Math.floor((depth - 8) / 2);
+  const relief = noise(row, 0, 12, seed) * 3 + noise(row, 2, 4, seed + 2);
+  return Math.min(1 + Math.floor((depth - 5) / 3), 1 + Math.floor(relief));
 }
 
 function createCaveRaster(width, height, land, seed) {
@@ -67,7 +68,7 @@ function createCaveRaster(width, height, land, seed) {
 
   function pixel(x, y) {
     const cliff = cliffs.get(x);
-    const recessed = cliff && y < cliff.base && cliff.distance < cliffInset(y - cliff.y, cliff.seed, 8);
+    const recessed = cliff && y < cliff.base && cliff.distance < cliffInset(y - cliff.y, cliff.seed);
     const floorDepth = recessed ? -Infinity : y - floor[x];
     const roofDepth = roof[x] - y;
     const side = Math.min(x, width - 1 - x);
@@ -82,7 +83,9 @@ function createCaveRaster(width, height, land, seed) {
           (floorDepth < 2 || (Math.abs((x % 6) - 2) === Math.floor(floorDepth / 3)))) {
         return floorDepth < 2 ? '#f0b976' : '#572a20';
       }
-      if (floorDepth >= 0 && floorDepth <= 1 + Math.floor(hash(x, 4, seed) * 2)) {
+      // Let grass thin into bare rock before the drop instead of outlining the lip.
+      const mossLimit = cliff?.distance < 3 ? cliff.distance - 1 : 2;
+      if (floorDepth >= 0 && floorDepth <= Math.min(mossLimit, 1 + Math.floor(hash(x, 4, seed) * 2))) {
         return ['#405018', '#596b1b', '#788626', '#8e9530'][Math.floor(hash(x, y, seed + 2) * 4)];
       }
       const broad = noise(lx, ly, 20, seed);
