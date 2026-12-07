@@ -3,6 +3,7 @@ import { armBlast, BLAST_TICKS, detonate } from './nuke.js';
 import { actionSpeed, brickWorkPerTick, digWorkPerTick } from './effort.js';
 
 import { makeShaft } from './dig.js';
+import { makeTunnel } from './tunnel.js';
 import { shouldOpenUmbrella, UMBRELLA_SPEED_FACTOR } from './umbrella.js';
 import { ENTRY_DROP } from './hatchArt.js';
 import { RAVINE } from './levels.js';
@@ -32,17 +33,27 @@ export const isExitClosed = level => level.nuke || level.exitSealedByRescue || l
 export function createLevel(definition = RAVINE, { intro = false } = {}) {
   return {
     definition, width: definition.width ?? WIDTH, height: definition.height ?? HEIGHT, introTick: intro ? 0 : HATCH_READY_TICK, enterViaHatch: intro, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
-    tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], nuke: false, exitSealedByRescue: false,
+    tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], tunnels: [], nuke: false, exitSealedByRescue: false,
   };
 }
 
-const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.platforms, level.craters, level.shafts, y, level.height);
-const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms, level.craters, level.shafts, level.height);
+const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.platforms, level.craters, level.shafts, y, level.height, level.tunnels);
+const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms, level.craters, level.shafts, level.height, level.tunnels);
+
+const faceColumn = agent => Math.floor(agent.x) + agent.dir;
+const isTunnelFace = (level, agent, x) => x >= 10 && x < level.width &&
+  hasRock(level, x, agent.y - 2) && hasRock(level, x, agent.y);
 
 export function canAssign(level, agent, tool) {
   if (level.nuke || !agent || !level.tools[tool] || level.result) return false;
   if (tool === 'umbrella') return !agent.umbrella && (agent.role === 'walk' || agent.role === 'fall');
   if (agent.role !== 'walk') return false;
+  if (tool === 'tunnel') {
+    // Don't spend the skill on the wall of an unfinished vertical shaft.
+    const inShaft = level.shafts.some(s => agent.x >= s.left && agent.x < s.right &&
+      agent.y >= s.top && agent.y <= s.bottom + 1);
+    return !inShaft && support(level, agent.x, agent.y) === agent.y && isTunnelFace(level, agent, faceColumn(agent));
+  }
   if (tool === 'build') return !level.stairs && support(level, agent.x, agent.y) === agent.y;
   if (tool === 'block' || tool === 'blast' || tool === 'dig') return support(level, agent.x, agent.y) === agent.y;
   return false;
@@ -61,6 +72,10 @@ export function assign(level, id, tool) {
     const total = Math.min(MAX_BRICKS, desired);
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
+  } else if (tool === 'tunnel') {
+    agent.role = 'tunnel';
+    agent.tunnel = makeTunnel(agent);
+    level.tunnels.push(agent.tunnel);
   } else if (tool === 'umbrella') {
     agent.umbrella = true;
   } else if (tool === 'dig') {
@@ -96,6 +111,7 @@ function startFall(agent) {
   agent.role = 'fall';
   agent.fallFrom = agent.y;
   delete agent.shaft;
+  delete agent.tunnel;
 }
 
 function advanceDigger(level, agent) {
@@ -112,7 +128,32 @@ function advanceDigger(level, agent) {
   if (!hasRock(level, agent.x, agent.y)) startFall(agent);
 }
 
+function advanceTunneller(level, agent) {
+  const floor = support(level, agent.x, agent.y);
+  if (floor === null || floor > agent.y) {
+    startFall(agent);
+    return;
+  }
+  const face = faceColumn(agent);
+  if (!isTunnelFace(level, agent, face)) {
+    agent.role = 'walk';
+    delete agent.tunnel;
+    return;
+  }
+  const tunnel = agent.tunnel;
+  tunnel.work += actionSpeed('tunnel');
+  if (tunnel.work < 1) return;
+  tunnel.work -= 1;
+  tunnel.left = Math.min(tunnel.left, face);
+  tunnel.right = Math.max(tunnel.right, face + 1);
+  tunnel.face = face;
+  tunnel.dir = agent.dir;
+  tunnel.lastCut = level.tick;
+  agent.x = face + .5;
+}
+
 function advanceAgent(level, agent, blockers, emit) {
+  if (agent.role === 'tunnel') return advanceTunneller(level, agent);
   if (agent.role === 'dig') return advanceDigger(level, agent);
   if (agent.role === 'fuse') return;
   if (agent.role === 'block' || agent.role === 'armed') {

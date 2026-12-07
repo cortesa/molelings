@@ -11,6 +11,7 @@ const SKILL_MESSAGES = {
   build: '¡Construcción iniciada!',
   block: 'Bloqueador asignado.',
   umbrella: 'Paraguas equipado. Se abrirá en las caídas largas.',
+  tunnel: 'El topo está abriendo un túnel.',
   dig: 'Excavación iniciada. El resto puede bajar por el pozo.',
   blast: 'Mecha encendida. El resto de los topos sigue en marcha.',
 };

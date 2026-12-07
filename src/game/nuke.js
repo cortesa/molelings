@@ -35,7 +35,7 @@ export function armBlast(agent, tick) {
 
 export function armNuke(level) {
   if (level.nuke || level.result) return false;
-  const targets = level.crew.filter(agent => ['walk', 'build', 'block', 'fall', 'armed', 'fuse', 'dig'].includes(agent.role));
+  const targets = level.crew.filter(agent => ['walk', 'build', 'block', 'fall', 'armed', 'fuse', 'dig', 'tunnel'].includes(agent.role));
   if (!targets.length) return false;
   targets.sort((a, b) => b.x - a.x || a.id - b.id);
   targets.forEach((agent, i) => { agent.blastAt ??= level.tick + FUSE_TICKS + i * STAGGER_TICKS; });

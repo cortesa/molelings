@@ -35,6 +35,7 @@
   .control-panel { margin-top: .2rem; padding: .25rem; gap: .22rem; }
   .skill-tray { grid-template-columns: repeat(auto-fit, minmax(3.55rem, 1fr)); gap: .25rem; }
   .pad.skill-tile { min-height: 60px; padding-block: .24rem .35rem; gap: .1rem; }
+  .skill-tile[data-allowed="false"] { display: none; }
   .skill-tile .count { top: .18rem; right: .15rem; }
   .pad.apply { min-height: 48px; }
 }

@@ -22,7 +22,7 @@ The first underground lesson, Media vuelta, teaches blocking: turn the line back
 - `src/game/terrain.js` shares platform and 1:2 stair geometry between the simulation and the canvas. One-pixel horizontal plates overlap, with one pixel of rise and two of horizontal run per plate. Support is sampled in a single pixel column directly below the lemming. Walkers climb a one-pixel rise, turn at walls two pixels or higher, and fall vertically on descents greater than one pixel. Landing after a drop greater than 32 logical pixels is fatal.
 - `src/game/cave.js` rasterizes and caches the reusable cave palette, terrain textures and portal artwork. Rock interiors use larger texels without changing the exact floor contour.
 - `src/game/sprites.js` defines 13×15 pixel animation sheets with a shared center-foot anchor; building frames follow the actual slab placement cycle.
-- `src/game/paint.js` draws in a 320×156 logical world on a 640×312 backing canvas. Each logical pixel is drawn as 2×2 backing pixels.
+- `src/game/paint.js` draws a 320×156 desktop world or a 216×192 portrait layout. Each logical pixel is drawn as 2×2 backing pixels.
 - `src/game/effort.js` defines one base speed and configurable task multipliers. Walking is ×1 and building is ×0.8; movement, brick placement and the HUD share that configuration. Falling uses independent vertical physics.
 - `src/ControlPanel.jsx` and `src/game/panelArt.js` separate accessible controls from the pixel art rendered on the second canvas.
 - `src/game/audio.js` synthesizes synchronized cave tracks that crossfade between waiting and playing, plus entrance, rescue, fall, and loss cues. Web Audio starts on first interaction and can be muted.
@@ -30,7 +30,7 @@ The first underground lesson, Media vuelta, teaches blocking: turn the line back
 
 The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking and falling use original frames; no extracted reference art is bundled.
 
-The exported [cave explorer sheet](public/sprites/cave-explorers.png) has one row per action, in order: walking, building, blocking, falling, impact. Each row has right-facing frames followed by left-facing frames. Regenerate it with `python3 scripts/export-cave-explorers.py`.
+The exported [cave explorer sheet](public/sprites/cave-explorers.png) has one row per action, in order: walking, building, blocking, digging, tunnelling, falling, impact. Each row has right-facing frames followed by left-facing frames. Regenerate it with `python3 scripts/export-cave-explorers.py`.
 
 ## Embed in a lobby
 

@@ -16,7 +16,7 @@ export function ControlPanel({ skills, game }) {
   const panel = useRef(null);
   const surface = useRef(null);
   const { status, tool, view: { tools, available } } = game;
-  const { build, block, blast, dig, umbrella } = tools;
+  const { build, block, blast, dig, umbrella, tunnel } = tools;
   const canApply = (status === 'running' || status === 'paused') && available[tool];
 
   useLayoutEffect(() => {
@@ -57,14 +57,14 @@ export function ControlPanel({ skills, game }) {
     const observer = new ResizeObserver(draw);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [status, tool, build, block, blast, dig, umbrella, canApply]);
+  }, [status, tool, build, block, blast, dig, umbrella, tunnel, canApply]);
 
   return (
     <div ref={panel} className="control-panel">
       <canvas ref={surface} className="panel-art" aria-hidden="true" />
       <div className="panel-row skill-tray" role="group" aria-label="Habilidades">
         {skills.map(({ id, name }) => (
-          <Pad key={id} icon={id} illustrated aria-pressed={id === tool} disabled={!tools[id]} onClick={() => game.choose(id)}>
+          <Pad key={id} icon={id} illustrated data-allowed={Boolean(game.view.definition.tools[id])} aria-pressed={id === tool} disabled={!tools[id]} onClick={() => game.choose(id)}>
             <span className="skill-name">{name}</span><span className="count" aria-label={(tools[id] ?? 0) + ' disponibles'}>{tools[id] ?? 0}</span>
           </Pad>
         ))}

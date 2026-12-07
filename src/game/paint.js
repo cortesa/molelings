@@ -5,6 +5,7 @@ import { HATCH_LIP_HEIGHT } from './hatchArt.js';
 import { paintDigChips, paintShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
+import { paintTunnel, paintTunnelChips } from './tunnel.js';
 import { paintUmbrella } from './umbrella.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
@@ -27,9 +28,10 @@ export function paint(ctx, level, tool) {
   paintCave(ctx, width, height, platforms, seed);
   for (const crater of level.craters) paintCrater(rect, crater, width, height);
   for (const shaft of level.shafts) paintShaft(rect, shaft, width, height);
+  for (const tunnel of level.tunnels) paintTunnel(rect, tunnel, width, height);
   paintPortals(rect, level.tick, entrance, exit, { exitClosed: isExitClosed(level), hatchOpen: hatchOpening(level) });
 
-  for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts, height)) rect('#aeb2b6', ...slab);
+  for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts, height, level.tunnels)) rect('#aeb2b6', ...slab);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
     if (a === target) {
@@ -38,7 +40,7 @@ export function paint(ctx, level, tool) {
       rect('#c4ee61', a.x - 8, a.y + 2, 4, 1);
       rect('#c4ee61', a.x + 5, a.y + 2, 4, 1);
     }
-    const work = a.role === 'dig' ? a.shaft.work : a.id === level.stairs?.builderId ? level.stairs.work : 0;
+    const work = a.role === 'tunnel' ? a.tunnel.work : a.role === 'dig' ? a.shaft.work : a.id === level.stairs?.builderId ? level.stairs.work : 0;
     const draw = a.entryFloor === undefined ? rect : (color, x, y, w, h) => {
       if (y >= entrance.y - HATCH_LIP_HEIGHT) rect(color, x, y, w, h);
     };
@@ -52,6 +54,7 @@ export function paint(ctx, level, tool) {
     }
     paintFuse(rect, a, level.tick);
   }
+  for (const tunnel of level.tunnels) paintTunnelChips(rect, tunnel, level.tick);
   for (const shaft of level.shafts) paintDigChips(rect, shaft, level.tick);
   for (const crater of level.craters) paintBlast(rect, crater, level.tick);
 }

@@ -1,5 +1,6 @@
 import { removedAt } from './nuke.js';
 import { dugAt } from './dig.js';
+import { tunnelAt, tunnelFloorAt } from './tunnel.js';
 
 export const WORLD_HEIGHT = 156;
 export const GROUND_Y = 116;
@@ -41,11 +42,12 @@ export const PLATFORMS = [
 ];
 
 const stairTop = (stairs, i) => stairs.y - (i + 1) * STAIR_RISE;
-const isCut = (craters, shafts, x, y) => removedAt(craters, x, y) || dugAt(shafts, x, y);
+const isCut = (craters, shafts, tunnels, x, y) =>
+  removedAt(craters, x, y) || dugAt(shafts, x, y) || tunnelAt(tunnels, x, y);
 const covers = (p, x) => x >= p.start && x < p.end;
 
-export function solidAt(stairs, x, y, land, craters, shafts, height = WORLD_HEIGHT) {
-  if (y >= height || isCut(craters, shafts, x, y)) return false;
+export function solidAt(stairs, x, y, land, craters, shafts, height = WORLD_HEIGHT, tunnels = []) {
+  if (y >= height || isCut(craters, shafts, tunnels, x, y)) return false;
   if (land.some(p => covers(p, x) && y >= p.y && y < (p.bottom ?? height))) return true;
   return [...stairBricks(stairs)].some(brick => x >= brick.x && x < brick.x + BRICK && y === brick.y);
 }
@@ -65,11 +67,11 @@ export function* stairBricks(stairs) {
 }
 
 /** A thin horizontal plate overlaps the previous plate; there are no vertical connectors. */
-export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = [], height = WORLD_HEIGHT) {
+export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = [], height = WORLD_HEIGHT, tunnels = []) {
   for (const { x, y } of stairBricks(stairs)) {
     for (let i = 0; i < BRICK;) {
       const visible = offset => !land.some(p => covers(p, x + offset) && p.y < y && y < (p.bottom ?? height)) &&
-        !isCut(craters, shafts, x + offset, y);
+        !isCut(craters, shafts, tunnels, x + offset, y);
       if (!visible(i)) { i++; continue; }
       let end = i + 1;
       while (end < BRICK && visible(end)) end++;
@@ -80,16 +82,17 @@ export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = [],
 }
 
 /** Top solid pixel in the single column directly below the center of the lemming. */
-export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = [], fromY = -Infinity, height = WORLD_HEIGHT) {
+export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = [], fromY = -Infinity, height = WORLD_HEIGHT, tunnels = []) {
   const footX = Math.floor(x);
   let ground = null;
+  const corridor = tunnelFloorAt(tunnels, footX, fromY, WALK_STEP);
   for (const platform of land) {
     if (!covers(platform, footX)) continue;
     const bottom = platform.bottom ?? height;
     // A suspended ledge is no longer a wall once below its underside.
     if (platform.bottom !== undefined && fromY >= bottom) continue;
-    let top = platform.y;
-    while (top < bottom && isCut(craters, shafts, footX, top)) top++;
+    let top = Math.max(platform.y, corridor ?? -Infinity);
+    while (top < bottom && isCut(craters, shafts, tunnels, footX, top)) top++;
     if (top < bottom && (ground === null || top < ground)) ground = top;
   }
   if (!stairs) return ground;
@@ -97,7 +100,7 @@ export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = []
   for (let i = Math.min(stairs.count - 1, Math.floor(offset / STAIR_RUN)); i >= 0; i--) {
     if (offset - i * STAIR_RUN >= BRICK) break;
     const stair = stairTop(stairs, i);
-    if (!isCut(craters, shafts, footX, stair)) return ground === null ? stair : Math.min(ground, stair);
+    if ((corridor === undefined || stair >= corridor) && !isCut(craters, shafts, tunnels, footX, stair)) return ground === null ? stair : Math.min(ground, stair);
   }
   return ground;
 }

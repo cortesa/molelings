@@ -39,6 +39,7 @@ const sprites = {
   blast: SPRITE_SHEETS.walk[0],
   dig: SPRITE_SHEETS.dig[2],
   umbrella: SPRITE_SHEETS.fall[0],
+  tunnel: SPRITE_SHEETS.tunnel[2],
 };
 const mutedSprites = Object.fromEntries(Object.entries(sprites).map(([skill, pixels]) => [
   skill, pixels.map(({ color, ...point }) => ({ ...point, color: dim(color) })),
@@ -57,6 +58,13 @@ export function paintSkillArt(rect, skill, x, y, muted) {
       draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
       draw(muted ? '#494445' : '#617780', 15 + i * 2, 15 - i * 2, 5);
     }
+  } else if (skill === 'tunnel') {
+    const ink = muted ? '#776445' : '#ffc76d';
+    draw(ink, 15, 8, 9, 2);
+    draw(ink, 21, 6, 3);
+    draw(ink, 21, 11, 3);
+    draw(ink, 24, 7, 1, 4);
+    draw(ink, 25, 8, 1, 2);
   } else if (skill === 'umbrella') {
     paintUmbrella(draw, 20, 6, muted);
   } else if (skill === 'dig') {

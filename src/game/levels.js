@@ -197,7 +197,31 @@ export const SOFT_LANDING = {
   seed: 777,
 };
 
-export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING];
+export const THROUGH_ROCK = {
+  id: 'muro-de-piedra',
+  world: 'cave',
+  title: 'El muro de piedra',
+  lesson: 'Tunelar',
+  hint: 'Aplica Tunelar cuando el líder esté frente al muro. Puedes atravesarlo por arriba o excavar primero para abrir paso desde la galería inferior.',
+  boardLabel: 'Hay una repisa y una galería inferior. Ambas dan a un muro, con la salida al otro lado.',
+  entrance: { x: 65, y: 106, dir: 1 },
+  exit: { x: 266, y: 136 },
+  platforms: [
+    ...suspended(profile(39, 140, 106, [[43, 52, 1], [70, 77, -1], [96, 103, 1], [116, 124, -1]]), 120, 47),
+    ...profile(0, 140, 135, [[15, 23, 1], [44, 50, -1], [67, 74, 1], [106, 113, -1]]),
+    ...profile(140, 175, 72, [[146, 152, -1], [160, 168, 1]]),
+    ...profile(175, 208, 108, [[178, 186, 1], [196, 203, -1]]),
+    ...profile(208, 320, 136, [[214, 223, -1], [234, 241, 1], [249, 255, -1], [278, 287, 1], [296, 305, -1]]),
+  ],
+  tools: { build: 0, block: 0, blast: 0, dig: 1, umbrella: 0, tunnel: 1 },
+  initialSkill: 'tunnel',
+  releaseTicks: [1, 69, 137, 205, 273, 341],
+  goal: 5,
+  seconds: 32,
+  seed: 877,
+};
+
+export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING, THROUGH_ROCK];
 
 export function chooseLayout(level, random = Math.random) {
   if (level.id !== SHAFT.id) return level;
@@ -206,5 +230,5 @@ export function chooseLayout(level, random = Math.random) {
 }
 
 export function defaultSkill(level) {
-  return level.initialSkill ?? ['build', 'block', 'blast', 'dig', 'umbrella'].find(skill => level.tools[skill] > 0);
+  return level.initialSkill ?? ['build', 'block', 'blast', 'dig', 'umbrella', 'tunnel'].find(skill => level.tools[skill] > 0);
 }
