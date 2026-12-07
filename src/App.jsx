@@ -4,7 +4,7 @@ import { useGame } from './game/useGame.js';
 import './App.css';
 
 const TOOLS = [
-  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Toca cerca de un lemming: levantará una escalera para subir a la salida.' },
+  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Toca cerca de un lemming: levantará la escalera. Los demás pueden adelantarlo y caer.' },
   { id: 'block', name: 'Bloquear', symbol: '▉', hint: 'Toca un lemming para que haga girar al resto. No se moverá de ahí.' },
 ];
 const BUTTON = { ready: 'Jugar', running: 'Pausar', paused: 'Continuar', finished: 'Jugar otra vez' };

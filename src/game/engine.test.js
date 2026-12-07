@@ -57,6 +57,21 @@ describe('El barranco', () => {
     expect(level.result).toBe('win');
   });
 
+  it('lets faster walkers overtake the builder and fall from an unfinished step', () => {
+    const level = createLevel();
+    step(level);
+    expect(assign(level, 1, 'build')).toBe(true);
+    advance(level, 600, () => level.crew.some(a => a.role === 'fall'));
+    const walker = level.crew.find(a => a.role === 'fall');
+    const builder = level.crew.find(a => a.id === 1);
+    expect(walker.x).toBeGreaterThan(builder.x);
+    expect(walker.y).toBeLessThan(116);
+    expect(builder.role).toBe('build');
+    advance(level, 1600);
+    expect(level.lost).toBeGreaterThan(0);
+    expect(level.result).toBe('win');
+  });
+
   it('makes a walker reverse at a blocker', () => {
     const level = createLevel();
     advance(level, 50);

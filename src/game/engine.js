@@ -6,6 +6,11 @@ export { GAP } from './terrain.js';
 export const GOAL = 6;
 export const TOTAL = 8;
 export const STEP_MS = 1000 / 60;
+const SPAWN_INTERVAL = 65;
+const WALK_SPEED = 0.63;
+const BUILD_SPEED = 0.29;
+const FALL_SPEED = 1.65;
+const BRICK_INTERVAL = 13;
 
 export function createLevel() {
   return { tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, tools: { build: 1, block: 1 }, stairs: null, result: null };
@@ -59,15 +64,18 @@ function extendStairs(level, blockers) {
     stairs.started = level.tick;
   }
   const total = Math.ceil((GAP[1] - stairs.start) / BRICK);
-  stairs.count = Math.min(total, 1 + Math.floor((level.tick - stairs.started) / 5));
+  stairs.count = Math.min(total, 1 + Math.floor((level.tick - stairs.started) / BRICK_INTERVAL));
 }
 
 function advanceAgent(level, agent, blockers) {
   if (agent.role === 'block') return;
-  const next = agent.x + agent.dir * 0.63;
+  const stairs = level.stairs;
+  // Approaching the job is normal walking; placing bricks is deliberately slower.
+  const layingBricks = agent.role === 'build' && stairs?.start != null && agent.x >= stairs.start - BRICK;
+  const next = agent.x + agent.dir * (layingBricks ? BUILD_SPEED : WALK_SPEED);
   if (agent.role === 'fall') {
     const ground = surfaceAt(level.stairs, next);
-    const y = agent.y + 1.65;
+    const y = agent.y + FALL_SPEED;
     agent.x = next;
     if (ground !== null && agent.y <= ground && y >= ground) {
       agent.y = ground;
@@ -78,11 +86,8 @@ function advanceAgent(level, agent, blockers) {
     }
     return;
   }
-  const stairs = level.stairs;
-  if (agent.dir === 1 && stairs?.start != null && next < GAP[1] &&
-      next >= stairs.start + stairs.count * BRICK) return;
-
   const ground = surfaceAt(stairs, next);
+  if (layingBricks && agent.dir === 1 && ground === null) return;
   if (next < 10 || (ground !== null && ground < agent.y - BRICK) ||
       blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
         Math.abs(b.y - (ground ?? agent.y)) < 10)) {
@@ -102,7 +107,7 @@ function advanceAgent(level, agent, blockers) {
 export function step(level) {
   if (level.result) return;
   level.tick++;
-  if (level.spawned < TOTAL && (level.tick - 1) % 70 === 0) {
+  if (level.spawned < TOTAL && (level.tick - 1) % SPAWN_INTERVAL === 0) {
     level.crew.push({ id: ++level.spawned, x: 27, y: GROUND_Y, dir: 1, role: 'walk' });
   }
   const blockers = level.crew.filter(a => a.role === 'block');

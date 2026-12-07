@@ -14,7 +14,7 @@ The app uses React 19, Vite for development and production builds, and Vitest wi
 
 ## Mobile prototype
 
-The first level, El barranco, uses original procedural pixel art. Choose a skill and tap near a lemming, or use the button to assign it to the first eligible walker. You can queue a builder early; it starts at the ledge or before a nearby blocker. Rising stair steps let the crew reach the upper exit. Pause to assign a skill without time pressure. Save six of eight to win.
+The first level, El barranco, uses original procedural pixel art. Choose a skill and tap near a lemming, or use the button to assign it to the first eligible walker. You can queue a builder early; it starts at the ledge or before a nearby blocker. Rising stair steps let the crew reach the upper exit. Builders place bricks more slowly than walkers move, so a walker reaching an unfinished edge falls. Pause to assign a skill without time pressure. Save six of eight to win.
 
 - `src/game/engine.js` owns the deterministic simulation and skill rules.
 - `src/game/terrain.js` shares platform and 45° stair geometry between the simulation and the canvas.
