@@ -3,7 +3,8 @@ import { assign, createLevel, firstEligible, step } from './engine.js';
 import { THROUGH_ROCK } from './levels.js';
 import { layoutForScreen } from './portrait.js';
 import { solidAt, surfaceAt } from './terrain.js';
-import { paintTunnel } from './tunnel.js';
+import { makeTunnel, paintTunnel, tunnelSwingProgress } from './tunnel.js';
+import { actionSpeed } from './effort.js';
 
 it.each([1, -1])('chips the wall in the facing direction %i and keeps its roof and floor', dir => {
   const land = [{ start: 0, end: 100, y: 112 }, { start: 100, end: 110, y: 71 }, { start: 110, end: 320, y: 112 }];
@@ -98,3 +99,13 @@ it.each([{ dir: -1, start: 10.2, face: 35 }, { dir: 1, start: 319.8, face: 284 }
     expect(level.tunnels[0].right).toBeLessThanOrEqual(face + 6);
   },
 );
+
+it('uses half of walking speed but holds distinct tool poses across multiple cut ticks', () => {
+  const tunnel = makeTunnel({ x: 90, y: 112, dir: 1 }, 100);
+  expect(actionSpeed('tunnel') / actionSpeed('walk')).toBe(.5);
+  expect(actionSpeed('tunnel')).toBeLessThan(actionSpeed('build'));
+  expect(tunnelSwingProgress(tunnel, 100)).toBe(tunnelSwingProgress(tunnel, 109));
+  expect(tunnelSwingProgress(tunnel, 110)).not.toBe(tunnelSwingProgress(tunnel, 114));
+  expect(tunnelSwingProgress(tunnel, 118)).toBe(tunnelSwingProgress(tunnel, 110));
+  expect(tunnelSwingProgress(tunnel, 124)).toBe(tunnelSwingProgress(tunnel, 100));
+});

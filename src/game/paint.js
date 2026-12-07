@@ -5,7 +5,7 @@ import { HATCH_LIP_HEIGHT } from './hatchArt.js';
 import { paintDigChips, paintShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
-import { paintTunnel, paintTunnelChips } from './tunnel.js';
+import { paintTunnel, paintTunnelChips, tunnelSwingProgress } from './tunnel.js';
 import { paintUmbrella } from './umbrella.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
@@ -40,7 +40,7 @@ export function paint(ctx, level, tool) {
       rect('#c4ee61', a.x - 8, a.y + 2, 4, 1);
       rect('#c4ee61', a.x + 5, a.y + 2, 4, 1);
     }
-    const work = a.role === 'tunnel' ? a.tunnel.work : a.role === 'dig' ? a.shaft.work : a.id === level.stairs?.builderId ? level.stairs.work : 0;
+    const work = a.role === 'tunnel' ? tunnelSwingProgress(a.tunnel, level.tick) : a.role === 'dig' ? a.shaft.work : a.id === level.stairs?.builderId ? level.stairs.work : 0;
     const draw = a.entryFloor === undefined ? rect : (color, x, y, w, h) => {
       if (y >= entrance.y - HATCH_LIP_HEIGHT) rect(color, x, y, w, h);
     };

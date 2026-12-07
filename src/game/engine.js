@@ -53,7 +53,7 @@ function tryStartTunnel(level, agent) {
   if (inShaft || support(level, agent.x, agent.y) !== agent.y || !isTunnelFace(level, agent, faceColumn(agent))) return false;
   delete agent.tunnelPending;
   agent.role = 'tunnel';
-  agent.tunnel = makeTunnel(agent);
+  agent.tunnel = makeTunnel(agent, level.tick);
   level.tunnels.push(agent.tunnel);
   return true;
 }

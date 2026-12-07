@@ -1,8 +1,20 @@
 import { SPRITE_HEIGHT } from './sprites.js';
 
-export function makeTunnel(agent) {
+const SWING_TICKS = 24;
+const STRIKE_TICK = 14;
+const swingTime = (tunnel, tick) => (tick - tunnel.startedAt) % SWING_TICKS;
+
+// The pixel-cut rate and the visible swing are deliberately independent.
+export function tunnelSwingProgress(tunnel, tick) {
+  const phase = swingTime(tunnel, tick);
+  if (phase < 10) return 0;
+  if (phase >= STRIKE_TICK && phase < 18) return .85;
+  return .5;
+}
+
+export function makeTunnel(agent, tick) {
   const edge = Math.floor(agent.x) + (agent.dir === 1 ? 1 : 0);
-  return { left: edge, right: edge, floor: agent.y, top: agent.y - SPRITE_HEIGHT - 2, work: 0, lastCut: -Infinity };
+  return { left: edge, right: edge, floor: agent.y, top: agent.y - SPRITE_HEIGHT - 2, work: 0, startedAt: tick, lastCut: -Infinity };
 }
 
 export function tunnelAt(tunnels, x, y) {
@@ -20,8 +32,9 @@ export function paintTunnel(rect, tunnel, width, height) {
 }
 
 export function paintTunnelChips(rect, tunnel, tick) {
-  const age = tick - tunnel.lastCut;
-  if (age < 0 || age > 12) return;
+  if (tick - tunnel.startedAt < STRIKE_TICK || tick - tunnel.lastCut > 12) return;
+  const age = (swingTime(tunnel, tick) - STRIKE_TICK + SWING_TICKS) % SWING_TICKS;
+  if (age > 12) return;
   for (let i = 0; i < 6; i++) {
     const x = tunnel.face - tunnel.dir * (i % 3 + age * (.3 + (i % 4) * .17));
     const y = tunnel.floor - 5 - i + (age - 4) ** 2 * .11;
