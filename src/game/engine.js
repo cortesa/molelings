@@ -3,6 +3,7 @@ import { armBlast, BLAST_TICKS, detonate } from './nuke.js';
 import { actionSpeed, brickWorkPerTick, digWorkPerTick } from './effort.js';
 
 import { makeShaft } from './dig.js';
+import { ENTRY_DROP } from './hatchArt.js';
 import { RAVINE } from './levels.js';
 
 export const WIDTH = 320;
@@ -27,7 +28,7 @@ export function hatchOpening(level) {
 
 export function createLevel(definition = RAVINE, { intro = false } = {}) {
   return {
-    definition, introTick: intro ? 0 : HATCH_READY_TICK, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
+    definition, introTick: intro ? 0 : HATCH_READY_TICK, enterViaHatch: intro, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
     tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], nuke: false,
   };
 }
@@ -133,10 +134,13 @@ function advanceAgent(level, agent, blockers, emit) {
     }
     if (landing) {
       agent.y = ground;
+      // The short introductory drop does not add to a terrain fall’s damage.
+      const landingHeight = ground - (agent.entryFloor ?? fallFrom);
       delete agent.fallFrom;
+      delete agent.entryFloor;
       if (agent.blastAt !== undefined) {
         detonate(level, agent, emit);
-      } else if (fallHeight > MAX_SAFE_FALL) {
+      } else if (landingHeight > MAX_SAFE_FALL) {
         agent.role = 'impact';
         agent.impactTick = level.tick;
         level.lost++;
@@ -193,8 +197,14 @@ export function step(level, emit) {
   level.tick++;
   const { releaseTicks, entrance, goal, seconds } = level.definition;
   if (!level.nuke && level.tick === releaseTicks[level.spawned]) {
-    level.crew.push({ id: ++level.spawned, ...entrance, role: 'walk' });
-    emit?.('spawn', level.spawned);
+    const agent = { id: ++level.spawned, ...entrance, role: 'walk' };
+    if (level.enterViaHatch) {
+      agent.entryFloor = agent.y;
+      agent.y -= ENTRY_DROP;
+      startFall(agent);
+    }
+    level.crew.push(agent);
+    emit?.('spawn', agent.id);
   }
   for (const agent of level.crew) {
     if (agent.blastAt !== undefined && level.tick >= agent.blastAt && agent.role !== 'impact') {

@@ -23,6 +23,14 @@ it('waits one second, then animates the hatch before spawning and starting the g
   expect(level.tick).toBe(1);
   expect(level.spawned).toBe(1);
   expect(events).toEqual([['spawn', 1]]);
+  const topo = level.crew[0];
+  expect(topo).toMatchObject({ role: 'fall', x: TURN.entrance.x, entryFloor: TURN.entrance.y });
+  expect(topo.y).toBeLessThan(TURN.entrance.y);
+  while (topo.role === 'fall') {
+    step(level, emit);
+    expect(topo.x).toBe(TURN.entrance.x);
+  }
+  expect(topo).toMatchObject({ role: 'walk', y: TURN.entrance.y });
 });
 
 it('swings both leaves around fixed outside hinges and keeps the exit unchanged', () => {
@@ -40,11 +48,11 @@ it('swings both leaves around fixed outside hinges and keeps the exit unchanged'
       const xs = pixels.map(p => p.x), ys = pixels.map(p => p.y);
       return [Math.max(...ys) - Math.min(...ys), Math.max(...xs) - Math.min(...xs)];
     };
-    expect(hw(closed)).toEqual([0, 8]);
+    expect(hw(closed)).toEqual([0, 12]);
     expect(hw(mid).every(span => span >= 4)).toBe(true);
-    expect(hw(open)).toEqual([8, 0]);
+    expect(hw(open)).toEqual([12, 0]);
   }
-  const hinges = ops => ops.filter(p => p.color === '#563224');
+  const hinges = ops => ops.filter(p => p.color === '#593b32');
   expect(hinges(closed)).toHaveLength(2);
   expect(hinges(mid)).toEqual(hinges(closed));
   expect(hinges(open)).toEqual(hinges(closed));

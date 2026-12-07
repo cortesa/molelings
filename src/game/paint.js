@@ -1,6 +1,7 @@
 import { WIDTH, HEIGHT, firstEligible, hatchOpening } from './engine.js';
 import { stairRects } from './terrain.js';
 import { paintBlast, paintCrater, paintFuse } from './blastArt.js';
+import { HATCH_LIP_HEIGHT } from './hatchArt.js';
 import { paintDigChips, paintShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
@@ -36,7 +37,10 @@ export function paint(ctx, level, tool) {
       rect('#c4ee61', a.x + 5, a.y + 2, 4, 1);
     }
     const work = a.role === 'dig' ? a.shaft.work : a.id === level.stairs?.builderId ? level.stairs.work : 0;
-    paintLemming(rect, a, level.tick, work);
+    const draw = a.entryFloor === undefined ? rect : (color, x, y, w, h) => {
+      if (y >= entrance.y - HATCH_LIP_HEIGHT) rect(color, x, y, w, h);
+    };
+    paintLemming(draw, a, level.tick, work);
     paintFuse(rect, a, level.tick);
   }
   for (const shaft of level.shafts) paintDigChips(rect, shaft, level.tick);

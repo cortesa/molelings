@@ -82,7 +82,7 @@ it.each([
   { layout: SHAFT_BRIDGE, second: 'build', edge: 144 },
 ])('requires both $second and digging for the selected layout', ({ layout, second, edge }) => {
   for (const [dig, useSecond] of [[true, true], [true, false], [false, true]]) {
-    const level = createLevel(layout);
+    const level = createLevel(layout, { intro: true });
     if (dig) digAt(level, 110);
     while (!level.result) {
       const leader = firstEligible(level, second);

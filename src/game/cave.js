@@ -1,4 +1,5 @@
 import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
+import { paintSpawnHatch } from './hatchArt.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
 const cache = new WeakMap();
@@ -176,48 +177,8 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
   ctx.drawImage(layer.canvas, 0, 0);
 }
 
-function paintHatchLeaves(hatch, hingeY, opening) {
-  const angle = Math.PI / 2 * opening;
-  const cos = Math.cos(angle), sin = Math.sin(angle);
-  const wood = ['#d2985c', '#895034', '#51261a'];
-  // Inverse rotation on the logical pixel grid: the two leaves swing down
-  // in opposite directions and stay attached to their outer hinges.
-  for (const [hingeX, inward] of [[18, 1], [37, -1]]) {
-    for (let dy = -2; dy <= 10; dy++) for (let dx = -2; dx <= 10; dx++) {
-      const along = (dx + .5) * cos + (dy + .5) * sin;
-      const across = (dy + .5) * cos - (dx + .5) * sin;
-      if (along < 0 || along >= 9 || across < -1.5 || across >= 1.5) continue;
-      const x = inward > 0 ? hingeX + dx : hingeX - dx - 1;
-      const index = Math.floor(across + 1.5);
-      hatch(wood[index], x, hingeY + dy, 1, 1);
-    }
-    hatch('#563224', hingeX - 1, hingeY - 1, 2, 2);
-    hatch('#ecc170', hingeX - 1, hingeY - 1, 1, 1);
-  }
-}
-
 export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, { exitClosed = false, hatchOpen = 1 } = {}) {
-  // Oversized wooden hatch, centered above the same spawn point.
-  const entrance = spawn.y - 9;
-  const hatch = (color, x, ...bounds) => rect(color, x + spawn.x - 27, ...bounds);
-  hatch('#421b15', 11, entrance - 21, 33, 17);
-  hatch('#672d1c', 12, entrance - 20, 31, 14);
-  hatch('#b96b33', 13, entrance - 21, 29, 3);
-  hatch('#eab45b', 14, entrance - 20, 27, 1);
-  hatch('#17343a', 18, entrance - 16, 19, 9);
-  hatch('#398184', 19, entrance - 15, 17, 2);
-  hatch('#58a89e', 20, entrance - 15, 8, 1);
-  hatch('#090a0d', 19, entrance - 9, 17, 5);
-  for (const column of [13, 38]) {
-    hatch('#91441e', column, entrance - 18, 5, 19);
-    hatch('#cf7d38', column, entrance - 17, 2, 16);
-    hatch('#4e2416', column + 4, entrance - 16, 1, 16);
-    hatch('#ecc170', column + 1, entrance - 14, 2, 1);
-    hatch('#ecc170', column + 1, entrance - 4, 2, 1);
-  }
-  hatch('#65503d', 18, entrance - 8, 3, 3);
-  hatch('#65503d', 34, entrance - 8, 3, 3);
-  paintHatchLeaves(hatch, entrance - 4, hatchOpen);
+  paintSpawnHatch(rect, spawn, hatchOpen);
 
   const x = exit.x + 2, y = exit.y;
   // Shallow chambers use the same arch with a shorter cap.
