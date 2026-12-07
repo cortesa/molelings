@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { DIG_WIDTH, dugAt, paintShaft } from './dig.js';
 import { assign, createLevel, firstEligible, HEIGHT, step, WIDTH } from './engine.js';
 import { currentEffort } from './effort.js';
-import { SHAFT } from './levels.js';
+import { chooseLayout, defaultSkill, SHAFT, SHAFT_BRIDGE, SHAFT_TURN, TURN } from './levels.js';
 import { armNuke } from './nuke.js';
 import { surfaceAt } from './terrain.js';
 
@@ -64,4 +64,32 @@ it('arms the excavator along with everyone else when activating Nuke', () => {
   while (!level.result) step(level);
   expect(level.result).toBe('nuke');
   expect(level.craters.some(c => c.id === agent.id)).toBe(true);
+});
+
+it('chooses a solvable two-skill layout for the fifth level and leaves previous levels alone', () => {
+  expect(chooseLayout(SHAFT, () => .01)).toBe(SHAFT_TURN);
+  expect(chooseLayout(SHAFT, () => .99)).toBe(SHAFT_BRIDGE);
+  expect(chooseLayout(TURN, () => .99)).toBe(TURN);
+  for (const layout of [SHAFT_TURN, SHAFT_BRIDGE]) {
+    expect(defaultSkill(layout)).toBe('dig');
+    expect(Object.values(layout.tools).filter(Boolean)).toHaveLength(2);
+  }
+});
+
+it.each([
+  { layout: SHAFT_TURN, second: 'block', edge: 165 },
+  { layout: SHAFT_BRIDGE, second: 'build', edge: 144 },
+])('requires both $second and digging for the selected layout', ({ layout, second, edge }) => {
+  for (const [dig, useSecond] of [[true, true], [true, false], [false, true]]) {
+    const level = createLevel(layout);
+    if (dig) digAt(level, 110);
+    while (!level.result) {
+      const leader = firstEligible(level, second);
+      if (useSecond && leader?.x >= edge && leader.y >= 98 && leader.y <= 100 && leader.dir === 1) {
+        assign(level, leader.id, second);
+      }
+      step(level);
+    }
+    expect(level.result).toBe(dig && useSecond ? 'win' : 'lose');
+  }
 });

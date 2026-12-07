@@ -31,7 +31,7 @@ export default function App() {
   const level = view.definition;
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
-  const guardRemains = level.id === LEVELS[0].id && left === 1 && !view.tools.block;
+  const guardRemains = left === 1 && view.guardRemains;
   return (
     <main className="game" onClickCapture={game.unlockAudio} onKeyDownCapture={game.unlockAudio}>
       <header className="heading">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
-import { defaultSkill, LEVELS } from './levels.js';
+import { chooseLayout, defaultSkill, LEVELS } from './levels.js';
 import { armNuke } from './nuke.js';
 import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
@@ -22,6 +22,7 @@ const snapshot = level => ({
   definition: level.definition,
   seconds: Math.max(0, level.definition.seconds - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
   activity: currentEffort(level), available: availability(level),
+  guardRemains: level.crew.some(a => a.role === 'block'),
   nuke: level.nuke, canNuke: !level.nuke && !level.result && level.crew.some(a => a.role !== 'impact'),
 });
 
@@ -121,12 +122,12 @@ export function useGame() {
     setMessage(SKILL_MESSAGES[tool]);
   }
 
-  const levelNumber = LEVELS.indexOf(definition) + 1;
+  const levelNumber = LEVELS.findIndex(candidate => candidate.id === definition.id) + 1;
   const hasNext = levelNumber < LEVELS.length;
   return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, confirmingNuke,
     selectLevel(id) {
       const selected = LEVELS.find(candidate => candidate.id === id);
-      if (selected && selected !== definition) reset('ready', selected);
+      if (selected && selected.id !== definition.id) reset('ready', chooseLayout(selected));
     },
     requestNuke() { if (canInteract && view.canNuke) setConfirmingNuke(true); },
     cancelNuke() { setConfirmingNuke(false); },
@@ -149,7 +150,7 @@ export function useGame() {
     choose(next) { setTool(next); setMessage(''); },
     toggle() {
       if (confirmingNuke) return;
-      if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', LEVELS[levelNumber]);
+      if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', chooseLayout(LEVELS[levelNumber]));
       else if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');
     },

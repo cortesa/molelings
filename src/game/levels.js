@@ -122,8 +122,55 @@ export const SHAFT = {
   seed: 561,
 };
 
+const shaftCommon = {
+  ...SHAFT,
+  initialSkill: 'dig',
+  releaseTicks: [1, 66, 131, 196, 261, 326, 391, 456],
+};
+
+export const SHAFT_TURN = {
+  ...shaftCommon,
+  lesson: 'Excavar + Bloquear',
+  hint: 'Excava cerca de la entrada. Cuando el líder esté abajo y vaya a la derecha, bloquéalo antes del borde: la salida está a la izquierda.',
+  boardLabel: 'Repisa alta sobre un pasillo inferior. La salida está a la izquierda del pasillo, con un precipicio a la derecha.',
+  exit: { x: 69, y: 100, compact: true },
+  tools: { build: 0, block: 1, blast: 0, dig: 1 },
+  seconds: 21,
+  seed: 563,
+};
+
+const SECOND_GAP = [146, 170];
+
+export const SHAFT_BRIDGE = {
+  ...shaftCommon,
+  lesson: 'Excavar + Construir',
+  hint: 'Excava cerca de la entrada. Cuando el líder esté abajo, construye en el borde del barranco que lo separa de la salida.',
+  boardLabel: 'Repisa alta sobre la orilla izquierda de un barranco. La salida está al otro lado, a la derecha.',
+  exit: { x: 246, y: 86 },
+  platforms: [
+    ...profile(43, 67, 66, [[47, 57, 1]]).map(p => ({ ...p, bottom: 83 })),
+    ...profile(67, 154, 70, [[72, 81, -1], [108, 116, 1], [131, 139, -1]])
+      .map(p => ({ ...p, bottom: 83 })),
+    ...profile(0, 52, 136, [[15, 23, -1], [35, 44, 1]]),
+    ...profile(52, SECOND_GAP[0], 99, [[62, 72, 1], [90, 101, -1], [115, 124, 1], [132, 135, -1]]),
+    ...profile(SECOND_GAP[1], 320, 86, [[180, 191, 1], [202, 215, -1],
+      [228, 239, 1], [262, 275, -1], [300, 312, 1]]),
+  ],
+  crossing: { gap: SECOND_GAP, rise: 13, groundY: 99 },
+  tools: { build: 1, block: 0, blast: 0, dig: 1 },
+  goal: 6,
+  seconds: 30,
+  seed: 570,
+};
+
 export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT];
 
+export function chooseLayout(level, random = Math.random) {
+  if (level.id !== SHAFT.id) return level;
+  const variants = [SHAFT_TURN, SHAFT_BRIDGE];
+  return variants[Math.floor(random() * variants.length)];
+}
+
 export function defaultSkill(level) {
-  return ['build', 'block', 'blast', 'dig'].find(skill => level.tools[skill] > 0);
+  return level.initialSkill ?? ['build', 'block', 'blast', 'dig'].find(skill => level.tools[skill] > 0);
 }

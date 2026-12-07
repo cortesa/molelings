@@ -43,7 +43,7 @@ export function assign(level, id, tool) {
     // Begin at the builder's leading foot, with the first brick present even on pause.
     const start = dir === 1 ? Math.ceil(agent.x) : Math.floor(agent.x);
     const { crossing, entrance } = level.definition;
-    const desired = crossing && dir === 1 && start <= crossing.gap[0] && y === entrance.y
+    const desired = crossing && dir === 1 && start <= crossing.gap[0] && y === (crossing.groundY ?? entrance.y)
       ? platesToCross(start, crossing) : MAX_BRICKS;
     const total = Math.min(MAX_BRICKS, desired);
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
