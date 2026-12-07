@@ -202,7 +202,7 @@ export const THROUGH_ROCK = {
   world: 'cave',
   title: 'El muro de piedra',
   lesson: 'Tunelar',
-  hint: 'Aplica Tunelar cuando el líder esté frente al muro. Puedes atravesarlo por arriba o excavar primero para abrir paso desde la galería inferior.',
+  hint: 'Equipa Tunelar antes del muro. Se activa al llegar a la pared. Para abrir el túnel por abajo, usa Excavar primero.',
   boardLabel: 'Hay una repisa y una galería inferior. Ambas dan a un muro, con la salida al otro lado.',
   entrance: { x: 65, y: 106, dir: 1 },
   exit: { x: 266, y: 136 },

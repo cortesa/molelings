@@ -54,3 +54,47 @@ it.each([[false, false], [false, true], [true, false], [true, true]])(
     expect(level.tunnels[0].floor).toBe(lowerRoute ? (portrait ? 124 : 135) : definition.entrance.y);
   },
 );
+
+it('reserves the tool early and only starts chipping on contact with a real wall', () => {
+  const definition = { ...THROUGH_ROCK, tools: { ...THROUGH_ROCK.tools, tunnel: 2 },
+    platforms: [{ start: 0, end: 100, y: 112 }, { start: 100, end: 110, y: 71 },
+      { start: 110, end: 320, y: 112 }] };
+  const level = createLevel(definition);
+  const topo = { id: 1, x: 65, y: 112, dir: 1, role: 'walk' };
+  const other = { id: 2, x: 35, y: 112, dir: 1, role: 'walk' };
+  level.spawned = 2;
+  level.crew.push(topo, other);
+  expect(assign(level, topo.id, 'tunnel')).toBe(true);
+  expect(topo).toMatchObject({ role: 'walk', tunnelPending: true });
+  expect(level.tools.tunnel).toBe(1);
+  expect(assign(level, topo.id, 'tunnel')).toBe(false);
+  expect(firstEligible(level, 'tunnel')).toBe(other);
+  for (let i = 0; i < 10; i++) step(level);
+  expect(topo.x).toBeGreaterThan(65);
+  expect(level.tunnels).toHaveLength(0);
+  for (let i = 0; i < 100 && topo.role === 'walk'; i++) step(level);
+  expect(topo.role).toBe('tunnel');
+  expect(topo.tunnelPending).toBeUndefined();
+  expect(level.tunnels[0].left).toBe(100);
+  expect(level.tools.tunnel).toBe(1); // The charge was spent only on assignment.
+});
+
+it.each([{ dir: -1, start: 10.2, face: 35 }, { dir: 1, start: 319.8, face: 284 }])(
+  'bounces at the scene edge facing $dir without losing a prepared tunnel',
+  ({ dir, start, face }) => {
+    const level = createLevel({ ...THROUGH_ROCK, platforms: [{ start: 0, end: face, y: 112 },
+      { start: face, end: face + 6, y: 71 }, { start: face + 6, end: 320, y: 112 }] });
+    const topo = { id: 1, x: start, y: 112, dir, role: 'walk' };
+    level.spawned = 1;
+    level.crew.push(topo);
+    expect(assign(level, 1, 'tunnel')).toBe(true);
+    step(level);
+    expect(topo).toMatchObject({ role: 'walk', tunnelPending: true, x: start, dir: -dir });
+    expect(level.tunnels).toHaveLength(0);
+    for (let i = 0; i < 90 && topo.role === 'walk'; i++) step(level);
+    expect(topo.role).toBe('tunnel');
+    expect(level.tunnels).toHaveLength(1);
+    expect(level.tunnels[0].left).toBeGreaterThanOrEqual(face);
+    expect(level.tunnels[0].right).toBeLessThanOrEqual(face + 6);
+  },
+);

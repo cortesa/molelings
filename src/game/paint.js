@@ -52,6 +52,11 @@ export function paint(ctx, level, tool) {
       rect('#47324b', back, a.y - 7, 2, 5);
       rect('#74d5bc', back, a.y - 7, 1, 4);
     }
+    if (a.tunnelPending && (a.role === 'walk' || a.role === 'fall')) {
+      const back = a.x - a.dir * 5;
+      draw('#715369', back, a.y - 11, 1, 5);
+      draw('#e0dfe0', back - 1, a.y - 11, 3, 1);
+    }
     paintFuse(rect, a, level.tick);
   }
   for (const tunnel of level.tunnels) paintTunnelChips(rect, tunnel, level.tick);

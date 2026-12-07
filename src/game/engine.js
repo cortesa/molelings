@@ -41,19 +41,28 @@ const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.pla
 const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms, level.craters, level.shafts, level.height, level.tunnels);
 
 const faceColumn = agent => Math.floor(agent.x) + agent.dir;
-const isTunnelFace = (level, agent, x) => x >= 10 && x < level.width &&
+const insideWalkingBounds = (level, x) => x >= 10 && x < level.width;
+// The scene edge is a movement limit, not a cuttable wall.
+const isTunnelFace = (level, agent, x) => insideWalkingBounds(level, x) &&
   hasRock(level, x, agent.y - 2) && hasRock(level, x, agent.y);
+
+function tryStartTunnel(level, agent) {
+  if (!agent.tunnelPending || agent.role !== 'walk' || level.nuke) return false;
+  const inShaft = level.shafts.some(s => agent.x >= s.left && agent.x < s.right &&
+    agent.y >= s.top && agent.y <= s.bottom + 1);
+  if (inShaft || support(level, agent.x, agent.y) !== agent.y || !isTunnelFace(level, agent, faceColumn(agent))) return false;
+  delete agent.tunnelPending;
+  agent.role = 'tunnel';
+  agent.tunnel = makeTunnel(agent);
+  level.tunnels.push(agent.tunnel);
+  return true;
+}
 
 export function canAssign(level, agent, tool) {
   if (level.nuke || !agent || !level.tools[tool] || level.result) return false;
   if (tool === 'umbrella') return !agent.umbrella && (agent.role === 'walk' || agent.role === 'fall');
+  if (tool === 'tunnel') return !agent.tunnelPending && (agent.role === 'walk' || agent.role === 'fall');
   if (agent.role !== 'walk') return false;
-  if (tool === 'tunnel') {
-    // Don't spend the skill on the wall of an unfinished vertical shaft.
-    const inShaft = level.shafts.some(s => agent.x >= s.left && agent.x < s.right &&
-      agent.y >= s.top && agent.y <= s.bottom + 1);
-    return !inShaft && support(level, agent.x, agent.y) === agent.y && isTunnelFace(level, agent, faceColumn(agent));
-  }
   if (tool === 'build') return !level.stairs && support(level, agent.x, agent.y) === agent.y;
   if (tool === 'block' || tool === 'blast' || tool === 'dig') return support(level, agent.x, agent.y) === agent.y;
   return false;
@@ -73,9 +82,8 @@ export function assign(level, id, tool) {
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
   } else if (tool === 'tunnel') {
-    agent.role = 'tunnel';
-    agent.tunnel = makeTunnel(agent);
-    level.tunnels.push(agent.tunnel);
+    agent.tunnelPending = true;
+    tryStartTunnel(level, agent);
   } else if (tool === 'umbrella') {
     agent.umbrella = true;
   } else if (tool === 'dig') {
@@ -153,7 +161,7 @@ function advanceTunneller(level, agent) {
 }
 
 function advanceAgent(level, agent, blockers, emit) {
-  if (agent.role === 'tunnel') return advanceTunneller(level, agent);
+  if (agent.role === 'tunnel' || tryStartTunnel(level, agent)) return advanceTunneller(level, agent);
   if (agent.role === 'dig') return advanceDigger(level, agent);
   if (agent.role === 'fuse') return;
   if (agent.role === 'block' || agent.role === 'armed') {
@@ -218,7 +226,7 @@ function advanceAgent(level, agent, blockers, emit) {
   if (building && stairs.count < stairs.total && distance >= stairSpan(stairs.count)) return;
 
   const ground = support(level, next, agent.y);
-  if (next < 10 || next >= level.width || (ground !== null && ground < agent.y - WALK_STEP) ||
+  if (!insideWalkingBounds(level, next) || (ground !== null && ground < agent.y - WALK_STEP) ||
       blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
         Math.abs(b.y - (ground ?? agent.y)) < 10)) {
     if (building) {

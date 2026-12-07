@@ -11,7 +11,7 @@ const SKILL_MESSAGES = {
   build: '¡Construcción iniciada!',
   block: 'Bloqueador asignado.',
   umbrella: 'Paraguas equipado. Se abrirá en las caídas largas.',
-  tunnel: 'El topo está abriendo un túnel.',
+  tunnel: 'Tunelador asignado. Abrirá paso al llegar al muro.',
   dig: 'Excavación iniciada. El resto puede bajar por el pozo.',
   blast: 'Mecha encendida. El resto de los topos sigue en marcha.',
 };
@@ -127,7 +127,7 @@ export function useGame() {
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paintDisplay(ctx, current, tool);
     setView(snapshot(current));
-    setMessage(SKILL_MESSAGES[tool]);
+    setMessage(tool === 'tunnel' && leader.role === 'tunnel' ? 'El topo está abriendo un túnel.' : SKILL_MESSAGES[tool]);
   }
 
   const levelNumber = LEVELS.findIndex(candidate => candidate.id === definition.id) + 1;
