@@ -59,3 +59,30 @@ it('swings both leaves around fixed outside hinges and keeps the exit unchanged'
   const exitOps = ops => ops.filter(p => p.x < 70);
   expect(exitOps(closed)).toEqual(exitOps(open));
 });
+
+it('keeps each leaf joined to its outer hardware at every frame of the swing', () => {
+  const x = TURN.entrance.x;
+  for (let frame = 0; frame <= HATCH_OPEN_TICKS; frame++) {
+    const wood = new Set(), anchors = [];
+    paintPortals((color, x, y, w, h) => {
+      if (color === '#593b32') anchors.push([x, y, w, h]);
+      if (!['#d2985c', '#895034', '#593126', '#452521', '#b9794b'].includes(color)) return;
+      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) wood.add((x + i) + ',' + (y + j));
+    }, 0, TURN.entrance, TURN.exit, { hatchOpen: frame / HATCH_OPEN_TICKS });
+    expect(anchors).toHaveLength(2);
+    for (const [ax, ay, w, h] of anchors) {
+      const left = ax < x;
+      const leaf = new Set([...wood].filter(key => (Number(key.split(',')[0]) < x) === left));
+      const queue = [];
+      for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) queue.push([ax + i, ay + j]);
+      for (let i = 0; i < queue.length; i++) {
+        const [u, v] = queue[i];
+        for (const [a, b] of [[u + 1, v], [u - 1, v], [u, v + 1], [u, v - 1]]) {
+          if (leaf.delete(a + ',' + b)) queue.push([a, b]);
+        }
+        leaf.delete(u + ',' + v);
+      }
+      expect(leaf.size, 'unattached timber pixels at frame ' + frame).toBe(0);
+    }
+  }
+});

@@ -10,15 +10,20 @@ function paintLeaves(rect, center, top, opening) {
     for (let dy = -1; dy <= 15; dy++) for (let dx = -8; dx <= 13; dx++) {
       const along = (dx + .5) * cos + (dy + .5) * sin;
       const depth = (dy + .5) * cos - (dx + .5) * sin;
-      if (along < depth * .6 || along >= 13 || depth < 0 || depth >= 7) continue;
+      // Keep a full-width root around the hinge before the timber bevel starts.
+      const root = along < 3.5 && depth >= -1.35 && depth < 2;
+      if (along < 0 || along >= 13 || depth < -1.35 || depth >= 7 ||
+          (!root && along < Math.max(0, depth) * .6)) continue;
       const x = inward > 0 ? hinge + dx : hinge - dx - 1;
       const slat = Math.floor(depth) % 3;
-      const color = depth < 1 ? '#d2985c' : along >= 12 ? '#452521'
+      const color = depth < 0 ? '#593126' : depth < 1 ? '#d2985c' : along >= 12 ? '#452521'
         : along - depth * .6 < 1 ? '#b9794b' : slat === 0 ? '#593126' : '#895034';
       rect(color, x, top + dy, 1, 1);
     }
-    rect('#593b32', hinge - 1, top - 1, 2, 2);
-    rect('#ebab78', hinge - 1, top - 1, 1, 1);
+    // The plate overlaps both the frame and the rotating neck in every pose.
+    rect('#593b32', hinge - 1, top - 2, 2, 6);
+    rect('#ebab78', hinge - 1, top - 2, 1, 4);
+    rect('#d99a68', hinge + (inward < 0 ? -1 : 0), top, 1, 2);
   }
 }
 
