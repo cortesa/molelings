@@ -9,7 +9,7 @@ const advance = (level, limit, until = () => false) => {
 describe('El barranco', () => {
   it('can be won by tapping an eligible lemming by the edge and building a staircase', () => {
     const level = createLevel();
-    advance(level, 300, () => level.crew[0]?.x >= 114);
+    advance(level, 300, () => level.crew[0]?.x >= 122);
     const target = pickAgent(level, 118, 110, 23, 'build');
     expect(assign(level, target.id, 'build')).toBe(true);
     expect(level.tools.build).toBe(0);
@@ -18,30 +18,33 @@ describe('El barranco', () => {
     expect(level.saved).toBeGreaterThanOrEqual(GOAL);
   });
 
-  it('fails without stairs and refuses to spend a build while the walker is facing away from the gap', () => {
+  it('fails without a staircase', () => {
     const level = createLevel();
-    step(level);
-    level.crew[0].dir = -1;
-    expect(assign(level, 1, 'build')).toBe(false);
-    expect(level.tools.build).toBe(1);
     advance(level, 1600);
     expect(level.result).toBe('lose');
   });
 
-  it('queues an early assignment and builds only on reaching the ledge', () => {
+  it.each([1, -1])('places the first brick immediately in direction %i', dir => {
     const level = createLevel();
-    step(level);
+    advance(level, 60);
+    const builder = level.crew[0];
+    builder.dir = dir;
+    const before = { x: builder.x, y: builder.y, tick: level.tick };
     expect(assign(level, firstEligible(level, 'build').id, 'build')).toBe(true);
+    expect(level.tick).toBe(before.tick);
+    const [first] = [...stairBricks(level.stairs)];
+    expect(first.y).toBe(before.y - BRICK);
+    expect(Math.sign(first.x + BRICK / 2 - before.x)).toBe(dir);
     advance(level, 30);
-    expect(level.stairs.started).toBeNull();
-    advance(level, 1600);
-    expect(level.result).toBe('win');
+    const [, second] = [...stairBricks(level.stairs)];
+    expect(second.x - first.x).toBe(BRICK * dir);
   });
 
   it('builds equal rise and run and walks over a blocker near the ledge', () => {
     const level = createLevel();
-    advance(level, 220, () => level.crew[0]?.x >= 125);
+    advance(level, 220, () => level.crew[0]?.x >= 130);
     expect(assign(level, 1, 'block')).toBe(true);
+    advance(level, 250, () => level.crew.find(a => a.id === 2)?.x >= 115);
     expect(assign(level, 2, 'build')).toBe(true);
     advance(level, 400, () => level.crew.find(a => a.id === 2)?.x >= 128);
     const builder = level.crew.find(a => a.id === 2);
@@ -60,7 +63,7 @@ describe('El barranco', () => {
 
   it('lets faster walkers overtake the builder and fall from an unfinished step', () => {
     const level = createLevel();
-    step(level);
+    advance(level, 250, () => level.crew[0]?.x >= 122);
     expect(assign(level, 1, 'build')).toBe(true);
     advance(level, 600, () => level.crew.some(a => a.role === 'fall'));
     const walker = level.crew.find(a => a.role === 'fall');
@@ -68,6 +71,13 @@ describe('El barranco', () => {
     expect(walker.x).toBeGreaterThan(builder.x);
     expect(walker.y).toBeLessThan(116);
     expect(builder.role).toBe('build');
+    const { x, y } = walker;
+    for (let i = 0; i < 4; i++) {
+      step(level);
+      expect(walker.role).toBe('fall');
+      expect(walker.x).toBe(x);
+      expect(walker.y).toBeGreaterThan(y);
+    }
     advance(level, 1600);
     expect(level.lost).toBeGreaterThan(0);
     expect(level.result).toBe('win');
@@ -75,7 +85,7 @@ describe('El barranco', () => {
 
   it('keeps playing at the target and counts the last lemming through the exit', () => {
     const level = createLevel();
-    step(level);
+    advance(level, 250, () => level.crew[0]?.x >= 122);
     assign(level, 1, 'build');
     advance(level, 1600, () => level.saved >= GOAL);
     expect(level.saved).toBe(GOAL);
@@ -86,6 +96,18 @@ describe('El barranco', () => {
     expect(level.saved).toBe(7);
     expect(level.saved + level.lost).toBe(TOTAL);
     expect(level.leftBehind).toBe(0);
+  });
+
+  it('lands vertically on solid terrain and resumes walking on the next step', () => {
+    const level = createLevel();
+    level.spawned = 1;
+    level.tick = 3;
+    const walker = { id: 1, x: 90.5, y: 112, dir: -1, role: 'fall' };
+    level.crew = [walker];
+    advance(level, 3);
+    expect(walker).toMatchObject({ x: 90.5, y: 116, role: 'walk' });
+    step(level);
+    expect(walker.x).toBeLessThan(90.5);
   });
 
   it('reports lemmings still in the level when the timer expires', () => {

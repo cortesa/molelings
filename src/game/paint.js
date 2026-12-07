@@ -1,5 +1,5 @@
 import { WIDTH, HEIGHT, firstEligible } from './engine.js';
-import { BRICK, GAP, EXIT, PLATFORMS, stairBricks } from './terrain.js';
+import { BRICK, BUILD_ZONE_START, GAP, EXIT, PLATFORMS, stairBricks } from './terrain.js';
 
 const sprite = [
   '  gggg  ',
@@ -72,6 +72,10 @@ export function paint(ctx, level, tool) {
   rect('#6b547e', 277, exitY - 3, 24, 3);
   rect('#ffe995', 296, exitY - 22, 2, 2 + Math.floor(level.tick / 20) % 2);
 
+  if (tool === 'build' && level.tools.build && !level.result) {
+    rect('#b9e768', BUILD_ZONE_START, 113, GAP[0] - BUILD_ZONE_START, 1);
+    rect('#e1ff9d', GAP[0] - 4, 111, 4, 1);
+  }
   for (const { x, y } of stairBricks(level.stairs)) {
     rect('#ae694c', x, y, BRICK, BRICK + 1);
     rect('#ffd085', x, y, BRICK, 1);

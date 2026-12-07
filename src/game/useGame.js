@@ -75,14 +75,14 @@ export function useGame() {
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paint(ctx, current, tool);
     setView(snapshot(current));
-    setMessage(tool === 'build' ? '¡Constructor asignado! Hará la escalera al llegar al obstáculo.' : 'Bloqueador asignado.');
+    setMessage(tool === 'build' ? '¡Construcción iniciada!' : 'Bloqueador asignado.');
   }
 
   return { canvas, status, view, tool, message, reset,
     assignFirst() {
       const first = firstEligible(level.current, tool);
       if (first) activate(first.id);
-      else if (canInteract) setMessage('Espera a que salga un lemming disponible.');
+      else if (canInteract) setMessage('Aún no hay un lemming disponible.');
     },
     pointer: {
       onPointerDown(event) {

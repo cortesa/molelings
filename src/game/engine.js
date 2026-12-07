@@ -1,4 +1,4 @@
-import { BRICK, EXIT, GAP, GROUND_Y, surfaceAt } from './terrain.js';
+import { BRICK, EXIT, GAP, GROUND_Y, MAX_BRICKS, surfaceAt } from './terrain.js';
 import { actionMultiplier, brickWorkPerTick, stairEffort } from './effort.js';
 
 export const WIDTH = 320;
@@ -19,7 +19,7 @@ export function createLevel() {
 
 export function canAssign(level, agent, tool) {
   if (!agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
-  if (tool === 'build') return !level.stairs && agent.dir === 1 && agent.y === GROUND_Y && agent.x < GAP[0];
+  if (tool === 'build') return !level.stairs && surfaceAt(level.stairs, agent.x) === agent.y;
   if (tool === 'block') return surfaceAt(level.stairs, agent.x) === agent.y;
   return false;
 }
@@ -28,7 +28,12 @@ export function assign(level, id, tool) {
   const agent = level.crew.find(a => a.id === id);
   if (!canAssign(level, agent, tool)) return false;
   if (tool === 'build') {
-    level.stairs = { start: null, count: 0, total: 0, work: 0, y: agent.y, started: null, builderId: id };
+    const { dir, y } = agent;
+    // Begin at the builder's leading foot, with the first brick present even on pause.
+    const start = dir === 1 ? Math.ceil(agent.x) : Math.floor(agent.x);
+    const reach = dir === 1 && start <= GAP[0] ? GAP[1] - start : dir === 1 ? WIDTH - start : start;
+    const total = Math.min(MAX_BRICKS, Math.max(1, Math.ceil(reach / BRICK)));
+    level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
   } else {
     agent.role = 'block';
@@ -49,25 +54,10 @@ export function pickAgent(level, x, y, radius = 23, tool = null) {
     .sort((a, b) => distance(a) - distance(b) || b.x - a.x)[0];
 }
 
-function extendStairs(level, blockers) {
+function extendStairs(level) {
   const stairs = level.stairs;
-  if (!stairs) return;
-  if (stairs.start === null) {
-    const builder = level.crew.find(a => a.id === stairs.builderId);
-    if (!builder || builder.role !== 'build' || builder.dir !== 1) return;
-    const blocker = blockers.find(b => b.x > builder.x && b.x - builder.x <= 20 && b.y === builder.y);
-    // Start early when there is a blocker near the lip, so the steps clear its head.
-    if (blocker && builder.x >= GAP[0] - 34) {
-      stairs.start = Math.ceil(builder.x);
-    } else if (builder.x >= GAP[0] - BRICK) {
-      stairs.start = GAP[0];
-    } else return;
-    stairs.started = level.tick;
-    stairs.total = Math.ceil((GAP[1] - stairs.start) / BRICK);
-    stairs.count = 1;
-    return;
-  }
-  if (stairs.count >= stairs.total) return;
+  if (!stairs || stairs.count >= stairs.total) return;
+  if (!level.crew.some(a => a.id === stairs.builderId && a.role === 'build')) return;
   stairs.work += brickWorkPerTick(stairEffort(stairs.count));
   if (stairs.work >= 1) {
     stairs.work -= 1;
@@ -78,14 +68,10 @@ function extendStairs(level, blockers) {
 function advanceAgent(level, agent, blockers) {
   if (agent.role === 'block') return;
   const stairs = level.stairs;
-  // Approaching the job is normal walking; placing bricks is deliberately slower.
-  const layingBricks = agent.role === 'build' && stairs?.start != null && agent.x >= stairs.start - BRICK &&
-    (stairs.count < stairs.total || agent.x < stairs.start + (stairs.count - 1) * BRICK);
-  const next = agent.x + agent.dir * WALK_SPEED * (layingBricks ? actionMultiplier(stairEffort(stairs.count)) : 1);
   if (agent.role === 'fall') {
-    const ground = surfaceAt(level.stairs, next);
+    // Gravity is vertical: use the same x for both the fall and landing check.
+    const ground = surfaceAt(stairs, agent.x);
     const y = agent.y + FALL_SPEED;
-    agent.x = next;
     if (ground !== null && agent.y <= ground && y >= ground) {
       agent.y = ground;
       agent.role = 'walk';
@@ -95,11 +81,21 @@ function advanceAgent(level, agent, blockers) {
     }
     return;
   }
+
+  const building = agent.role === 'build' && stairs?.builderId === agent.id;
+  const multiplier = building ? actionMultiplier(stairEffort(stairs.count)) : 1;
+  const next = agent.x + agent.dir * WALK_SPEED * multiplier;
+  const distance = building ? (next - stairs.start) * stairs.dir : 0;
+  if (building && stairs.count < stairs.total && distance >= stairs.count * BRICK) return;
+
   const ground = surfaceAt(stairs, next);
-  if (layingBricks && agent.dir === 1 && ground === null) return;
-  if (next < 10 || (ground !== null && ground < agent.y - BRICK) ||
+  if (next < 10 || next >= WIDTH || (ground !== null && ground < agent.y - BRICK) ||
       blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
         Math.abs(b.y - (ground ?? agent.y)) < 10)) {
+    if (building) {
+      stairs.total = stairs.count;
+      agent.role = 'walk';
+    }
     agent.dir *= -1;
     return;
   }
@@ -109,7 +105,7 @@ function advanceAgent(level, agent, blockers) {
     return;
   }
   agent.y = ground;
-  if (agent.role === 'build' && agent.x >= GAP[1]) agent.role = 'walk';
+  if (building && distance >= stairs.count * BRICK) agent.role = 'walk';
   if (agent.x >= EXIT.x && agent.y === EXIT.y) { agent.role = 'saved'; level.saved++; }
 }
 
@@ -120,7 +116,7 @@ export function step(level) {
     level.crew.push({ id: ++level.spawned, x: 27, y: GROUND_Y, dir: 1, role: 'walk' });
   }
   const blockers = level.crew.filter(a => a.role === 'block');
-  extendStairs(level, blockers);
+  extendStairs(level);
   for (const agent of level.crew) advanceAgent(level, agent, blockers);
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
   const unresolved = TOTAL - level.saved - level.lost;
