@@ -1,26 +1,77 @@
 export const HATCH_LIP_HEIGHT = 24;
 export const ENTRY_DROP = 13;
 
-function paintLeaves(rect, center, top, opening) {
+let cachedOpening, cachedLeaf;
+
+function leafPixels(opening) {
+  if (cachedOpening === opening) return cachedLeaf;
   const turn = opening * Math.PI / 2;
   const cos = Math.cos(turn), sin = Math.sin(turn);
-  // Two broad bevelled shutters rotate independently about the copper rail.
+  const determinant = cos * cos - sin * sin;
+  const bevel = .6 + opening * (4 / 3 - .6);
+  const length = 13 - opening * 3;
+  const pixels = new Map();
+  const plot = (color, x, y) => pixels.set(x + ',' + y, { color, x, y });
+
+  if (Math.abs(determinant) < .18) {
+    // At halfway, the two local axes line up on screen: only the edge is visible.
+    for (let i = 0; i <= 12; i++) {
+      const y = Math.round(i * sin);
+      const x = Math.round(i * cos);
+      plot('#d2985c', x, y);
+      plot('#593126', x, y + 1);
+      if (i > 0 && x > Math.round((i - 1) * cos)) plot('#b9794b', x - 1, y);
+    }
+  } else {
+    for (let dy = -2; dy <= 21; dy++) for (let dx = -2; dx <= 12; dx++) {
+      const along = ((dx + .5) * cos - (dy + .5) * sin) / determinant;
+      const depth = ((dy + .5) * cos - (dx + .5) * sin) / determinant;
+      const root = along < 3.5 && depth >= -1.35 && depth < 2;
+      const offset = Math.max(0, depth - .5) * bevel;
+      const lip = along - offset;
+      // The bottom takes on the same inward diagonal as the top as the leaf flips.
+      const end = length + offset * opening;
+      if (along < 0 || along >= end || depth < -1.35 || depth >= 7 || (!root && lip < 0)) continue;
+      const slat = Math.floor(depth) % 3;
+      const color = depth < 0 ? '#593126' : depth < 1 ? '#d2985c' : along >= end - 1 ? '#452521'
+        : lip < 1 ? '#b9794b' : slat === 0 ? '#593126' : '#895034';
+      plot(color, dx, dy);
+    }
+  }
+
+  // Reject isolated raster pixels at very thin angles; only paint the part
+  // physically connected to the fixed, two-pixel-wide hinge plate.
+  const queue = [];
+  for (let y = -2; y <= 3; y++) queue.push([-1, y], [0, y]);
+  const connected = [];
+  function visit(x, y) {
+    const key = x + ',' + y;
+    const pixel = pixels.get(key);
+    if (!pixel) return;
+    pixels.delete(key);
+    connected.push(pixel);
+    queue.push([x, y]);
+  }
+  for (let i = 0; i < queue.length; i++) {
+    const [x, y] = queue[i];
+    visit(x, y);
+    visit(x + 1, y);
+    visit(x - 1, y);
+    visit(x, y + 1);
+    visit(x, y - 1);
+  }
+  cachedOpening = opening;
+  cachedLeaf = connected;
+  return connected;
+}
+
+function paintLeaves(rect, center, top, opening) {
+  const pixels = leafPixels(opening);
   for (const inward of [1, -1]) {
     const hinge = center - 13 * inward;
-    for (let dy = -1; dy <= 15; dy++) for (let dx = -8; dx <= 13; dx++) {
-      const along = (dx + .5) * cos + (dy + .5) * sin;
-      const depth = (dy + .5) * cos - (dx + .5) * sin;
-      // Keep a full-width root around the hinge before the timber bevel starts.
-      const root = along < 3.5 && depth >= -1.35 && depth < 2;
-      if (along < 0 || along >= 13 || depth < -1.35 || depth >= 7 ||
-          (!root && along < Math.max(0, depth) * .6)) continue;
-      const x = inward > 0 ? hinge + dx : hinge - dx - 1;
-      const slat = Math.floor(depth) % 3;
-      const color = depth < 0 ? '#593126' : depth < 1 ? '#d2985c' : along >= 12 ? '#452521'
-        : along - depth * .6 < 1 ? '#b9794b' : slat === 0 ? '#593126' : '#895034';
-      rect(color, x, top + dy, 1, 1);
+    for (const { color, x, y } of pixels) {
+      rect(color, inward > 0 ? hinge + x : hinge - x - 1, top + y, 1, 1);
     }
-    // The plate overlaps both the frame and the rotating neck in every pose.
     rect('#593b32', hinge - 1, top - 2, 2, 6);
     rect('#ebab78', hinge - 1, top - 2, 1, 4);
     rect('#d99a68', hinge + (inward < 0 ? -1 : 0), top, 1, 2);

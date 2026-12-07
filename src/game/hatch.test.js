@@ -50,7 +50,7 @@ it('swings both leaves around fixed outside hinges and keeps the exit unchanged'
     };
     expect(hw(closed)).toEqual([0, 12]);
     expect(hw(mid).every(span => span >= 4)).toBe(true);
-    expect(hw(open)).toEqual([12, 0]);
+    expect(hw(open)).toEqual([9, 0]);
   }
   const hinges = ops => ops.filter(p => p.color === '#593b32');
   expect(hinges(closed)).toHaveLength(2);
@@ -85,4 +85,24 @@ it('keeps each leaf joined to its outer hardware at every frame of the swing', (
       expect(leaf.size, 'unattached timber pixels at frame ' + frame).toBe(0);
     }
   }
+});
+
+it('mirrors the open bevels toward the hopper and aligns them with its sides', () => {
+  const x = TURN.entrance.x, hingeY = TURN.entrance.y - 26;
+  const bevel = new Map(), bottom = new Map(), casing = new Map();
+  paintPortals((color, x, y, w) => {
+    if (color === '#b9794b') bevel.set(x, Math.min(bevel.get(x) ?? Infinity, y));
+    if (color === '#452521') bottom.set(x, Math.max(bottom.get(x) ?? -Infinity, y));
+    if (color === '#18393a') for (let dx = 0; dx < w; dx++) casing.set(x + dx, Math.max(casing.get(x + dx) ?? -Infinity, y));
+  }, 0, TURN.entrance, TURN.exit, { hatchOpen: 1 });
+  for (let i = 2; i <= 6; i++) {
+    const left = x - 13 + i, right = 2 * x - 1 - left;
+    const y = bevel.get(left);
+    expect(y).toBe(bevel.get(right));
+    expect(y).toBeGreaterThan(hingeY);
+    expect(bottom.get(left)).toBe(bottom.get(right));
+    expect(bottom.get(left) - y).toBe(9);
+    if (i <= 4) expect(Math.abs(y - casing.get(left))).toBeLessThanOrEqual(2);
+  }
+  expect([...bevel.keys()].every(p => p >= x - 13 && p < x + 13)).toBe(true);
 });
