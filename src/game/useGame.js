@@ -69,7 +69,7 @@ export function useGame() {
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paint(ctx, current, tool);
     setView(snapshot(current));
-    setMessage(tool === 'build' ? '¡Constructor asignado! Empezará al llegar al borde.' : 'Bloqueador asignado.');
+    setMessage(tool === 'build' ? '¡Constructor asignado! Hará la escalera al llegar al obstáculo.' : 'Bloqueador asignado.');
   }
 
   return { canvas, status, view, tool, message, reset,

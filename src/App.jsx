@@ -4,7 +4,7 @@ import { useGame } from './game/useGame.js';
 import './App.css';
 
 const TOOLS = [
-  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Toca cerca de un lemming: empezará el puente al llegar al borde.' },
+  { id: 'build', name: 'Construir', symbol: '▰', hint: 'Toca cerca de un lemming: levantará una escalera para subir a la salida.' },
   { id: 'block', name: 'Bloquear', symbol: '▉', hint: 'Toca un lemming para que haga girar al resto. No se moverá de ahí.' },
 ];
 const BUTTON = { ready: 'Jugar', running: 'Pausar', paused: 'Continuar', finished: 'Jugar otra vez' };
@@ -37,7 +37,7 @@ export default function App() {
         </div>
         <div className="screen">
           <canvas ref={game.canvas} width={WIDTH} height={HEIGHT} {...game.pointer}
-            aria-label="Barranco: entrada a la izquierda y salida a la derecha" />
+            aria-label="Barranco: entrada abajo a la izquierda y salida en la plataforma elevada a la derecha" />
           {(status === 'ready' || status === 'finished') && (
             <div className="screen-note" role="status">
               {view.result === 'win' ? '¡Nivel superado!' : view.result === 'lose' ? 'No llegaron suficientes' : 'Salva a ' + GOAL + ' de ' + TOTAL}
