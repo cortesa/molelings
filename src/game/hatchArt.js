@@ -9,7 +9,7 @@ function leafPixels(opening) {
   const cos = Math.cos(turn), sin = Math.sin(turn);
   const determinant = cos * cos - sin * sin;
   const bevel = .6 + opening * (4 / 3 - .6);
-  const length = 13 - opening * 3;
+  const length = 13 + opening;
   const pixels = new Map();
   const plot = (color, x, y) => pixels.set(x + ',' + y, { color, x, y });
 
@@ -29,8 +29,8 @@ function leafPixels(opening) {
       const root = along < 3.5 && depth >= -1.35 && depth < 2;
       const offset = Math.max(0, depth - .5) * bevel;
       const lip = along - offset;
-      // The bottom takes on the same inward diagonal as the top as the leaf flips.
-      const end = length + offset * opening;
+      // The top keeps its inward bevel; the bottom ends on one straight row.
+      const end = length;
       if (along < 0 || along >= end || depth < -1.35 || depth >= 7 || (!root && lip < 0)) continue;
       const slat = Math.floor(depth) % 3;
       const color = depth < 0 ? '#593126' : depth < 1 ? '#d2985c' : along >= end - 1 ? '#452521'
