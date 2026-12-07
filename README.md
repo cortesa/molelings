@@ -31,3 +31,17 @@ The first underground lesson, Media vuelta, teaches blocking: turn the line back
 The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking and falling use original frames; no extracted reference art is bundled.
 
 The exported [cave explorer sheet](public/sprites/cave-explorers.png) has one row per action, in order: walking, building, blocking, falling, impact. Each row has right-facing frames followed by left-facing frames. Regenerate it with `python3 scripts/export-cave-explorers.py`.
+
+## Embed in a lobby
+
+Use the game’s deployed URL with `?embed=1`. It removes the prototype header and outer frame, fits the board to the iframe viewport, and retains the level selector, game controls, hints and scores. The ordinary URL is unchanged. Mobile portrait uses the narrower maps; landscape and desktop use the wider maps.
+
+```html
+<iframe
+  src="https://games.example/react-lemmings/?embed=1"
+  title="React Lemmings"
+  style="display:block; width:100%; height:min(80dvh, 40rem); border:0"
+></iframe>
+```
+
+The example URL is a placeholder for your deployment. Give the iframe a real height; about 520–640 CSS pixels works well in portrait and around 380 or more in landscape. Very short frames can scroll so controls are never clipped. Audio starts after the player interacts with the game. The iframe can be hosted on the lobby's origin, or the game host must allow the lobby's origin in its `Content-Security-Policy: frame-ancestors` setting and must not send a conflicting `X-Frame-Options` header. The app does not change hosting headers, expose messaging to the parent, or require access to the parent document.

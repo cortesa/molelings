@@ -1,0 +1,52 @@
+/* An opt-in viewport for lobbies: no title card, cabinet frame or outer margins. */
+.game[data-embed] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: .3rem;
+  margin: 0;
+  width: 100%;
+  height: min(100dvh, calc(100dvw / var(--board-aspect) + 13.5rem));
+  min-height: 23rem;
+  padding: .3rem;
+}
+.game[data-embed] .cabinet {
+  min-height: 0;
+  display: grid;
+  grid-template: "stats" auto "effort" auto "board" minmax(9rem, 1fr)
+    "controls" auto "hint" auto / minmax(0, 1fr);
+  gap: .25rem;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.game[data-embed] .stats { grid-area: stats; padding: 0 .1rem; align-items: center; }
+.game[data-embed] .level-caption { display: none; }
+.game[data-embed] .level-picker select { min-height: 44px; font-size: 1rem; text-overflow: ellipsis; }
+.game[data-embed] .effort { grid-area: effort; padding: 0 .1rem; }
+.game[data-embed] .effort-factor { display: none; }
+.game[data-embed] .board-space {
+  grid-area: board;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.game[data-embed] .screen {
+  grid-area: 1 / 1;
+  width: min(100%, calc(100cqh * var(--board-aspect)));
+  max-width: none;
+  align-self: center;
+}
+.game[data-embed] .control-panel { grid-area: controls; margin: 0; align-self: start; }
+.game[data-embed] .hint { grid-area: hint; min-height: 0; margin: 0 .1rem; font-size: .79rem; }
+.game[data-embed] .foot { margin: 0 .1rem; font-size: .72rem; }
+
+@media (orientation: landscape) {
+  .game[data-embed] { min-height: 18rem; }
+  .game[data-embed] .cabinet {
+    grid-template: "stats effort" auto "board controls" auto "board hint" minmax(0, 1fr)
+      / minmax(0, 1fr) clamp(10rem, 28vw, 15rem);
+    column-gap: .5rem;
+  }
+}

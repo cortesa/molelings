@@ -5,6 +5,7 @@ import { DISPLAY_SCALE } from './game/paint.js';
 import { ControlPanel } from './ControlPanel.jsx';
 import { BoardControls } from './BoardControls.jsx';
 import './App.css';
+import './Embed.css';
 
 const TOOLS = [
   { id: 'build', name: 'Construir' },
@@ -12,31 +13,44 @@ const TOOLS = [
   { id: 'blast', name: 'Explosión' },
   { id: 'dig', name: 'Excavar' },
 ];
-function EffortMeter({ activity }) {
+function EffortMeter({ activity, compact }) {
   const { action, factor } = activity;
   const speed = factor.toLocaleString('es-ES', { maximumFractionDigits: 2 });
   return (
     <div className="effort">
-      <label htmlFor="effort">Ritmo · {action}</label>
+      <label htmlFor="effort">{!compact && 'Ritmo · '}{action}</label>
       <meter id="effort" min={0} max={100} value={factor * 100} />
       <span className="effort-value">{Math.round(factor * 100)}%<span className="effort-factor"> · ×{speed}</span></span>
     </div>
   );
 }
 
-export default function App() {
+export function embedFromSearch(search = globalThis.location?.search) {
+  return new URLSearchParams(search).get('embed') === '1';
+}
+
+export default function App({ embed = embedFromSearch() } = {}) {
   const game = useGame();
   const { status, view, levelNumber } = game;
   const level = view.definition;
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
   const guardRemains = left === 1 && view.guardRemains;
+  const board = (
+    <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
+      <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
+        aria-label={view.nuke ? level.boardLabel + ' La salida está cerrada.' : level.boardLabel} />
+      <BoardControls game={game} goal={goal} total={total} world={level.world} />
+    </div>
+  );
   return (
-    <main className="game" onClickCapture={game.unlockAudio} onKeyDownCapture={game.unlockAudio}>
-      <header className="heading">
+    <main className="game" data-embed={embed || undefined} aria-label={embed ? 'React Lemmings' : undefined}
+      style={embed ? { '--board-aspect': view.width / view.height } : undefined}
+      onClickCapture={game.unlockAudio} onKeyDownCapture={game.unlockAudio}>
+      {!embed && <header className="heading">
         <p>PUZLE RETRO · PROTOTIPO TÁCTIL</p>
         <h1>React Lemmings</h1>
-      </header>
+      </header>}
       <section className="cabinet" aria-label={`Nivel ${levelNumber}: ${level.title}`}>
         <div className="stats">
           <label className="level-picker"><span className="level-caption">NIVEL</span>
@@ -47,12 +61,8 @@ export default function App() {
           <span className="stat">A SALVO <strong>{view.saved}/{total}</strong></span>
           <span className="stat">TIEMPO <strong>{view.seconds}s</strong></span>
         </div>
-        <EffortMeter activity={view.activity} />
-        <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
-          <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
-            aria-label={view.nuke ? level.boardLabel + ' La salida está cerrada.' : level.boardLabel} />
-          <BoardControls game={game} goal={goal} total={total} world={level.world} />
-        </div>
+        <EffortMeter activity={view.activity} compact={embed} />
+        {embed ? <div className="board-space">{board}</div> : board}
         <ControlPanel skills={TOOLS} game={game} />
         {status !== 'finished' && <p className="hint" aria-live="polite">{game.message || level.hint}</p>}
       </section>

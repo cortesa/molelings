@@ -1,7 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
+import { renderToStaticMarkup } from 'react-dom/server';
+import App, { embedFromSearch } from './App';
 
 it('selects and applies a skill to the leader without touching the board', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -131,5 +132,19 @@ it('selects and applies a skill to the leader without touching the board', async
     raf.mockRestore();
     visibility.mockRestore();
     vi.unstubAllGlobals();
+  }
+});
+
+it('opts into a chrome-free lobby view without removing game controls', () => {
+  expect(embedFromSearch('?embed=1&foo=anything')).toBe(true);
+  for (const search of ['', '?embed=0', '?embed=true', '?mode=iframe']) expect(embedFromSearch(search)).toBe(false);
+  const lobby = renderToStaticMarkup(<App embed />);
+  const standalone = renderToStaticMarkup(<App embed={false} />);
+  expect(lobby).toContain('data-embed="true"');
+  expect(lobby).not.toContain('PROTOTIPO TÁCTIL');
+  expect(standalone).not.toContain('data-embed');
+  expect(standalone).toContain('PROTOTIPO TÁCTIL');
+  for (const label of ['Jugar', 'Nivel', 'Aplicar al líder', 'Sonido', 'Pausar', 'Nuke']) {
+    expect(lobby).toContain(label);
   }
 });
