@@ -2,6 +2,7 @@ import { EXIT, GAP, GROUND_Y, PLATFORMS } from './terrain.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
 const cache = new WeakMap();
+const ROCK_PIXEL = 2;
 
 function hash(x, y, seed) {
   let n = Math.imul(x + 739, 374761393) ^ Math.imul(y + 911, 668265263) ^ Math.imul(seed, 1274126177);
@@ -21,10 +22,11 @@ function noise(x, y, size, seed) {
 function createCaveRaster(width, height, land, seed) {
   const floor = Array(width).fill(Infinity);
   for (const { start, end, y } of land) for (let x = start; x < end; x++) floor[x] = y;
-  const roof = Array.from(floor, (_, x) => {
+  const roof = Array.from(floor, (_, col) => {
+    const x = col - col % ROCK_PIXEL;
     const jagged = noise(x, 2, 13, seed) * 11 + noise(x, 3, 5, seed + 5) * 11;
     const overhang = 9 * Math.exp(-((x - 250) ** 2) / 620) + 10 * Math.exp(-((x - 76) ** 2) / 270);
-    return 3 + Math.floor(jagged + overhang);
+    return 4 + Math.floor((jagged + overhang) / ROCK_PIXEL) * ROCK_PIXEL;
   });
 
   function pixel(x, y) {
@@ -33,16 +35,18 @@ function createCaveRaster(width, height, land, seed) {
     const side = Math.min(x, width - 1 - x);
     const wall = side < 2 + Math.floor(noise(y, x, 12, seed + 1) * 7);
     if (floorDepth >= 0 || roofDepth >= 0 || wall) {
+      // Color is sampled on a coarser grid, but the mask still uses the exact level contour.
+      const lx = x - x % ROCK_PIXEL, ly = y - y % ROCK_PIXEL;
       const lighting = floorDepth >= 0
-        ? 1.05 - Math.min(1.75, floorDepth / 23)
-        : Math.min(0.65, roofDepth / 13) - (roofDepth < 3 ? 0.8 : 0);
+        ? 1.05 - Math.min(1.75, (ly - floor[x]) / 23)
+        : Math.min(0.65, (roof[x] - ly) / 13) - (roof[x] - ly < 4 ? 0.8 : 0);
       if (floorDepth >= 0 && floorDepth <= 1 + Math.floor(hash(x, 4, seed) * 2)) {
         return ['#405018', '#596b1b', '#788626', '#8e9530'][Math.floor(hash(x, y, seed + 2) * 4)];
       }
-      const broad = noise(x, y, 16, seed);
-      const medium = noise(x, y, 6, seed + 2);
-      const fine = noise(x, y, 2, seed + 7);
-      const grain = hash(x, y, seed + 9);
+      const broad = noise(lx, ly, 20, seed);
+      const medium = noise(lx, ly, 8, seed + 2);
+      const fine = noise(lx, ly, 4, seed + 7);
+      const grain = hash(lx / ROCK_PIXEL, ly / ROCK_PIXEL, seed + 9);
       const light = 0.45 + broad * 4 + medium * 2.4 + fine * 1.65 + grain * 1.35 + lighting;
       return ROCK[Math.max(0, Math.min(ROCK.length - 1, Math.floor(light)))];
     }
@@ -108,41 +112,49 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
 }
 
 export function paintPortals(rect, tick) {
-  // A small timber-and-bronze hatch leaves the spawn point visible below it.
+  // Oversized wooden hatch, centered above the same spawn point.
   const entrance = GROUND_Y - 9;
-  rect('#59200d', 14, entrance - 16, 26, 11);
-  rect('#c76826', 15, entrance - 16, 24, 2);
-  rect('#eab45b', 16, entrance - 15, 22, 1);
-  rect('#183238', 19, entrance - 13, 16, 6);
-  rect('#3a666f', 20, entrance - 12, 14, 2);
-  rect('#070a0a', 21, entrance - 8, 12, 3);
-  for (const x of [15, 37]) {
-    rect('#8c3d1c', x, entrance - 14, 3, 15);
-    rect('#c56528', x, entrance - 13, 1, 13);
-    rect('#442017', x + 2, entrance - 11, 1, 11);
+  rect('#421b15', 11, entrance - 21, 33, 17);
+  rect('#672d1c', 12, entrance - 20, 31, 14);
+  rect('#b96b33', 13, entrance - 21, 29, 3);
+  rect('#eab45b', 14, entrance - 20, 27, 1);
+  rect('#17343a', 18, entrance - 16, 19, 9);
+  rect('#398184', 19, entrance - 15, 17, 2);
+  rect('#58a89e', 20, entrance - 15, 8, 1);
+  rect('#090a0d', 19, entrance - 9, 17, 5);
+  for (const column of [13, 38]) {
+    rect('#91441e', column, entrance - 18, 5, 19);
+    rect('#cf7d38', column, entrance - 17, 2, 16);
+    rect('#4e2416', column + 4, entrance - 16, 1, 16);
+    rect('#ecc170', column + 1, entrance - 14, 2, 1);
+    rect('#ecc170', column + 1, entrance - 4, 2, 1);
   }
-  rect('#725036', 19, entrance - 7, 2, 2);
-  rect('#725036', 33, entrance - 7, 2, 2);
+  rect('#65503d', 18, entrance - 8, 3, 3);
+  rect('#65503d', 34, entrance - 8, 3, 3);
 
   const x = EXIT.x + 2, y = EXIT.y;
-  // Carved stone arch and a small lit passage.
-  rect('#36272b', x - 11, y - 14, 22, 14);
-  rect('#4e4642', x - 9, y - 17, 18, 15);
-  rect('#887363', x - 6, y - 19, 12, 3);
-  rect('#a58c77', x - 4, y - 20, 8, 1);
-  rect('#153230', x - 5, y - 13, 10, 13);
-  rect('#2b6460', x - 4, y - 13, 8, 3);
-  rect('#694e2d', x - 5, y - 3, 10, 3);
-  rect('#d48639', x - 3, y - 1, 6, 1);
+  // Taller arch, with wider voussoirs around the same exit coordinate.
+  rect('#392925', x - 13, y - 17, 26, 17);
+  rect('#62524a', x - 11, y - 21, 22, 19);
+  rect('#8d7561', x - 8, y - 24, 16, 4);
+  rect('#b19876', x - 5, y - 25, 10, 2);
+  rect('#2b2729', x - 8, y - 16, 16, 16);
+  rect('#1a3935', x - 6, y - 15, 12, 15);
+  rect('#346b5f', x - 5, y - 14, 10, 3);
+  rect('#58412b', x - 6, y - 4, 12, 4);
+  rect('#d48639', x - 4, y - 1, 8, 1);
   for (const side of [-1, 1]) {
-    const stone = side < 0 ? x - 11 : x + 6;
-    rect('#655146', stone, y - 11, 5, 5);
-    rect('#3d322c', stone, y - 6, 5, 1);
-    rect('#766152', stone, y - 5, 5, 4);
-    const torch = x + side * 13;
-    rect('#5c3a21', torch, y - 12, 1, 8);
-    rect('#aa4a1b', torch - 1, y - 15, 3, 4);
-    rect('#f1a335', torch, y - 17 - (Math.floor(tick / 13 + side + 1) % 2), 1, 5);
-    rect('#ffe185', torch, y - 13, 1, 2);
+    const stone = side < 0 ? x - 13 : x + 7;
+    rect('#63514a', stone, y - 15, 6, 6);
+    rect('#92765e', stone + 1, y - 14, 2, 1);
+    rect('#3d312d', stone, y - 9, 6, 2);
+    rect('#786054', stone, y - 7, 6, 6);
+    rect('#9c8067', stone + 1, y - 6, 3, 1);
+    const torch = x + side * 16;
+    rect('#6e4532', torch - 1, y - 16, 2, 11);
+    rect('#9d6f4a', torch, y - 14, 1, 7);
+    rect('#b6501a', torch - 2, y - 19, 4, 5);
+    rect('#f1a335', torch - 1, y - 21 - (Math.floor(tick / 13 + side + 1) % 2), 2, 6);
+    rect('#ffe185', torch, y - 17, 1, 2);
   }
 }

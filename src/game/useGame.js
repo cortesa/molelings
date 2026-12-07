@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible, LEVEL_SECONDS, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
-import { paint } from './paint.js';
+import { paintDisplay } from './paint.js';
 import { currentEffort } from './effort.js';
 import { finishTap, makeTap } from './pointer.js';
 
@@ -42,7 +42,7 @@ export function useGame() {
         }
       }
       last = now;
-      paint(ctx, current, tool);
+      paintDisplay(ctx, current, tool);
       if (status === 'running' && !current.result) frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
@@ -73,7 +73,7 @@ export function useGame() {
     const current = level.current;
     if (!assign(current, targetId, tool)) return;
     const ctx = canvas.current?.getContext('2d');
-    if (ctx) paint(ctx, current, tool);
+    if (ctx) paintDisplay(ctx, current, tool);
     setView(snapshot(current));
     setMessage(tool === 'build' ? '¡Construcción iniciada!' : 'Bloqueador asignado.');
   }

@@ -4,6 +4,15 @@ import { paintCave, paintPortals } from './cave.js';
 
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
+export const DISPLAY_SCALE = 2;
+
+/** Keep all coordinates logical; scale only the canvas backing pixels. */
+export function paintDisplay(ctx, level, tool) {
+  ctx.setTransform(DISPLAY_SCALE, 0, 0, DISPLAY_SCALE, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  paint(ctx, level, tool);
+}
+
 export function paint(ctx, level, tool) {
   const rect = (color, x, y, w, h) => {
     ctx.fillStyle = color;

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { createLevel } from './engine.js';
-import { paint } from './paint.js';
+import { paint, paintDisplay } from './paint.js';
 import { surfaceAt } from './terrain.js';
 
 it.each([1, -1])('draws one connected, walkable line of slabs in direction %i', dir => {
@@ -34,4 +34,20 @@ it.each([1, -1])('draws one connected, walkable line of slabs in direction %i', 
     const top = Math.min(...[...pixels.values()].filter(([col]) => col === x).map(([, y]) => y));
     expect(surfaceAt(level.stairs, x + 0.75)).toBe(top);
   }
+});
+
+
+it('doubles the display scale without changing the one-pixel logical plate', () => {
+  const ops = [];
+  const ctx = {
+    imageSmoothingEnabled: true,
+    setTransform(...args) { this.transform = args; },
+    fillRect(...rect) { if (this.fillStyle === '#aeb2b6') ops.push(rect); },
+  };
+  const level = createLevel();
+  level.stairs = { start: 132, dir: 1, count: 1, y: 116 };
+  paintDisplay(ctx, level, 'build');
+  expect(ctx.transform).toEqual([2, 0, 0, 2, 0, 0]);
+  expect(ctx.imageSmoothingEnabled).toBe(false);
+  expect(ops).toEqual([[132, 115, 4, 1]]);
 });

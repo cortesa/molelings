@@ -1,6 +1,7 @@
 import React from 'react';
 import { GOAL, HEIGHT, TOTAL, WIDTH } from './game/engine.js';
 import { useGame } from './game/useGame.js';
+import { DISPLAY_SCALE } from './game/paint.js';
 import './App.css';
 
 const TOOLS = [
@@ -49,7 +50,7 @@ export default function App() {
         </div>
         <EffortMeter activity={view.activity} />
         <div className="screen">
-          <canvas ref={game.canvas} width={WIDTH} height={HEIGHT} {...game.pointer}
+          <canvas ref={game.canvas} width={WIDTH * DISPLAY_SCALE} height={HEIGHT * DISPLAY_SCALE} {...game.pointer}
             aria-label="Barranco: entrada abajo a la izquierda y salida en la plataforma elevada a la derecha" />
           {(status === 'ready' || status === 'finished') && (
             <div className="screen-note" role="status">
