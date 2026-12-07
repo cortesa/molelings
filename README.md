@@ -25,6 +25,6 @@ The first level, El barranco, uses original procedural pixel art. Choose a skill
 - `src/game/pointer.js` handles tap tolerance and locks the target on touch-down.
 - `src/game/useGame.js` coordinates timing, input and React state.
 
-### Optional private Amiga art test
+The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking and falling use original frames; no extracted reference art is bundled.
 
-The repository and normal build contain only the original prototype artwork. For a local or owner-only test, supply your own authorized copy of the Amiga sheet, run `python scripts/prepare-amiga-sprites.py /path/to/lemming.png` (requires Pillow), then build with `VITE_ENABLE_AMIGA_SPRITES=1 npm run build`. The text-free atlas has one row per action (walk, build, block, fall), right-facing frames before left-facing frames; blockers share the front-facing row. The converted atlas lives in the ignored `.private-sprites/` directory. Do not copy it to a public build or repository. If the atlas is missing, the prototype artwork is used.
+The exported [cave explorer sheet](public/sprites/cave-explorers.png) has one row per action, in order: walking, building, blocking, falling. Each row has right-facing frames followed by left-facing frames. Regenerate it with `python3 scripts/export-cave-explorers.py`.

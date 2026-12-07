@@ -1,11 +1,15 @@
 export const SPRITE_WIDTH = 13;
 export const SPRITE_HEIGHT = 15;
 const CENTER = Math.floor(SPRITE_WIDTH / 2);
+
+// Cave explorer palette. Each pose is drawn on the same foot-anchored grid.
 const PALETTE = {
-  g: '#53ba43', h: '#a3f277', d: '#275c2a',
-  p: '#e29b75', s: '#ffcb9c', e: '#1b2130',
-  b: '#3764da', l: '#7fa7ec', n: '#273891',
-  w: '#e2e9ea', q: '#aeb2b6', o: '#db8e48',
+  rim: '#714329', amber: '#ec9c37', gold: '#ffd080',
+  lamp: '#a4ffea', lens: '#508d8b',
+  fur: '#715369', muzzle: '#e5b093', nose: '#f38983', eye: '#241724',
+  deep: '#53335d', plum: '#8f569a', lilac: '#c387c1',
+  glove: '#eccab3', sole: '#9b6655', cuff: '#d88752',
+  rock: '#aeb2b6', edge: '#e0dfe0',
 };
 
 function cell(draw) {
@@ -20,78 +24,81 @@ function cell(draw) {
 }
 
 function head(put, x, y, alarm = false) {
-  put('d', x + 1, y + 1, 6, 4);
-  put('g', x + 1, y, 5, 3);
-  put('h', x + 2, y, 4);
-  put('g', x, y + 2, 2, 3);
-  put('g', x + 6, y + 1, 1, 2);
-  put('s', x + 3, y + 3, 4, 3);
-  put('p', x + 3, y + 5, 4);
-  put('s', x + 7, y + 4);
-  put('e', x + 6, y + 3);
-  if (alarm) put('e', x + 6, y + 5);
+  // The wide, asymmetric hard hat and projecting lamp make the silhouette readable.
+  put('rim', x, y + 3, 10);
+  put('amber', x + 1, y + 1, 8, 2);
+  put('amber', x + 3, y, 4);
+  put('gold', x + 2, y + 1, 5);
+  put('lens', x + 8, y + 1, 2, 2);
+  put('lamp', x + 9, y + 1, 2, 2);
+  put('fur', x + 2, y + 4, 6, 3);
+  put('muzzle', x + 5, y + 5, 4, 2);
+  put('eye', x + 7, y + 4);
+  put('nose', x + 9, y + 5);
+  if (alarm) put('eye', x + 7, y + 6);
 }
 
-function torso(put, x, y, belt = false) {
-  put('n', x, y + 1, 5, 5);
-  put('b', x + 1, y, 4, 5);
-  put('l', x + 2, y, 2);
-  if (belt) put('o', x + 1, y + 3, 4);
+function body(put, x, y, toolBelt = false) {
+  put('deep', x, y + 1, 6, 5);
+  put('plum', x + 1, y, 4, 5);
+  put('lilac', x + 2, y + 1, 2, 2);
+  put('fur', x - 2, y + 4, 3);
+  if (toolBelt) put('gold', x + 3, y + 4);
 }
 
-function leg(put, x, knee, sole, far = false) {
-  put(far ? 'n' : 'b', x, knee, 2, sole - knee);
-  put(far ? 'l' : 'w', x, sole, 3, 1);
+function boot(put, x, ankle, y, far = false) {
+  if (y > ankle) put(far ? 'deep' : 'plum', x, ankle, 2, y - ankle);
+  put(far ? 'sole' : 'cuff', x, y, 3);
 }
 
 const walk = [
-  { bob: 0, legs: [[3, 11, 14], [8, 11, 13]], arm: [8, 8] },
-  { bob: -1, legs: [[5, 10, 14], [7, 11, 12]], arm: [7, 8] },
-  { bob: 0, legs: [[8, 11, 14], [3, 11, 13]], arm: [4, 8] },
-  { bob: -1, legs: [[7, 10, 14], [5, 11, 12]], arm: [6, 8] },
-].map(({ bob, legs, arm }) => cell(put => {
-  leg(put, ...legs[0], true);
-  leg(put, ...legs[1]);
-  torso(put, 4, 6 + bob);
-  head(put, 2, 1 + bob);
-  put('l', arm[0], arm[1], 2, 2);
-  put('s', arm[0] + 1, arm[1] + 2, 2);
+  { bob: 0, back: [2, 11, 14], front: [8, 11, 13], hand: [8, 8] },
+  { bob: -1, back: [4, 11, 14], front: [7, 11, 12], hand: [7, 8] },
+  { bob: 0, back: [7, 11, 14], front: [3, 11, 13], hand: [4, 8] },
+  { bob: -1, back: [6, 11, 14], front: [5, 11, 12], hand: [6, 8] },
+].map(({ bob, back, front, hand }) => cell(put => {
+  boot(put, ...back, true);
+  boot(put, ...front);
+  body(put, 4, 6 + bob);
+  head(put, 1, 1 + bob);
+  put('lilac', hand[0], hand[1], 2, 2);
+  put('glove', hand[0] + 1, hand[1] + 2, 2);
 }));
 
 const build = [
-  { head: [2, 1], body: [4, 6], arm: [8, 7], slab: [9, 6] },
-  { head: [3, 2], body: [4, 7], arm: [8, 8], slab: [9, 8] },
-  { head: [4, 3], body: [5, 8], arm: [9, 10], slab: [9, 12] },
-  { head: [3, 2], body: [4, 7], arm: [8, 9] },
+  { face: [1, 1], body: [4, 6], hand: [9, 8], plate: [9, 7] },
+  { face: [1, 2], body: [4, 7], hand: [10, 9], plate: [9, 10] },
+  { face: [2, 3], body: [4, 8], hand: [10, 11], plate: [9, 13] },
+  { face: [1, 2], body: [4, 7], hand: [8, 10] },
 ].map(pose => cell(put => {
-  leg(put, 4, 11, 14, true);
-  leg(put, 7, 11, 14);
-  torso(put, ...pose.body, true);
-  head(put, ...pose.head);
-  put('l', ...pose.arm, 3, 2);
-  put('s', pose.arm[0] + 2, pose.arm[1] + 1, 2, 1);
-  if (pose.slab) put('q', ...pose.slab, 4, 1);
+  boot(put, 4, 11, 14, true);
+  boot(put, 7, 11, 14);
+  body(put, ...pose.body, true);
+  head(put, ...pose.face);
+  put('lilac', pose.hand[0] - 2, pose.hand[1] - 1, 3, 2);
+  put('glove', ...pose.hand, 2);
+  if (pose.plate) put('rock', ...pose.plate, 4);
 }));
 
 const block = [0, 1].map(breath => cell(put => {
-  leg(put, 3, 11, 14, true);
-  leg(put, 8, 11, 14);
-  torso(put, 4, 6 + breath, true);
-  put('l', 2, 7 + breath, 9, 2);
-  put('s', 0, 6 + breath, 3, 2);
-  put('s', 10, 6 + breath, 3, 2);
-  head(put, 2, 1 + breath);
+  boot(put, 2, 11, 14, true);
+  boot(put, 8, 11, 14);
+  body(put, 4, 6 + breath, true);
+  put('lilac', 1, 8 + breath, 11, 2);
+  put('glove', 0, 7 + breath, 2, 3);
+  put('glove', 11, 7 + breath, 2, 3);
+  head(put, 1, 1 + breath);
 }));
 
 const fall = [0, 1].map(flail => cell(put => {
-  leg(put, 3 + flail, 11, 14, true);
-  leg(put, 8 - flail, 10, 13);
-  torso(put, 4, 6);
-  put('l', 2, 4 + flail, 2, 5);
-  put('l', 9, 5 - flail, 2, 4);
-  put('s', 1, 3 + flail, 2, 2);
-  put('s', 10, 4 - flail, 2, 2);
-  head(put, 2, 1, true);
+  boot(put, 2 + flail, 11, 14, true);
+  boot(put, 8 - flail, 11, 13);
+  body(put, 4, 6);
+  put('lilac', 1, 4 + flail, 2, 6);
+  put('lilac', 10, 5 - flail, 2, 5);
+  put('glove', 0, 3 + flail, 2, 2);
+  put('glove', 11, 4 - flail, 2, 2);
+  head(put, 1, 1, true);
 }));
 
 export const SPRITE_SHEETS = { walk, build, block, fall };
