@@ -26,3 +26,17 @@ it('mirrors around the same foot anchor independent of direction or action', () 
     expect(Math.max(...right.map(pixel => pixel.y))).toBe(115);
   }
 });
+
+it('turns the blocker’s helmet and eyes without moving the arms or boots', () => {
+  const right = spriteFrame('block', 0, 1);
+  const center = spriteFrame('block', 19, 1);
+  const left = spriteFrame('block', 23, 1);
+  const byLamp = frame => frame.find(p => p.color === '#a4ffea').x;
+  expect(byLamp(right)).toBeGreaterThan(byLamp(center));
+  expect(byLamp(left)).toBeLessThan(byLamp(center));
+  const stance = frame => frame.filter(p => p.y >= 8 || p.x <= 1 && p.y >= 7 || p.x >= 11 && p.y >= 7);
+  expect(stance(left)).toEqual(stance(right));
+  expect(stance(center)).toEqual(stance(right));
+  expect(spriteFrame('block', 47, 1)).toEqual(center);
+  expect(spriteFrame('block', 53, 1)).toEqual(right);
+});
