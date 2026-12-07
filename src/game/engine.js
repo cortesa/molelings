@@ -1,4 +1,4 @@
-import { BRICK, EXIT, GAP, GROUND_Y, MAX_BRICKS, surfaceAt } from './terrain.js';
+import { BRICK, EXIT, GAP, GROUND_Y, MAX_BRICKS, platesToCross, stairSpan, surfaceAt } from './terrain.js';
 import { actionSpeed, brickWorkPerTick } from './effort.js';
 
 export const WIDTH = 320;
@@ -31,8 +31,8 @@ export function assign(level, id, tool) {
     const { dir, y } = agent;
     // Begin at the builder's leading foot, with the first brick present even on pause.
     const start = dir === 1 ? Math.ceil(agent.x) : Math.floor(agent.x);
-    const reach = dir === 1 && start <= GAP[0] ? GAP[1] - start : dir === 1 ? WIDTH - start : start;
-    const total = Math.min(MAX_BRICKS, Math.max(1, Math.ceil(reach / BRICK)));
+    const desired = dir === 1 && start <= GAP[0] && y === GROUND_Y ? platesToCross(start) : MAX_BRICKS;
+    const total = Math.min(MAX_BRICKS, desired);
     level.stairs = { start, dir, count: 1, total, work: 0, y, builderId: id };
     agent.role = 'build';
   } else {
@@ -86,7 +86,7 @@ function advanceAgent(level, agent, blockers) {
   const speed = actionSpeed(building ? 'build' : 'walk');
   const next = agent.x + agent.dir * speed;
   const distance = building ? (next - stairs.start) * stairs.dir : 0;
-  if (building && stairs.count < stairs.total && distance >= stairs.count * BRICK) return;
+  if (building && stairs.count < stairs.total && distance >= stairSpan(stairs.count)) return;
 
   const ground = surfaceAt(stairs, next);
   if (next < 10 || next >= WIDTH || (ground !== null && ground < agent.y - BRICK) ||
@@ -105,7 +105,7 @@ function advanceAgent(level, agent, blockers) {
     return;
   }
   agent.y = ground;
-  if (building && distance >= stairs.count * BRICK) agent.role = 'walk';
+  if (building && distance >= stairSpan(stairs.count)) agent.role = 'walk';
   if (agent.x >= EXIT.x && agent.y === EXIT.y) { agent.role = 'saved'; level.saved++; }
 }
 

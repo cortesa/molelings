@@ -10,10 +10,10 @@ it.each([1, -1])('draws one connected, walkable line of slabs in direction %i', 
   level.stairs = { start: 132, dir, count: 3, y: 116 };
   paint(ctx, level, 'build');
   const slabs = ops.filter(([color]) => color === '#aeb2b6');
-  expect(slabs).toHaveLength(6);
+  expect(slabs).toHaveLength(3);
   const pixels = new Map();
   for (const [, x, y, w, h] of slabs) {
-    expect(Math.min(w, h)).toBe(1);
+    expect([w, h]).toEqual([4, 1]);
     for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) {
       pixels.set(`${x+i},${y+j}`, [x+i, y+j]);
     }
@@ -29,8 +29,8 @@ it.each([1, -1])('draws one connected, walkable line of slabs in direction %i', 
     }
   }
   expect(visited.size).toBe(pixels.size);
-  const start = dir === 1 ? 132 : 120;
-  for (let x = start; x < start + 12; x++) {
+  const start = dir === 1 ? 132 : 126;
+  for (let x = start; x < start + 6; x++) {
     const top = Math.min(...[...pixels.values()].filter(([col]) => col === x).map(([, y]) => y));
     expect(surfaceAt(level.stairs, x + 0.75)).toBe(top);
   }
