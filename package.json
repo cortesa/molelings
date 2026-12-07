@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "react": "16.14.0",
-    "react-dom": "16.14.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "scripts": {
     "start": "vite --port 3000",
@@ -13,9 +13,9 @@
     "preview": "vite preview --outDir build"
   },
   "devDependencies": {
+    "jsdom": "31.0.1",
     "vite": "8.4.1",
-    "vitest": "5.1.2",
-    "jsdom": "31.0.1"
+    "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=24.0.0"
