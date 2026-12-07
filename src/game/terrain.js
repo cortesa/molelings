@@ -10,18 +10,29 @@ export const PLATFORMS = [
   { start: GAP[1], end: 320, y: LEDGE_Y },
 ];
 
+const stairTop = (stairs, i) => stairs.y - (i + 1) * BRICK;
+
 export function* stairBricks(stairs) {
   if (!stairs || stairs.start === null) return;
   for (let i = 0; i < stairs.count; i++) {
-    yield { x: stairs.start + (stairs.dir === 1 ? i : -i - 1) * BRICK, y: stairs.y - (i + 1) * BRICK };
+    yield { x: stairs.start + (stairs.dir === 1 ? i : -i - 1) * BRICK, y: stairTop(stairs, i) };
   }
 }
 
-/** Top surface at x. Early stairs can overlap the left bank. */
-export function surfaceAt(stairs, x) {
-  if (stairs?.start != null) {
-    const i = stairs.dir === 1 ? Math.floor((x - stairs.start) / BRICK) : Math.ceil((stairs.start - x) / BRICK) - 1;
-    if (i >= 0 && i < stairs.count) return stairs.y - (i + 1) * BRICK;
+/** Every tread meets the previous height through a one-pixel vertical riser. */
+export function* stairRects(stairs) {
+  for (const { x, y } of stairBricks(stairs)) {
+    yield [x, y, BRICK, 1];
+    yield [stairs.dir === 1 ? x : x + BRICK - 1, y + 1, 1, BRICK];
   }
-  return PLATFORMS.find(p => x >= p.start && x < p.end)?.y ?? null;
+}
+
+/** Top solid pixel in the single column directly below the center of the lemming. */
+export function surfaceAt(stairs, x) {
+  const footX = Math.floor(x);
+  if (stairs?.start != null) {
+    const i = stairs.dir === 1 ? Math.floor((footX - stairs.start) / BRICK) : Math.floor((stairs.start - 1 - footX) / BRICK);
+    if (i >= 0 && i < stairs.count) return stairTop(stairs, i);
+  }
+  return PLATFORMS.find(p => footX >= p.start && footX < p.end)?.y ?? null;
 }
