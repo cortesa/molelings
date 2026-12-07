@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assign, createLevel, firstEligible, GOAL, LEVEL_SECONDS, pickAgent, step, TICKS_PER_SECOND, TOTAL } from './engine.js';
+import { assign, createLevel, firstEligible, GOAL, LEVEL_SECONDS, step, TICKS_PER_SECOND, TOTAL } from './engine.js';
 import { BRICK, BUILD_ZONE_START, GAP, MAX_BRICKS, STAIR_RISE, STAIR_RUN, stairBricks, stairSpan } from './terrain.js';
 
 const advance = (level, limit, until = () => false) => {
@@ -7,15 +7,27 @@ const advance = (level, limit, until = () => false) => {
 };
 
 describe('El barranco', () => {
-  it('can be won by tapping an eligible lemming by the edge and building a staircase', () => {
+  it('can be won by applying construction to the leader by the edge', () => {
     const level = createLevel();
     advance(level, 300, () => level.crew[0]?.x >= 127);
-    const target = pickAgent(level, 129, 110, 23, 'build');
+    const target = firstEligible(level, 'build');
     expect(assign(level, target.id, 'build')).toBe(true);
     expect(level.tools.build).toBe(0);
     advance(level, 1600);
     expect(level.result).toBe('win');
     expect(level.saved).toBeGreaterThanOrEqual(GOAL);
+  });
+
+  it('targets the leading eligible walker toward the exit, not a blocker ahead', () => {
+    const level = createLevel();
+    level.crew = [
+      { id: 1, x: 129, y: 116, dir: 1, role: 'block' },
+      { id: 2, x: 127, y: 116, dir: 1, role: 'walk' },
+      { id: 3, x: 122, y: 116, dir: 1, role: 'walk' },
+    ];
+    expect(firstEligible(level, 'build').id).toBe(2);
+    expect(assign(level, 2, 'build')).toBe(true);
+    expect(firstEligible(level, 'block').id).toBe(3);
   });
 
   it('fails without a staircase', () => {

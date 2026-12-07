@@ -5,7 +5,7 @@ Use Node.js 26 LTS and npm (`nvm use` if you use nvm). Node.js 24 LTS is also su
 ```sh
 npm ci
 npm start       # http://localhost:3000
-npm test        # runs the render smoke test
+npm test        # runs the simulation, rendering and control tests
 npm run build   # writes the production site to build/
 npm run preview # serves the production build locally
 ```
@@ -14,15 +14,15 @@ The app uses React 19, Vite for development and production builds, and Vitest wi
 
 ## Mobile prototype
 
-The first level, El barranco, uses original procedural pixel art. Choose a skill and tap near a lemming, or use the button to assign it to the first eligible walker. The first brick appears immediately at the selected lemming and the staircase rises in its current direction. The green ledge marker shows where to start for the first level. Rising stair steps let the crew reach the upper exit. Builders place bricks more slowly than walkers move, so a walker reaching an unfinished edge falls. Pause to assign a skill without time pressure. Save at least six of eight. Reaching six does not stop the level: the remaining lemmings keep moving until everyone is accounted for or time runs out.
+The first level, El barranco, uses original procedural pixel art. Choose a skill and press Aplicar al líder. The game highlights the eligible walker furthest toward the exit, so the challenge is timing rather than tapping a moving sprite. The first brick appears immediately and the staircase rises in the direction the leader faces. Rising stair steps let the crew reach the upper exit. Builders place bricks more slowly than walkers move, so a walker reaching an unfinished edge falls. Pause to assign a skill without time pressure. Save at least six of eight. Reaching six does not stop the level: the remaining lemmings keep moving until everyone is accounted for or time runs out.
 
 - `src/game/engine.js` owns the deterministic simulation and skill rules.
 - `src/game/terrain.js` shares platform and 1:2 stair geometry between the simulation and the canvas. One-pixel horizontal plates overlap, with one pixel of rise and two of horizontal run per plate. Support is sampled in a single pixel column directly below the lemming. Walkers climb a one-pixel rise, turn at walls two pixels or higher, and fall vertically on descents greater than one pixel.
 - `src/game/cave.js` rasterizes and caches the reusable cave palette, terrain textures and portal artwork. Rock interiors use larger texels without changing the exact floor contour.
 - `src/game/sprites.js` defines 13×15 pixel animation sheets with a shared center-foot anchor; building frames follow the actual slab placement cycle.
-- `src/game/paint.js` draws in a 320×156 logical world on a 640×312 backing canvas. Each logical pixel is drawn as 2×2 backing pixels; touch coordinates stay in logical units.
+- `src/game/paint.js` draws in a 320×156 logical world on a 640×312 backing canvas. Each logical pixel is drawn as 2×2 backing pixels.
 - `src/game/effort.js` defines one base speed and configurable task multipliers. Walking is ×1 and building is ×0.8; movement, brick placement and the HUD share that configuration. Falling uses independent vertical physics.
-- `src/game/pointer.js` handles tap tolerance and locks the target on touch-down.
+- `src/ControlPanel.jsx` and `src/game/panelArt.js` separate accessible controls from the pixel art rendered on the second canvas.
 - `src/game/useGame.js` coordinates timing, input and React state.
 
 The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking and falling use original frames; no extracted reference art is bundled.

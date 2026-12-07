@@ -16,8 +16,9 @@ function Pad({ icon, children, className = '', ...props }) {
 export function ControlPanel({ skills, game }) {
   const panel = useRef(null);
   const surface = useRef(null);
-  const { status, tool, view: { tools } } = game;
+  const { status, tool, view: { tools, available } } = game;
   const { build, block } = tools;
+  const canApply = (status === 'running' || status === 'paused') && available[tool];
 
   useLayoutEffect(() => {
     const container = panel.current;
@@ -42,7 +43,7 @@ export function ControlPanel({ skills, game }) {
           iconX: px(icon.left + icon.width / 2 - area.left) - 4,
           iconY: py(icon.top + icon.height / 2 - area.top) - 4,
           icon: icon.width ? button.dataset.icon : null,
-          variant: button.disabled ? 'inactive' : button.getAttribute('aria-pressed') === 'true'
+          variant: button.disabled ? 'inactive' : (button.getAttribute('aria-pressed') === 'true' || button.classList.contains('apply'))
             ? 'active' : button.classList.contains('primary') ? 'primary' : 'stone',
         };
       });
@@ -55,7 +56,7 @@ export function ControlPanel({ skills, game }) {
     const observer = new ResizeObserver(draw);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [status, tool, build, block]);
+  }, [status, tool, build, block, canApply]);
 
   return (
     <div ref={panel} className="control-panel">
@@ -67,8 +68,8 @@ export function ControlPanel({ skills, game }) {
           </Pad>
         ))}
       </div>
-      <Pad icon="assist" className="assist" disabled={status === 'ready' || status === 'finished' || !tools[tool]} onClick={game.assignFirst}>
-        {tool === 'build' ? 'Construir con el primero' : 'Bloquear con el primero'}
+      <Pad icon="apply" className="apply" disabled={!canApply} onClick={game.applyToLeader}>
+        Aplicar al líder
       </Pad>
       <div className="panel-row" role="group" aria-label="Partida">
         <Pad icon={status === 'running' ? 'pause' : 'play'} className="primary" onClick={game.toggle}>{BUTTON[status]}</Pad>

@@ -47,13 +47,6 @@ export function firstEligible(level, tool) {
     .reduce((first, agent) => !first || agent.x > first.x ? agent : first, null);
 }
 
-export function pickAgent(level, x, y, radius = 23, tool = null) {
-  const distance = a => Math.hypot(a.x - x, a.y - 7 - y);
-  return level.crew.filter(a => tool ? canAssign(level, a, tool) : a.role === 'walk')
-    .filter(a => distance(a) <= radius)
-    .sort((a, b) => distance(a) - distance(b) || b.x - a.x)[0];
-}
-
 function extendStairs(level) {
   const stairs = level.stairs;
   if (!stairs || stairs.count >= stairs.total) return;

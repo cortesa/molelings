@@ -16,3 +16,6 @@
   .panel-row:last-of-type .pad-icon { display: none; }
   .panel-row:first-of-type { grid-template-columns: minmax(0, 1fr); }
 }
+
+.pad.apply { min-height: 54px; }
+.pad.apply:not(:disabled) { color: #e6ffc7; }

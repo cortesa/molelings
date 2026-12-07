@@ -6,8 +6,8 @@ import { ControlPanel } from './ControlPanel.jsx';
 import './App.css';
 
 const TOOLS = [
-  { id: 'build', name: 'Construir', hint: 'Para cruzar, asigna Construir a un personaje cerca del borde y mirando hacia el barranco.' },
-  { id: 'block', name: 'Bloquear', hint: 'Toca un lemming para que haga girar al resto. No se moverá de ahí.' },
+  { id: 'build', name: 'Construir', hint: 'Pulsa Aplicar cuando el líder esté cerca del borde y mire hacia el barranco.' },
+  { id: 'block', name: 'Bloquear', hint: 'Pulsa Aplicar para que el líder se quede quieto y haga girar al resto.' },
 ];
 function EffortMeter({ activity }) {
   const { action, factor } = activity;
@@ -39,7 +39,7 @@ export default function App() {
         </div>
         <EffortMeter activity={view.activity} />
         <div className="screen">
-          <canvas ref={game.canvas} width={WIDTH * DISPLAY_SCALE} height={HEIGHT * DISPLAY_SCALE} {...game.pointer}
+          <canvas ref={game.canvas} width={WIDTH * DISPLAY_SCALE} height={HEIGHT * DISPLAY_SCALE}
             aria-label="Barranco: entrada abajo a la izquierda y salida en la plataforma elevada a la derecha" />
           {(status === 'ready' || status === 'finished') && (
             <div className="screen-note" role="status">

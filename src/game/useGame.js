@@ -2,19 +2,22 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible, LEVEL_SECONDS, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
 import { paintDisplay } from './paint.js';
 import { currentEffort } from './effort.js';
-import { finishTap, makeTap } from './pointer.js';
+
+const availability = level => ({
+  build: Boolean(firstEligible(level, 'build')),
+  block: Boolean(firstEligible(level, 'block')),
+});
 
 const snapshot = level => ({
   saved: level.saved, lost: level.lost, leftBehind: level.leftBehind, tools: { ...level.tools },
   seconds: Math.max(0, LEVEL_SECONDS - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
-  activity: currentEffort(level),
+  activity: currentEffort(level), available: availability(level),
 });
 
 export function useGame() {
   const level = useRef(null);
   if (!level.current) level.current = createLevel();
   const canvas = useRef(null);
-  const tap = useRef(null);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
   const [tool, setTool] = useState('build');
@@ -24,10 +27,12 @@ export function useGame() {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx) return;
     let frame, last, carry = 0;
+    let lastAvailable = availability(level.current);
     function draw(now) {
       const current = level.current;
       if (last !== undefined && status === 'running' && !document.hidden) {
         carry += Math.min(Math.max(0, now - last), 100);
+        let changed = false;
         while (carry >= STEP_MS) {
           const previousBricks = current.stairs?.count;
           const previousSaved = current.saved;
@@ -36,9 +41,14 @@ export function useGame() {
           carry -= STEP_MS;
           if (current.tick % TICKS_PER_SECOND === 0 || current.result ||
               current.saved !== previousSaved || current.lost !== previousLost || current.stairs?.count !== previousBricks) {
-            setView(snapshot(current));
+            changed = true;
           }
           if (current.result) { setStatus('finished'); break; }
+        }
+        const available = availability(current);
+        if (changed || available.build !== lastAvailable.build || available.block !== lastAvailable.block) {
+          setView(snapshot(current));
+          lastAvailable = available;
         }
       }
       last = now;
@@ -57,52 +67,31 @@ export function useGame() {
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
   }, []);
 
-  const reset = useCallback((next = 'ready') => {
+  const reset = useCallback((next = 'ready', nextTool = 'build') => {
     level.current = createLevel();
-    tap.current = null;
     setView(snapshot(level.current));
-    setTool('build');
+    setTool(nextTool);
     setMessage('');
     setStatus(next);
   }, []);
 
   const canInteract = status === 'running' || status === 'paused';
 
-  function activate(targetId) {
-    if (!canInteract || targetId === undefined) return;
+  function applyToLeader() {
+    if (!canInteract) return;
     const current = level.current;
-    if (!assign(current, targetId, tool)) return;
+    const leader = firstEligible(current, tool);
+    if (!leader || !assign(current, leader.id, tool)) return;
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paintDisplay(ctx, current, tool);
     setView(snapshot(current));
     setMessage(tool === 'build' ? '¡Construcción iniciada!' : 'Bloqueador asignado.');
   }
 
-  return { canvas, status, view, tool, message, reset,
-    assignFirst() {
-      const first = firstEligible(level.current, tool);
-      if (first) activate(first.id);
-      else if (canInteract) setMessage('Aún no hay un lemming disponible.');
-    },
-    pointer: {
-      onPointerDown(event) {
-        if (canInteract && event.button === 0 && event.isPrimary !== false) {
-          tap.current = makeTap(event, level.current, tool);
-        }
-      },
-      onPointerUp(event) {
-        if (!tap.current || tap.current.id !== event.pointerId) return;
-        const id = finishTap(tap.current, event);
-        tap.current = null;
-        activate(id);
-      },
-      onPointerCancel(event) {
-        if (tap.current?.id === event.pointerId) tap.current = null;
-      },
-    },
-    choose(next) { tap.current = null; setTool(next); setMessage(''); },
+  return { canvas, status, view, tool, message, reset, applyToLeader,
+    choose(next) { setTool(next); setMessage(''); },
     toggle() {
-      if (status === 'ready' || status === 'finished') reset('running');
+      if (status === 'ready' || status === 'finished') reset('running', tool);
       else setStatus(status === 'running' ? 'paused' : 'running');
     },
   };
