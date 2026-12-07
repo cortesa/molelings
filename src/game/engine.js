@@ -1,4 +1,5 @@
 import { BRICK, EXIT, GAP, GROUND_Y, surfaceAt } from './terrain.js';
+import { actionMultiplier, brickWorkPerTick, stairEffort } from './effort.js';
 
 export const WIDTH = 320;
 export const HEIGHT = 156;
@@ -8,9 +9,7 @@ export const TOTAL = 8;
 export const STEP_MS = 1000 / 60;
 const SPAWN_INTERVAL = 65;
 const WALK_SPEED = 0.63;
-const BUILD_SPEED = 0.29;
 const FALL_SPEED = 1.65;
-const BRICK_INTERVAL = 13;
 
 export function createLevel() {
   return { tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, tools: { build: 1, block: 1 }, stairs: null, result: null };
@@ -27,7 +26,7 @@ export function assign(level, id, tool) {
   const agent = level.crew.find(a => a.id === id);
   if (!canAssign(level, agent, tool)) return false;
   if (tool === 'build') {
-    level.stairs = { start: null, count: 0, y: agent.y, started: null, builderId: id };
+    level.stairs = { start: null, count: 0, total: 0, work: 0, y: agent.y, started: null, builderId: id };
     agent.role = 'build';
   } else {
     agent.role = 'block';
@@ -62,17 +61,25 @@ function extendStairs(level, blockers) {
       stairs.start = GAP[0];
     } else return;
     stairs.started = level.tick;
+    stairs.total = Math.ceil((GAP[1] - stairs.start) / BRICK);
+    stairs.count = 1;
+    return;
   }
-  const total = Math.ceil((GAP[1] - stairs.start) / BRICK);
-  stairs.count = Math.min(total, 1 + Math.floor((level.tick - stairs.started) / BRICK_INTERVAL));
+  if (stairs.count >= stairs.total) return;
+  stairs.work += brickWorkPerTick(stairEffort(stairs.count));
+  if (stairs.work >= 1) {
+    stairs.work -= 1;
+    stairs.count++;
+  }
 }
 
 function advanceAgent(level, agent, blockers) {
   if (agent.role === 'block') return;
   const stairs = level.stairs;
   // Approaching the job is normal walking; placing bricks is deliberately slower.
-  const layingBricks = agent.role === 'build' && stairs?.start != null && agent.x >= stairs.start - BRICK;
-  const next = agent.x + agent.dir * (layingBricks ? BUILD_SPEED : WALK_SPEED);
+  const layingBricks = agent.role === 'build' && stairs?.start != null && agent.x >= stairs.start - BRICK &&
+    (stairs.count < stairs.total || agent.x < stairs.start + (stairs.count - 1) * BRICK);
+  const next = agent.x + agent.dir * WALK_SPEED * (layingBricks ? actionMultiplier(stairEffort(stairs.count)) : 1);
   if (agent.role === 'fall') {
     const ground = surfaceAt(level.stairs, next);
     const y = agent.y + FALL_SPEED;

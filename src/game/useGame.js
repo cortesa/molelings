@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible, STEP_MS, step } from './engine.js';
 import { paint } from './paint.js';
+import { currentEffort } from './effort.js';
 import { finishTap, makeTap } from './pointer.js';
 
 const snapshot = level => ({
   saved: level.saved, lost: level.lost, tools: { ...level.tools },
   seconds: Math.max(0, 45 - Math.floor(level.tick / 60)), result: level.result,
+  activity: currentEffort(level),
 });
 
 export function useGame() {
@@ -27,9 +29,10 @@ export function useGame() {
       if (last !== undefined && status === 'running' && !document.hidden) {
         carry += Math.min(Math.max(0, now - last), 100);
         while (carry >= STEP_MS) {
+          const previousBricks = current.stairs?.count;
           step(current);
           carry -= STEP_MS;
-          if (current.tick % 60 === 0 || current.result) {
+          if (current.tick % 60 === 0 || current.result || current.stairs?.count !== previousBricks) {
             setView(snapshot(current));
           }
           if (current.result) { setStatus('finished'); break; }

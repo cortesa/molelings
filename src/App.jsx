@@ -1,6 +1,7 @@
 import React from 'react';
 import { GOAL, HEIGHT, TOTAL, WIDTH } from './game/engine.js';
 import { useGame } from './game/useGame.js';
+import { actionMultiplier } from './game/effort.js';
 import './App.css';
 
 const TOOLS = [
@@ -16,6 +17,18 @@ function SkillButton({ skill, selected, count, onSelect }) {
       <span>{skill.name}</span>
       <span className="count" aria-label={count + ' disponibles'}>{count}</span>
     </button>
+  );
+}
+
+function EffortMeter({ activity }) {
+  const { action, effort } = activity;
+  const speed = actionMultiplier(effort).toLocaleString('es-ES', { maximumFractionDigits: 2 });
+  return (
+    <div className="effort">
+      <label htmlFor="effort">Esfuerzo · {action}</label>
+      <meter id="effort" min={0} max={100} value={effort} />
+      <span>{effort}% · ×{speed}</span>
+    </div>
   );
 }
 
@@ -35,6 +48,7 @@ export default function App() {
           <span>A SALVO <strong>{view.saved}/{TOTAL}</strong></span>
           <span>TIEMPO <strong>{view.seconds}s</strong></span>
         </div>
+        <EffortMeter activity={view.activity} />
         <div className="screen">
           <canvas ref={game.canvas} width={WIDTH} height={HEIGHT} {...game.pointer}
             aria-label="Barranco: entrada abajo a la izquierda y salida en la plataforma elevada a la derecha" />

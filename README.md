@@ -19,5 +19,6 @@ The first level, El barranco, uses original procedural pixel art. Choose a skill
 - `src/game/engine.js` owns the deterministic simulation and skill rules.
 - `src/game/terrain.js` shares platform and 45° stair geometry between the simulation and the canvas.
 - `src/game/paint.js` draws the scene and sprites on a low-resolution canvas.
+- `src/game/effort.js` maps task effort to movement and per-tick work; the HUD uses the same values.
 - `src/game/pointer.js` handles tap tolerance and locks the target on touch-down.
 - `src/game/useGame.js` coordinates timing, input and React state.
