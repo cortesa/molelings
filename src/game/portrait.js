@@ -1,0 +1,91 @@
+import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT_TURN, SHAFT_BRIDGE, suspended } from './levels.js';
+import { profile } from './terrain.js';
+
+export const PORTRAIT_MEDIA = '(orientation: portrait) and (max-width: 520px)';
+const WIDTH = 216;
+const HEIGHT = 192;
+const narrow = (level, changes) => ({ ...level, width: WIDTH, height: HEIGHT, ...changes });
+
+const shelves = (start, end, y, seed) => {
+  const relief = [];
+  for (let x = start + 8, i = 0; x + 7 < end; i++, x += 13 + (i % 3)) {
+    const n = Math.min(4 + (i + seed) % 4, end - x - 5);
+    relief.push([x, x + n, (i + seed) % 2 ? 1 : -1]);
+  }
+  return profile(start, end, y, relief);
+};
+const levels = {
+  [TURN.id]: narrow(TURN, {
+    entrance: { x: 78, y: 112, dir: 1 }, exit: { x: 30, y: 140 },
+    platforms: [...profile(0, 50, 140, [[14, 23, 1], [38, 44, -1]]),
+      ...shelves(50, 153, 112, 1), ...shelves(153, WIDTH, 168, 4)],
+    boardLabel: 'Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda.',
+    seed: 782,
+  }),
+  [RAVINE.id]: narrow(RAVINE, {
+    entrance: { x: 31, y: 142, dir: 1 },
+    crossing: { gap: [86, 109], rise: 13, groundY: 142 },
+    platforms: [
+      ...profile(0, 86, 142, [[14, 23, 1], [41, 47, -1], [59, 67, 1], [73, 78, -1]]),
+      ...shelves(109, 165, 129, 2), ...profile(165, WIDTH, 144, [[176, 181, 1], [201, 210, -1]]),
+    ],
+    // A one-way safe drop leads to the portal after the uphill crossing.
+    exit: { x: 188, y: 144 },
+    seed: 788,
+  }),
+  [FISSURE.id]: narrow(FISSURE, {
+    entrance: { x: 45, y: 125, dir: 1 }, exit: { x: 178, y: 146 },
+    platforms: [
+      ...profile(0, 100, 125, [[18, 26, 1], [57, 64, -1], [80, 84, 1]]),
+      ...crag(100, 125), ...shelves(110, 150, 135, 1), ...profile(150, WIDTH, 146, [[159, 167, 1], [190, 197, -1]]),
+    ],
+    seed: 795,
+  }),
+  [DEEP_PASS.id]: narrow(DEEP_PASS, {
+    entrance: { x: 24, y: 134, dir: 1 }, exit: { x: 191, y: 150 },
+    crossing: { gap: [65, 89], rise: 13, groundY: 134 },
+    platforms: [...profile(0, 65, 134, [[10, 18, 1], [38, 46, -1], [50, 54, 1]]),
+      ...shelves(89, 134, 121, 2), ...crag(134, 121),
+      ...profile(144, 164, 130, []), ...profile(164, WIDTH, 150, [[173, 180, 1], [200, 206, -1]])],
+    seed: 803,
+  }),
+};
+function crag(x, y) {
+  return [
+    { start: x, end: x + 3, y: y - 5 },
+    { start: x + 3, end: x + 8, y: y - 6 },
+    { start: x + 8, end: x + 10, y: y - 4 },
+  ].map(p => ({ ...p, fractured: true }));
+}
+
+const portraitTurn = narrow(SHAFT_TURN, {
+  entrance: { x: 71, y: 74, dir: 1 }, exit: { x: 42, y: 127 },
+  platforms: [
+    ...suspended(profile(39, 55, 70, [[45, 50, 1]]), 87, 16),
+    ...suspended(profile(55, 194, 74, [[59, 66, -1], [84, 91, 1], [104, 112, -1],
+      [123, 130, 1], [146, 156, -1], [176, 184, 1]]), 87, 16),
+    ...shelves(0, 27, 173, 2), ...profile(27, 61, 127, [[34, 39, 1], [49, 56, -1]]),
+    ...shelves(61, 177, 103, 2), ...shelves(177, WIDTH, 174, 4),
+  ],
+  seed: 816,
+});
+const portraitBridge = narrow(SHAFT_BRIDGE, {
+  entrance: { x: 61, y: 72, dir: 1 }, exit: { x: 190, y: 110 },
+  platforms: [
+    ...suspended(profile(34, 49, 68, [[38, 44, 1]]), 85, 38),
+    ...suspended(profile(49, 117, 72, [[51, 56, -1], [75, 82, 1], [94, 103, -1]]), 85, 38),
+    ...shelves(0, 24, 164, 3), ...profile(24, 110, 101, [[38, 45, 1], [70, 76, -1], [86, 94, 1]]),
+    ...shelves(134, 166, 88, 3), ...profile(166, WIDTH, 110, [[179, 185, 1], [200, 207, -1]]),
+  ],
+  crossing: { gap: [110, 134], rise: 13, groundY: 101 },
+  seed: 840,
+});
+
+/** A phone gets re-authored maps, not a rescaled desktop simulation. */
+export function layoutForScreen(level, portrait, random) {
+  const chosen = chooseLayout(level, random);
+  if (!portrait) return chosen;
+  if (chosen === SHAFT_TURN) return portraitTurn;
+  if (chosen === SHAFT_BRIDGE) return portraitBridge;
+  return levels[chosen.id] ?? chosen;
+}

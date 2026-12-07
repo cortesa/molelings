@@ -137,7 +137,7 @@ function drawCave(rect, width, height, land, seed) {
   }
 
   // Hanging tendrils emerge only from the decorative roof, never the walkable paths.
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < Math.min(16, Math.floor((width - 10) / 18)); i++) {
     const x = 15 + i * 18 + Math.floor(hash(i, 2, seed) * 9);
     const y = roof[x] - 1;
     const length = 2 + Math.floor(hash(i, 8, seed) * 10);

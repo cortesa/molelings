@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible, STEP_MS, step, TICKS_PER_SECOND } from './engine.js';
-import { chooseLayout, defaultSkill, LEVELS } from './levels.js';
+import { defaultSkill, LEVELS } from './levels.js';
+import { layoutForScreen, PORTRAIT_MEDIA } from './portrait.js';
 import { armNuke } from './nuke.js';
 import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
@@ -19,16 +20,20 @@ const availability = level => Object.fromEntries(
 
 const snapshot = level => ({
   saved: level.saved, lost: level.lost, leftBehind: level.leftBehind, tools: { ...level.tools },
-  definition: level.definition,
+  definition: level.definition, width: level.width, height: level.height,
   seconds: Math.max(0, level.definition.seconds - Math.floor(level.tick / TICKS_PER_SECOND)), result: level.result,
   activity: currentEffort(level), available: availability(level),
   guardRemains: level.crew.some(a => a.role === 'block'),
   nuke: level.nuke, canNuke: !level.nuke && !level.result && level.crew.some(a => a.role !== 'impact'),
 });
 
+function selectLayout(level) {
+  return layoutForScreen(level, globalThis.matchMedia?.(PORTRAIT_MEDIA)?.matches ?? false);
+}
+
 export function useGame() {
   const level = useRef(null);
-  if (!level.current) level.current = createLevel(LEVELS[0], { intro: true });
+  if (!level.current) level.current = createLevel(selectLayout(LEVELS[0]), { intro: true });
   const canvas = useRef(null);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
@@ -128,7 +133,7 @@ export function useGame() {
   return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, confirmingNuke,
     selectLevel(id) {
       const selected = LEVELS.find(candidate => candidate.id === id);
-      if (selected && selected.id !== definition.id) reset('ready', chooseLayout(selected));
+      if (selected && selected.id !== definition.id) reset('ready', selectLayout(selected));
     },
     requestNuke() { if (canInteract && view.canNuke) setConfirmingNuke(true); },
     cancelNuke() { setConfirmingNuke(false); },
@@ -151,7 +156,7 @@ export function useGame() {
     choose(next) { setTool(next); setMessage(''); },
     toggle() {
       if (confirmingNuke) return;
-      if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', chooseLayout(LEVELS[levelNumber]));
+      if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', selectLayout(LEVELS[levelNumber]));
       else if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');
     },

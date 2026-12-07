@@ -44,9 +44,9 @@ const stairTop = (stairs, i) => stairs.y - (i + 1) * STAIR_RISE;
 const isCut = (craters, shafts, x, y) => removedAt(craters, x, y) || dugAt(shafts, x, y);
 const covers = (p, x) => x >= p.start && x < p.end;
 
-export function solidAt(stairs, x, y, land, craters, shafts) {
-  if (y >= WORLD_HEIGHT || isCut(craters, shafts, x, y)) return false;
-  if (land.some(p => covers(p, x) && y >= p.y && y < (p.bottom ?? WORLD_HEIGHT))) return true;
+export function solidAt(stairs, x, y, land, craters, shafts, height = WORLD_HEIGHT) {
+  if (y >= height || isCut(craters, shafts, x, y)) return false;
+  if (land.some(p => covers(p, x) && y >= p.y && y < (p.bottom ?? height))) return true;
   return [...stairBricks(stairs)].some(brick => x >= brick.x && x < brick.x + BRICK && y === brick.y);
 }
 
@@ -65,10 +65,10 @@ export function* stairBricks(stairs) {
 }
 
 /** A thin horizontal plate overlaps the previous plate; there are no vertical connectors. */
-export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = []) {
+export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = [], height = WORLD_HEIGHT) {
   for (const { x, y } of stairBricks(stairs)) {
     for (let i = 0; i < BRICK;) {
-      const visible = offset => !land.some(p => covers(p, x + offset) && p.y < y && y < (p.bottom ?? WORLD_HEIGHT)) &&
+      const visible = offset => !land.some(p => covers(p, x + offset) && p.y < y && y < (p.bottom ?? height)) &&
         !isCut(craters, shafts, x + offset, y);
       if (!visible(i)) { i++; continue; }
       let end = i + 1;
@@ -80,12 +80,12 @@ export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = [])
 }
 
 /** Top solid pixel in the single column directly below the center of the lemming. */
-export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = [], fromY = -Infinity) {
+export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = [], fromY = -Infinity, height = WORLD_HEIGHT) {
   const footX = Math.floor(x);
   let ground = null;
   for (const platform of land) {
     if (!covers(platform, footX)) continue;
-    const bottom = platform.bottom ?? WORLD_HEIGHT;
+    const bottom = platform.bottom ?? height;
     // A suspended ledge is no longer a wall once below its underside.
     if (platform.bottom !== undefined && fromY >= bottom) continue;
     let top = platform.y;

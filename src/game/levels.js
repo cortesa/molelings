@@ -99,7 +99,7 @@ export const DEEP_PASS = {
 };
 
 // Chipped overhangs share their underside data with the excavation engine.
-function suspended(segments, bottom, salt) {
+export function suspended(segments, bottom, salt) {
   return segments.flatMap(segment => {
     const runs = [];
     for (let x = segment.start; x < segment.end; x++) {

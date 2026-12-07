@@ -10,19 +10,68 @@
 .effort meter { width: 100%; height: .75rem; accent-color: #e6b066; }
 .effort span { color: #f9e1a2; font-family: ui-monospace, monospace; }
 .screen { position: relative; border: 2px solid #100c19; background: #15152c; }
-.screen canvas { display: block; width: 100%; aspect-ratio: 320 / 156; image-rendering: pixelated;  }
+.screen canvas { display: block; width: 100%; aspect-ratio: var(--board-aspect); image-rendering: pixelated;  }
 .hint { color: #e4d8ec; min-height: 2.6em; margin: .36rem 0; font-size: .95rem; line-height: 1.3; }
 .foot { margin: .65rem 0 0; font-size: .83rem; color: #ccbde3; }
 @media (orientation: landscape) and (max-height: 550px) {
-  .game { width: min(100%, 67rem); padding-top: .4rem; }
-  .heading { margin-bottom: .35rem; }
-  .heading p { display: none; }
-  .cabinet { display: grid; grid-template-columns: minmax(0, 3fr) minmax(10rem, 1.05fr); gap: .35rem .65rem; }
-  .stats, .effort { grid-column: 1 / -1; padding-bottom: 0; }
-  .screen { grid-row: span 2; align-self: start; max-width: min(100%, calc((100dvh - 8rem) * 2.05)); justify-self: center; width: 100%; }
-  .hint { margin: 0; }
+  .game {
+    width: min(100%, 67rem);
+    padding: .3rem max(.4rem, env(safe-area-inset-right)) max(.3rem, env(safe-area-inset-bottom)) max(.4rem, env(safe-area-inset-left));
+  }
+  .heading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cabinet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(10rem, 27vw, 15rem);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: .3rem .5rem;
+    padding: .3rem;
+  }
+  .stats { grid-column: 1; grid-row: 1; padding: 0; align-items: center; }
+  .level-caption { display: none; }
+  .stats .level-picker select { min-height: 44px; font-size: 1rem; text-overflow: ellipsis; }
+  .effort { grid-column: 2; grid-row: 1; padding: 0; }
+  .effort .effort-factor { display: none; }
+  .screen {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    align-self: start;
+    justify-self: center;
+    max-width: min(100%, calc((100dvh - 6rem) * var(--board-aspect)));
+    width: 100%;
+  }
+  .control-panel { grid-column: 2; grid-row: 2; }
+  .hint { grid-column: 2; grid-row: 3; min-height: 0; margin: 0; font-size: .79rem; }
+  .foot { margin: .25rem 0 0; font-size: .72rem; }
 }
 
 .level-picker { display: grid; min-width: 0; gap: .1rem; }
 .level-picker select { min-width: 0; max-width: 100%; color: #f9e1a2; background: #2b2034; border: 1px solid #735b80; font: bold .85rem ui-monospace, monospace; padding: .18rem; }
 .level-picker select:disabled { opacity: 1; }
+
+/* Keep the board as wide as the phone allows; compact the frame, not the hit areas. */
+@media (orientation: portrait) and (max-width: 520px) {
+  .game {
+    padding: max(.4rem, env(safe-area-inset-top)) max(.25rem, env(safe-area-inset-right))
+      max(.4rem, env(safe-area-inset-bottom)) max(.25rem, env(safe-area-inset-left));
+  }
+  .heading { margin: 0 .25rem .4rem; }
+  .heading p { display: none; }
+  .heading h1 { font-size: clamp(1.2rem, 5vw, 1.6rem); margin: 0; }
+  .cabinet { border-width: 1px; padding: .25rem; }
+  .stats {
+    grid-template-columns: minmax(0, 1.75fr) minmax(3.1rem, .73fr) minmax(2.8rem, .67fr);
+    gap: .28rem;
+    align-items: center;
+    padding: 0 .1rem .22rem;
+  }
+  .stats .stat { text-align: center; white-space: nowrap; }
+  .stats strong { margin-top: .08rem; }
+  .level-caption { display: none; } /* The native selector has its own accessible label. */
+  .level-picker select { min-height: 44px; font-size: 1rem; text-overflow: ellipsis; }
+  .effort { gap: .3rem; padding: 0 .15rem .3rem; font-size: .73rem; }
+  .effort meter { height: .6rem; }
+  .effort .effort-factor { display: none; } /* 80% and ×0.8 communicate the same thing. */
+  .screen { border-width: 1px; }
+  .hint { margin: .35rem .15rem .1rem; min-height: 0; font-size: .84rem; line-height: 1.25; }
+  .foot { margin: .4rem .25rem 0; font-size: .73rem; line-height: 1.25; }
+}

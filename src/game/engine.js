@@ -28,13 +28,13 @@ export function hatchOpening(level) {
 
 export function createLevel(definition = RAVINE, { intro = false } = {}) {
   return {
-    definition, introTick: intro ? 0 : HATCH_READY_TICK, enterViaHatch: intro, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
+    definition, width: definition.width ?? WIDTH, height: definition.height ?? HEIGHT, introTick: intro ? 0 : HATCH_READY_TICK, enterViaHatch: intro, tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
     tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], nuke: false,
   };
 }
 
-const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.platforms, level.craters, level.shafts, y);
-const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms, level.craters, level.shafts);
+const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.platforms, level.craters, level.shafts, y, level.height);
+const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms, level.craters, level.shafts, level.height);
 
 export function canAssign(level, agent, tool) {
   if (level.nuke || !agent || agent.role !== 'walk' || !level.tools[tool] || level.result) return false;
@@ -150,10 +150,10 @@ function advanceAgent(level, agent, blockers, emit) {
       }
     } else {
       agent.y = y;
-      if (agent.blastAt !== undefined && agent.y >= HEIGHT - 1) {
-        agent.y = HEIGHT - 1;
+      if (agent.blastAt !== undefined && agent.y >= level.height - 1) {
+        agent.y = level.height - 1;
         agent.role = 'fuse';
-      } else if (agent.y >= HEIGHT + 8) {
+      } else if (agent.y >= level.height + 8) {
         agent.role = 'lost'; level.lost++; emit?.('lost', agent.id);
       }
     }
@@ -167,7 +167,7 @@ function advanceAgent(level, agent, blockers, emit) {
   if (building && stairs.count < stairs.total && distance >= stairSpan(stairs.count)) return;
 
   const ground = support(level, next, agent.y);
-  if (next < 10 || next >= WIDTH || (ground !== null && ground < agent.y - WALK_STEP) ||
+  if (next < 10 || next >= level.width || (ground !== null && ground < agent.y - WALK_STEP) ||
       blockers.some(b => Math.abs(b.x - next) <= 6 && (b.x - agent.x) * agent.dir > 0 &&
         Math.abs(b.y - (ground ?? agent.y)) < 10)) {
     if (building) {

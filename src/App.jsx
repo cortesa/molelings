@@ -1,5 +1,4 @@
 import React from 'react';
-import { HEIGHT, WIDTH } from './game/engine.js';
 import { LEVELS } from './game/levels.js';
 import { useGame } from './game/useGame.js';
 import { DISPLAY_SCALE } from './game/paint.js';
@@ -20,7 +19,7 @@ function EffortMeter({ activity }) {
     <div className="effort">
       <label htmlFor="effort">Ritmo · {action}</label>
       <meter id="effort" min={0} max={100} value={factor * 100} />
-      <span>{Math.round(factor * 100)}% · ×{speed}</span>
+      <span className="effort-value">{Math.round(factor * 100)}%<span className="effort-factor"> · ×{speed}</span></span>
     </div>
   );
 }
@@ -40,22 +39,22 @@ export default function App() {
       </header>
       <section className="cabinet" aria-label={`Nivel ${levelNumber}: ${level.title}`}>
         <div className="stats">
-          <label className="level-picker">NIVEL
+          <label className="level-picker"><span className="level-caption">NIVEL</span>
             <select aria-label="Nivel" value={level.id} onChange={event => game.selectLevel(event.target.value)} disabled={status === 'running'}>
               {LEVELS.map((item, i) => <option key={item.id} value={item.id}>{i + 1}. {item.title}</option>)}
             </select>
           </label>
-          <span>A SALVO <strong>{view.saved}/{total}</strong></span>
-          <span>TIEMPO <strong>{view.seconds}s</strong></span>
+          <span className="stat">A SALVO <strong>{view.saved}/{total}</strong></span>
+          <span className="stat">TIEMPO <strong>{view.seconds}s</strong></span>
         </div>
         <EffortMeter activity={view.activity} />
-        <div className="screen">
-          <canvas ref={game.canvas} width={WIDTH * DISPLAY_SCALE} height={HEIGHT * DISPLAY_SCALE}
+        <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
+          <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
             aria-label={view.nuke ? level.boardLabel + ' La salida está cerrada.' : level.boardLabel} />
           <BoardControls game={game} goal={goal} total={total} world={level.world} />
         </div>
         <ControlPanel skills={TOOLS} game={game} />
-        <p className="hint" aria-live="polite">{game.message || level.hint}</p>
+        {status !== 'finished' && <p className="hint" aria-live="polite">{game.message || level.hint}</p>}
       </section>
       <p className="foot">
         {view.saved >= goal && status !== 'finished'
