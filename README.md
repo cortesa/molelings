@@ -24,3 +24,7 @@ The first level, El barranco, uses original procedural pixel art. Choose a skill
 - `src/game/effort.js` defines one base speed and configurable task multipliers. Walking is ×1 and building is ×0.8; movement, brick placement and the HUD share that configuration. Falling uses independent vertical physics.
 - `src/game/pointer.js` handles tap tolerance and locks the target on touch-down.
 - `src/game/useGame.js` coordinates timing, input and React state.
+
+### Optional private Amiga art test
+
+The repository and normal build contain only the original prototype artwork. For a local or owner-only test, supply your own authorized copy of the Amiga sheet, run `python scripts/prepare-amiga-sprites.py /path/to/lemming.png` (requires Pillow), then build with `VITE_ENABLE_AMIGA_SPRITES=1 npm run build`. The converted atlas lives in the ignored `.private-sprites/` directory. Do not copy it to a public build or repository. If the atlas is missing, the prototype artwork is used.

@@ -1,2 +1,5 @@
 node_modules
 build/
+
+# Optional rights-restricted assets for local/private testing only
+/.private-sprites/

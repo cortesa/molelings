@@ -2,6 +2,7 @@ import { WIDTH, HEIGHT, firstEligible } from './engine.js';
 import { BUILD_ZONE_START, GAP, stairRects } from './terrain.js';
 import { paintCave, paintPortals } from './cave.js';
 
+import { paintAmigaLemming } from './amigaSprites.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
 export function paint(ctx, level, tool) {
@@ -27,6 +28,6 @@ export function paint(ctx, level, tool) {
       rect('#c4ee61', a.x + 5, a.y + 2, 4, 1);
     }
     const work = a.id === level.stairs?.builderId ? level.stairs.work : 0;
-    paintLemming(rect, a, level.tick, work);
+    if (!paintAmigaLemming(ctx, a, level.tick, work)) paintLemming(rect, a, level.tick, work);
   }
 }
