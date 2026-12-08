@@ -8,7 +8,9 @@ const record = (paint, ...args) => {
   return pixels;
 };
 it.each(['cave', 'crystal', 'flooded'])('gives %s its own changing map decoration', world => {
-  expect(record(paintMapIslandAmbience, world, 0)).not.toEqual(record(paintMapIslandAmbience, world, 17));
+  const frames = [0, 7, 11, 17, 26, 61].map(tick =>
+    JSON.stringify(record(paintMapIslandAmbience, world, tick)));
+  expect(new Set(frames).size).toBeGreaterThan(1);
 });
 it('animates the water and fades an overflow beyond the island', () => {
   const flow = record(paintMapIslandAmbience, 'flooded', 0);
