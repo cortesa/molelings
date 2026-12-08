@@ -48,7 +48,6 @@ for (const [index, ch] of [...GAME_NAME.toUpperCase()].entries()) {
   cursor += width + 6;
 }
 const glyphPath = (dy = 0) => runs.map(([x, y, w]) => rect(x, y + dy, w, 1)).join('');
-const bevelPath = tops.map((y, x) => rect(x, y, 1, 1)).join('');
 const cave = WORLD_LEVELS.find(({id}) => id === 'cave').levels[0];
 const floor = cave.platforms[0];
 // A strip below the walkable surface of the first Cave level, without moss.
@@ -85,11 +84,12 @@ for (let start = 0; start < tops.length;) {
   const y = tops[start];
   let end = start + 1;
   while (end < tops.length && tops[end] === y) end++;
-  if (Number.isFinite(y) && end - start >= 8 && moss.length) {
-    for (let x = start + 1; x < end - 1; x++) {
+  if (Number.isFinite(y) && end - start >= 5 && moss.length) {
+    // Replace the bright lip with an unbroken grass edge; vary just the blades.
+    for (let x = start; x < end; x++) {
       const grain = (x * 29 + y * 71 + x * x * 7) % 17;
-      if (grain > 12) continue;
-      const h = grain < 2 ? 3 : grain < 7 ? 2 : 1;
+      const atEnd = x === start || x === end - 1;
+      const h = atEnd || grain > 13 ? 0 : grain < 3 ? 3 : grain < 8 ? 2 : 1;
       const color = moss[(x + h) % moss.length];
       mossLayers.set(color, (mossLayers.get(color) ?? '') +
         rect(x, y - h, 1, h + 1));
@@ -111,7 +111,6 @@ export function MapWordmark() {
     </defs>
     <path d={glyphPath(shadowDepth)} fill="#784c38" />
     <path d={glyphPath()} fill={`url(#${textureId})`} />
-    <path d={bevelPath} fill="#dba578" />
     {[...mossLayers].map(([color, d]) => <path key={color} fill={color} d={d} />)}
   </svg>;
 }
