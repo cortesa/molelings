@@ -5,10 +5,10 @@ import { createMusicVoices, synthTone } from './music/voices.js';
 
 const LOOKAHEAD_SECONDS = .12;
 const EVENTS = {
-  blast: [['sawtooth', 52, 27, 0, .13, .18], ['triangle', 47, 33, .045, .18, .24]],
-  spawn: [['square', 76, 80, 0, .048, .17], ['triangle', 88, 88, .056, .07, .19]],
-  rescue: [['triangle', 72, 72, 0, .12, .23], ['square', 76, 76, .07, .13, .11],
-    ['triangle', 81, 81, .14, .22, .28]],
+  hatch: [['triangle', 48, 34, 0, .076, .17], ['triangle', 41, 32, .052, .07, .13]],
+  fuseWarning: [['square', 71, 64, 0, .082, .095], ['triangle', 67, 55, .077, .11, .13]],
+  blast: [['square', 57, 34, 0, .057, .12], ['sine', 48, 28, .006, .118, .31]],
+  rescue: [['triangle', 57, 69, 0, .052, .19], ['sine', 69, 51, .045, .18, .24]],
   fall: [['square', 76, 45, 0, .24, .12]],
   lost: [['triangle', 51, 42, 0, .14, .3], ['square', 43, 33, .09, .16, .15]],
 };

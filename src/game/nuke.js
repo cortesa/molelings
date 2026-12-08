@@ -3,6 +3,7 @@ import { SPRITE_HEIGHT, SPRITE_WIDTH } from './geometry.js';
 export const CRATER_RX = SPRITE_WIDTH * 2;
 export const CRATER_RY = SPRITE_HEIGHT;
 export const FUSE_TICKS = 180;
+export const FUSE_WARNING_TICKS = 24;
 export const BLAST_TICKS = 38;
 const STAGGER_TICKS = 9;
 

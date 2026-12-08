@@ -2,7 +2,7 @@ import { BLAST_TICKS } from './nuke.js';
 import { RAVINE } from './levels.js';
 import { advanceFalling, advanceWalker, IMPACT_TICKS } from './movement.js';
 import { FALL_RULES, PRE_MOVE, PREPARE_RULES, ROLE_RULES, WALL_RULES } from './skills/index.js';
-import { advanceHatch, createWorld, spawnIfReady, TICKS_PER_SECOND } from './world.js';
+import { advanceHatch, createWorld, HATCH_WAIT_TICKS, spawnIfReady, TICKS_PER_SECOND } from './world.js';
 
 export { assign, canAssign, firstEligible } from './skills/index.js';
 export { WIDTH, HEIGHT, STEP_MS, TICKS_PER_SECOND, HATCH_WAIT_TICKS, HATCH_OPEN_TICKS,
@@ -33,7 +33,11 @@ function advanceAgent(level, agent, blockers, emit) {
 }
 
 export function step(level, emit) {
-  if (level.result || !advanceHatch(level)) return;
+  if (level.result) return;
+  if (!advanceHatch(level)) {
+    if (level.introTick === HATCH_WAIT_TICKS + 1) emit?.('hatch');
+    return;
+  }
   level.tick++;
   spawnIfReady(level, emit);
   // Finish fuses before extending terrain or moving the crew.

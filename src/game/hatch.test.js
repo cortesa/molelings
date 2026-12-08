@@ -17,12 +17,12 @@ it('waits one second, then animates the hatch before spawning and starting the g
     expect(level.spawned).toBe(0);
     expect(level.tick).toBe(0);
   }
-  expect(events).toHaveLength(0);
+  expect(events).toEqual([['hatch']]);
   step(level, emit);
   expect(hatchOpening(level)).toBe(1);
   expect(level.tick).toBe(1);
   expect(level.spawned).toBe(1);
-  expect(events).toEqual([['spawn', 1]]);
+  expect(events).toEqual([['hatch'], ['spawn', 1]]);
   const topo = level.crew[0];
   expect(topo).toMatchObject({ role: 'fall', x: TURN.entrance.x, entryFloor: TURN.entrance.y });
   expect(topo.y).toBeLessThan(TURN.entrance.y);

@@ -1,9 +1,9 @@
-import hi from './samples/hi.wav?url';
-import bye from './samples/bye.wav?url';
+import letsGo from './samples/lets-go.wav?url';
+import ohNo from './samples/oh-no.wav?url';
 
-const clips = { spawn: hi, rescue: bye };
+const clips = { hatch: letsGo, fuseWarning: ohNo };
 const pitchVariation = [1, 1.065, .962, 1.1];
-const CUE_SPACING = .082;
+const FUSE_VOICE_SPACING = .14;
 
 export function loadMoleVoices(context, request = globalThis.fetch) {
   const buffers = new Map();
@@ -21,21 +21,23 @@ export function loadMoleVoices(context, request = globalThis.fetch) {
 }
 
 export function createMoleVoicePlayer(context, effects, buffers) {
-  let lastAt = -Infinity;
+  let lastWarningAt = -Infinity;
   return (event, at, id = 0) => {
     const buffer = buffers.get(event);
     if (!buffer) return false;
-    // In a crowd, don't stack several identical syllables at once.
-    if (at - lastAt < CUE_SPACING) return true;
+    // Nuke staggers the voices; avoid stacking warnings when events batch.
+    if (event === 'fuseWarning') {
+      if (at - lastWarningAt < FUSE_VOICE_SPACING) return true;
+      lastWarningAt = at;
+    }
     const source = context.createBufferSource();
     const level = context.createGain();
     source.buffer = buffer;
     source.playbackRate.value = pitchVariation[id % pitchVariation.length] ?? 1;
-    level.gain.value = event === 'spawn' ? .53 : .57;
+    level.gain.value = event === 'hatch' ? .59 : .45;
     source.connect(level);
     level.connect(effects);
     source.start(at);
-    lastAt = at;
     source.onended = () => { source.disconnect(); level.disconnect(); };
     return true;
   };

@@ -1,5 +1,5 @@
 import { holdPosition } from '../movement.js';
-import { armBlast, detonate } from '../nuke.js';
+import { armBlast, detonate, FUSE_WARNING_TICKS } from '../nuke.js';
 import { isGroundedWalker } from './grounded.js';
 
 export const blast = {
@@ -11,9 +11,10 @@ export const blast = {
 
   beforeCrew(level, emit) {
     for (const agent of level.crew) {
-      if (agent.blastAt !== undefined && level.tick >= agent.blastAt && agent.role !== 'impact') {
-        detonate(level, agent, emit);
-      }
+      if (agent.blastAt === undefined || agent.role === 'impact' || agent.role === 'lost') continue;
+      const left = agent.blastAt - level.tick;
+      if (left === FUSE_WARNING_TICKS) emit?.('fuseWarning', agent.id);
+      if (left <= 0) detonate(level, agent, emit);
     }
   },
 

@@ -66,3 +66,17 @@ it.each([{ useNuke: false, height: 5 }, { useNuke: false, height: 34 }, { useNuk
     expect(level.lost).toBe(1);
   },
 );
+
+it('plays one warning before the timed pop without moving the blast tick', () => {
+  const level = createLevel();
+  step(level);
+  const agent = level.crew[0];
+  level.tools.blast = 1;
+  expect(assign(level, agent.id, 'blast')).toBe(true);
+  const at = agent.blastAt;
+  const events = [];
+  while (!level.craters.length) step(level, (name, id) => {
+    if (name === 'fuseWarning' || name === 'blast') events.push([name, id, level.tick]);
+  });
+  expect(events).toEqual([['fuseWarning', agent.id, at - 24], ['blast', agent.id, at]]);
+});
