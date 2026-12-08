@@ -3,3 +3,6 @@ build/
 
 # Optional rights-restricted assets for local/private testing only
 /.private-sprites/
+
+# A user-supplied sample is only packed into the restricted demo.
+/.private-sfx/

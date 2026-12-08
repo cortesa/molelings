@@ -55,3 +55,7 @@ Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to 
 ```
 
 The example URL is a placeholder for your deployment. Give the iframe a real height; about 520–640 CSS pixels works well in portrait and around 380 or more in landscape. Very short frames can scroll so controls are never clipped. Audio starts after the player interacts with the game. The iframe can be hosted on the lobby's origin, or the game host must allow the lobby's origin in its `Content-Security-Policy: frame-ancestors` setting and must not send a conflicting `X-Frame-Options` header. The app does not change hosting headers, expose messaging to the parent, or require access to the parent document.
+
+### Optional hatch sound
+
+For a private build, keep the cleared sample at `.private-sfx/hatch-door.wav` (ignored by Git). Build with `VITE_MOLELINGS_DOOR_EFFECT=1 npm run build` and copy the sample to `build/audio/hatch-door.wav` for that deployment only. It starts as the hatch moves; the greeting follows briefly after. A normal build contains no private audio.

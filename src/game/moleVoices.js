@@ -2,6 +2,9 @@ import letsGo from './samples/lets-go.wav?url';
 import ohNo from './samples/oh-no.wav?url';
 
 const clips = { hatch: letsGo, fuseWarning: ohNo };
+if (import.meta.env.VITE_MOLELINGS_DOOR_EFFECT === '1') {
+  clips.hatchDoor = import.meta.env.BASE_URL + 'audio/hatch-door.wav';
+}
 const pitchVariation = [1, 1.065, .962, 1.1];
 const FUSE_VOICE_SPACING = .14;
 
@@ -33,8 +36,8 @@ export function createMoleVoicePlayer(context, effects, buffers) {
     const source = context.createBufferSource();
     const level = context.createGain();
     source.buffer = buffer;
-    source.playbackRate.value = pitchVariation[id % pitchVariation.length] ?? 1;
-    level.gain.value = event === 'hatch' ? .59 : .45;
+    source.playbackRate.value = event === 'hatchDoor' ? 1 : (pitchVariation[id % pitchVariation.length] ?? 1);
+    level.gain.value = { hatchDoor: .43, hatch: .59, fuseWarning: .45 }[event];
     source.connect(level);
     level.connect(effects);
     source.start(at);

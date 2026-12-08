@@ -4,6 +4,7 @@ import { createMoleVoicePlayer, loadMoleVoices } from './moleVoices.js';
 import { createMusicVoices, synthTone } from './music/voices.js';
 
 const LOOKAHEAD_SECONDS = .12;
+const HATCH_GREETING_DELAY = .18;
 const EVENTS = {
   hatch: [['triangle', 48, 34, 0, .076, .17], ['triangle', 41, 32, .052, .07, .13]],
   fuseWarning: [['square', 71, 64, 0, .082, .095], ['triangle', 67, 55, .077, .11, .13]],
@@ -92,7 +93,8 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
     cue(event, id) {
       if (!enabled || !audible || context?.state !== 'running') return;
       const now = context.currentTime + .008;
-      if (playMole?.(event, now, id)) return;
+      const doorPlayed = event === 'hatch' && playMole?.('hatchDoor', now);
+      if (playMole?.(event, now + (doorPlayed ? HATCH_GREETING_DELAY : 0), id) || doorPlayed) return;
       for (const [type, start, end, delay, duration, volume] of EVENTS[event] ?? []) {
         synthTone(context, effects, now + delay, type, start, end, duration, volume,
           { attack: .009 / duration, hold: 0, floor: .001 });

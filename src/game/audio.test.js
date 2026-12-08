@@ -51,14 +51,15 @@ it('keeps the common theme audible and fades layers without restarting the phras
     }
     createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBufferSource() {
-      const source = { ...node(), start: vi.fn(), stop: vi.fn() };
+      const source = { ...node(), start: vi.fn(), stop: vi.fn(), playbackRate: {} };
       noiseHits.push(source);
       return source;
     }
     createBiquadFilter() { return { ...node(), frequency: {}, Q: {} }; }
     close() { return Promise.resolve(); }
   }
-  const audio = createGameAudio(Audio);
+  const clips = new Map();
+  const audio = createGameAudio(Audio, () => clips);
   try {
     expect(starts).toBe(0);
     audio.unlock();
@@ -91,6 +92,15 @@ it('keeps the common theme audible and fades layers without restarting the phras
       audio.cue(cue);
       expect(oscillators.length - count).toBe(voices);
     }
+    const door = { duration: .46 }, greeting = { duration: .47 };
+    clips.set('hatchDoor', door);
+    clips.set('hatch', greeting);
+    audio.cue('hatch');
+    const [opening, following] = noiseHits.slice(-2);
+    expect(opening.buffer).toBe(door);
+    expect(following.buffer).toBe(greeting);
+    expect(opening.start.mock.calls[0][0]).toBeCloseTo(now + .008);
+    expect(following.start.mock.calls[0][0]).toBeCloseTo(now + .188);
     audio.setEnabled(false);
     expect(out.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, now, .02);
     const mutedCount = oscillators.length;
