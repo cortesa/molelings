@@ -1,40 +1,41 @@
-"""Rebuild the original 7×9 glyphs for the map bars (requires fonttools)."""
+"""Rebuild the original 6×8 glyphs for the map bars (requires fonttools)."""
 from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 PATTERNS = {
-    "0": "..###.. .#...#. #.....# #.....# #.....# #.....# #.....# .#...#. ..###..",
-    "1": "...#... ..##... .#.#... ...#... ...#... ...#... ...#... ...#... .#####.",
-    "2": ".#####. #.....# ......# .....#. ....#.. ...#... ..#.... .#..... #######",
-    "3": "######. ......# ......# .....#. ..###.. .....#. ......# ......# ######.",
-    "4": "....#.. ...##.. ..#.#.. .#..#.. #...#.. ####### ....#.. ....#.. ....#..",
-    "5": "####### #...... #...... ######. ......# ......# ......# #.....# .#####.",
-    "6": "..####. .#..... #...... ######. #.....# #.....# #.....# #.....# .#####.",
-    "7": "####### ......# .....#. .....#. ....#.. ...#... ...#... ..#.... ..#....",
-    "8": ".#####. #.....# #.....# #.....# .#####. #.....# #.....# #.....# .#####.",
-    "9": ".#####. #.....# #.....# #.....# .###### ......# ......# .....#. .####..",
-    "/": "......# ......# .....#. ....#.. ...#... ..#.... .#..... #...... #......",
+    "0": ".####. #....# #....# #....# #....# #....# #....# .####.",
+    "1": "...#.. ..##.. ...#.. ...#.. ...#.. ...#.. ...#.. .#####",
+    "2": ".####. #....# ....## ...##. ..##.. .##... ##.... ######",
+    "3": "#####. .....# .....# ..###. .....# .....# .....# #####.",
+    "4": "...##. ..#.#. .#..#. #...#. ###### ....#. ....#. ....#.",
+    "5": "###### #..... #..... #####. .....# .....# #....# .####.",
+    "6": "..###. .#.... #..... #####. #....# #....# #....# .####.",
+    "7": "###### .....# ....#. ....#. ...#.. ..#... ..#... ..#...",
+    "8": ".####. #....# #....# .####. #....# #....# #....# .####.",
+    "9": ".####. #....# #....# #....# .##### .....# ....#. .###..",
+    "/": ".....# .....# ....#. ...#.. ..#... .#.... #..... #.....",
 }
-PIXEL = 98
-ADVANCE = 8 * PIXEL
-INSET = 49
+COLUMNS, ROWS = 6, 8
+PIXEL = 110
+ADVANCE = 7 * PIXEL
+INSET = 55
 
 
 def glyph(rows):
     pen = TTGlyphPen(None)
     for row, pixels in enumerate(rows):
-        assert len(pixels) == 7
+        assert len(pixels) == COLUMNS
         col = 0
-        while col < 7:
+        while col < COLUMNS:
             if pixels[col] == ".":
                 col += 1
                 continue
             end = col + 1
-            while end < 7 and pixels[end] == "#":
+            while end < COLUMNS and pixels[end] == "#":
                 end += 1
             left, right = INSET + PIXEL * col, INSET + PIXEL * end
-            lo, hi = PIXEL * (8 - row), PIXEL * (9 - row)
+            lo, hi = PIXEL * (ROWS - 1 - row), PIXEL * (ROWS - row)
             pen.moveTo((left, lo))
             pen.lineTo((left, hi))
             pen.lineTo((right, hi))
@@ -61,7 +62,7 @@ def build(path):
     builder.setupNameTable({
         "familyName": "Molelings Map Digits", "styleName": "Regular",
         "fullName": "Molelings Map Digits", "psName": "MolelingsMapDigits",
-        "uniqueFontIdentifier": "Molelings Map Digits 1.0",
+        "uniqueFontIdentifier": "Molelings Map Digits 1.1",
     })
     builder.setupOS2(sTypoAscender=940, sTypoDescender=-60, usWinAscent=940, usWinDescent=60)
     builder.setupPost(isFixedPitch=1)
