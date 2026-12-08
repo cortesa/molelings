@@ -58,3 +58,10 @@
   --world-dark: #19304e;
   --world-text: #e5ffff;
 }
+
+.board-controls[data-world="flooded"] {
+  --world-metal: #26726b;
+  --world-rim: #82e0d0;
+  --world-dark: #143139;
+  --world-text: #e5fff7;
+}

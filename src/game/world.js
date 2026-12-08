@@ -1,3 +1,4 @@
+import { isUnderwater } from './water.js';
 import { solidAt, surfaceAt, WORLD_HEIGHT } from './terrain.js';
 import { ENTRY_DROP } from './geometry.js';
 import { recordRescue } from './rescue.js';
@@ -60,7 +61,7 @@ export function startFall(agent) {
 
 export function tryRescue(level, agent, emit) {
   const exit = level.definition.exit;
-  if (isExitClosed(level) || Math.abs(agent.x - exit.x) >= 1 || agent.y !== exit.y) return;
+  if (isExitClosed(level) || isUnderwater(level, agent) || Math.abs(agent.x - exit.x) >= 1 || agent.y !== exit.y) return;
   recordRescue(level, agent);
   agent.role = 'saved';
   level.saved++;

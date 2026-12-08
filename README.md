@@ -61,3 +61,13 @@ The example URL is a placeholder for your deployment. Give the iframe a real hei
 For a private build, keep the cleared sample at `.private-sfx/hatch-door.wav` (ignored by Git). Build with `VITE_MOLELINGS_DOOR_EFFECT=1 npm run build` and copy the sample to `build/audio/hatch-door.wav` for that deployment only. It starts as the hatch moves; the greeting follows shortly before the first mole drops. A normal build contains no private audio: its hatch, rescue, stair and impact effects are synthesized from scratch in `src/game/gameEffects.js`.
 
 To enable all four private effects, build with `VITE_MOLELINGS_PRIVATE_SFX=1 npm run build` and copy the approved files to the otherwise empty `build/audio/`: `hatch-door.wav`, `yippee.wav` (rescue), `ting.wav` (the last three slabs), and `splat.wav` (a fatal landing). Keep these samples out of version control and public builds. Missing files leave the normal sounds in place.
+
+### Flooded Caverns / Cavernas inundadas
+
+The third world has eight original layouts for desktop and portrait play.
+Moles can wade to half their height, walking normally at depths of three
+logical pixels or less and slowing progressively in deeper water. Swim is a
+persistent skill that activates in deep water and ends when the mole reaches
+a low bank. Dark basalt is climbable but cannot be broken. Rising water is
+tied to simulation time, so it stops while paused. The finale has a dry
+bridge route and a timed lower route.

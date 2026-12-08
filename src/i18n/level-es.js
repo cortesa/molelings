@@ -109,5 +109,45 @@ export const levelsEs = {
   },
   "turn-portrait": {
     "boardLabel": "Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda."
-  }
+  },
+  'vado': {
+    title: "Vado de musgo",
+    hint: "Cruza sin gastar herramientas. Con el agua a media altura los topos avanzan despacio; más arriba, se hunden.",
+    boardLabel: "Un charco poco profundo entre dos orillas de roca.",
+  },
+  'a-nado': {
+    title: "A nado",
+    hint: "Asigna Nadar a cada topo antes de que entre al canal. Saldrán solos por la orilla baja.",
+    boardLabel: "Un canal profundo entre dos orillas bajas.",
+  },
+  'dientes-de-basalto': {
+    title: "Dientes de basalto",
+    hint: "Asigna Escalar a cada topo. El basalto oscuro no se rompe.",
+    boardLabel: "Una pared de basalto irrompible después de una zona de agua somera.",
+  },
+  'galeria-de-las-gotas': {
+    title: "Galería de las gotas",
+    hint: "Excava por la roca blanda y tunela por debajo del basalto antes de que suba el agua.",
+    boardLabel: "Una galería baja bajo basalto con una crecida progresiva.",
+  },
+  'lluvia-bajo-tierra': {
+    title: "Lluvia bajo tierra",
+    hint: "Abre los paraguas durante la caída y construye para cruzar el canal.",
+    boardLabel: "Una trampilla elevada sobre una orilla estrecha antes de un canal profundo.",
+  },
+  'a-contramarea': {
+    title: "A contramarea",
+    hint: "Da la vuelta con un bloqueador, tunela hacia la izquierda y construye para cruzar el canal.",
+    boardLabel: "Un precipicio inundado a la derecha y una salida al otro lado de un canal a la izquierda.",
+  },
+  'la-esclusa': {
+    title: "La esclusa",
+    hint: "Cruza el primer canal, abre la roca agrietada con una explosión y excava hacia la salida antes de la crecida.",
+    boardLabel: "Un canal, una barrera de roca agrietada y una galería que acaba inundándose.",
+  },
+  'el-pulso-del-agua': {
+    title: "El pulso del agua",
+    hint: "Puedes construir por arriba o dar Escalar a todo el grupo y vadear antes de que el agua les cubra.",
+    boardLabel: "Dos rutas hacia el portal: un puente alto o una cubeta que se inunda bajo una pared de basalto.",
+  },
 };

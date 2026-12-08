@@ -1,3 +1,4 @@
+import { resolveWater } from './water.js';
 import { BLAST_TICKS } from './nuke.js';
 import { RAVINE } from './levels.js';
 import { advanceFalling, advanceWalker, IMPACT_TICKS } from './movement.js';
@@ -46,7 +47,11 @@ export function step(level, emit) {
   for (const rule of PRE_MOVE) rule.beforeCrew(level, emit);
   const blockers = level.crew.filter(a => a.role === 'block');
   const previouslySaved = level.saved;
-  for (const agent of level.crew) if (agent.role !== 'lost') advanceAgent(level, agent, blockers, emit);
+  for (const agent of level.crew) {
+    if (agent.role === 'lost' || (agent.role !== 'impact' && resolveWater(level, agent, emit))) continue;
+    advanceAgent(level, agent, blockers, emit);
+    if (!['lost', 'saved', 'impact'].includes(agent.role)) resolveWater(level, agent, emit);
+  }
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
   finishRoundIfReady(level, previouslySaved);
 }

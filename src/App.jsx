@@ -35,7 +35,7 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
   const guardRemains = left === 1 && view.guardRemains;
-  const skills = (embed ? SKILL_IDS.filter(id => level.tools[id] > 0) : SKILL_IDS)
+  const skills = SKILL_IDS.filter(id => embed ? level.tools[id] > 0 : id !== 'swim' || level.world === 'flooded')
     .map(id => ({ id, name: copy[locale].skills[id][0] }));
 
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);

@@ -13,5 +13,6 @@ export const SKILL_CATALOG = Object.freeze({
     effort: { priority: 3, active: (_, a) => a.role === 'mine' } },
   climb: { factor: .6,
     effort: { priority: 2, active: (_, a) => a.role === 'climb' } },
+  swim: { factor: .67, effort: { priority: 2, active: (_, a) => a.role === 'swim' } },
 });
 export const SKILL_IDS = Object.freeze(Object.keys(SKILL_CATALOG));

@@ -52,6 +52,7 @@ const skillsEs = {
   tunnel: ['Tunelar', 'Tunelador asignado. Abrirá paso al llegar al muro.', 'El topo está abriendo un túnel.'],
   mine: ['Minar', 'El topo está abriendo un túnel en diagonal.'],
   climb: ['Escalar', 'Escalador equipado. Trepará al llegar a una pared de roca.'],
+  swim: ['Nadar', 'Nadador equipado. Empezará a nadar en aguas profundas.'],
 };
 const skillsEn = {
   build: ['Build', 'Bridge construction started!'],
@@ -62,13 +63,14 @@ const skillsEn = {
   tunnel: ['Tunnel', 'Tunneller equipped. It will start cutting when it reaches the wall.', 'The mole is cutting a tunnel.'],
   mine: ['Mine', 'The mole is cutting a downhill tunnel.'],
   climb: ['Climb', 'Climber equipped. It will climb when it reaches a rock wall.'],
+  swim: ['Swim', 'Swimmer equipped. It will swim in deep water.'],
 };
 
 export const copy = {
-  es: { ui: es, levels: levelsEs, skills: skillsEs, worlds: { cave: 'Cueva', crystal: 'Cristal' },
-    effort: { walk: 'Marcha', build: 'Construcción', dig: 'Excavación', tunnel: 'Túnel', climb: 'Escalada', mine: 'Minería' } },
-  en: { ui: en, levels: levelsEn, skills: skillsEn, worlds: { cave: 'Cave', crystal: 'Crystal' },
-    effort: { walk: 'Walking', build: 'Building', dig: 'Digging', tunnel: 'Tunnelling', climb: 'Climbing', mine: 'Mining' } },
+  es: { ui: es, levels: levelsEs, skills: skillsEs, worlds: { cave: 'Cueva', crystal: 'Cristal', flooded: 'Cavernas inundadas' },
+    effort: { swim: 'Natación', walk: 'Marcha', build: 'Construcción', dig: 'Excavación', tunnel: 'Túnel', climb: 'Escalada', mine: 'Minería' } },
+  en: { ui: en, levels: levelsEn, skills: skillsEn, worlds: { cave: 'Cave', crystal: 'Crystal', flooded: 'Flooded Caverns' },
+    effort: { swim: 'Swimming', walk: 'Walking', build: 'Building', dig: 'Digging', tunnel: 'Tunnelling', climb: 'Climbing', mine: 'Mining' } },
 };
 
 function supportedLanguage(tag) {

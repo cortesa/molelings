@@ -1,6 +1,7 @@
 import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 import { paintSpawnHatch } from './hatchArt.js';
-import { isProtected } from './materials.js';
+import { FLOODED_THEME, basaltPixel } from './art/flooded.js';
+import { BASALT, isProtected } from './materials.js';
 import { CRYSTAL_HATCH_COLORS, paintCrystalExit } from './art/crystalPortal.js';
 import { CRYSTAL_THEME, crystalPixel } from './art/crystal.js';
 import { createBackdrop } from './art/caveBackdrop.js';
@@ -74,7 +75,7 @@ function createCaveRaster(width, height, land, seed, theme) {
 
   function pixel(x, y) {
     const vein = columns[x].find(p => isProtected(p) && y >= p.y && y < (p.bottom ?? height));
-    if (vein) return crystalPixel(x, y, vein, seed);
+    if (vein) return vein.material === BASALT ? basaltPixel(x, y, vein, seed) : crystalPixel(x, y, vein, seed);
     const edgeFor = layer => (layer.bottom === undefined ? floorFaces : shelfFaces).get(x);
     const ground = columns[x].find(layer => {
       if (y < layer.y || y >= (layer.bottom ?? height)) return false;
@@ -173,7 +174,7 @@ function rasterCanvas(doc, width, height, draw) {
  * Return the rectangle callback used by the terrain masks.
  */
 export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752, world = 'cave') {
-  const theme = world === 'crystal' ? CRYSTAL_THEME : CAVE_THEME;
+  const theme = world === 'crystal' ? CRYSTAL_THEME : world === 'flooded' ? FLOODED_THEME : CAVE_THEME;
   const doc = ctx.canvas?.ownerDocument;
   if (doc && typeof ctx.drawImage === 'function') {
     let layer = cache.get(ctx);
@@ -202,6 +203,12 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
     paintSpawnHatch((color, ...bounds) => rect(CRYSTAL_HATCH_COLORS[color] ?? color, ...bounds), spawn, hatchOpen);
     paintCrystalExit(rect, tick, exit, exitClosed);
     return;
+  }
+  if (world === 'flooded') {
+    const wash = { '#392925': '#20353d', '#62524a': '#416c70', '#8d7561': '#639692',
+      '#b19876': '#92c9b8', '#d48639': '#4ec2a3', '#63514a': '#3b6467', '#786054': '#487779' };
+    const draw = rect;
+    rect = (color, ...bounds) => draw(wash[color] ?? color, ...bounds);
   }
   paintSpawnHatch(rect, spawn, hatchOpen);
 

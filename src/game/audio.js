@@ -1,3 +1,4 @@
+import { FLOODED_SCORE, FLOODED_STEP_SECONDS } from './music/flooded.js';
 import { SCORE, STEP_SECONDS } from './music/cavern.js';
 import { CRYSTAL_SCORE, CRYSTAL_STEP_SECONDS } from './music/crystal.js';
 import { CAVE_MIX, CRYSTAL_MIX } from './music/mix.js';
@@ -9,6 +10,7 @@ const LOOKAHEAD_SECONDS = .12;
 const WORLD_FADE = .12;
 const CUE_SCORES = {
   cave: { score: SCORE, step: STEP_SECONDS, mix: CAVE_MIX },
+  flooded: { score: FLOODED_SCORE, step: FLOODED_STEP_SECONDS, mix: CAVE_MIX },
   crystal: { score: CRYSTAL_SCORE, step: CRYSTAL_STEP_SECONDS, mix: CRYSTAL_MIX },
 };
 

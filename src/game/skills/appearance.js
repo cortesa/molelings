@@ -40,5 +40,10 @@ export function paintSkillEquipment(rect, draw, agent, tick) {
     draw('#41777c', back, agent.y - 7, 2, 4);
     draw('#a4ffea', back, agent.y - 6, 2, 1);
   }
+  if (agent.role === 'swim') {
+    const phase = Math.floor(tick / 9) % 4;
+    draw('#cceee4', agent.x + agent.dir * (5 + phase % 2), agent.y - 9 + phase % 2, 2, 1);
+    draw('#8ae0d2', agent.x - agent.dir * (7 + phase), agent.y - 7, 2, 1);
+  }
   paintFuse(rect, agent, tick);
 }

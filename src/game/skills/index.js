@@ -8,7 +8,9 @@ import { climb } from './climb.js';
 
 import { mine } from './mine.js';
 
-const byId = Object.freeze({ build, block, blast, dig, umbrella, tunnel, climb, mine });
+import { swim } from './swim.js';
+
+const byId = Object.freeze({ build, block, blast, dig, umbrella, tunnel, climb, mine, swim });
 const SKILL_RULES = Object.freeze(Object.values(byId));
 export const ROLE_RULES = Object.freeze(Object.fromEntries(SKILL_RULES.filter(rule => rule.role)
   .map(rule => [rule.role, rule.advance])));

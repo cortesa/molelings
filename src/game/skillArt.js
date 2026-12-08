@@ -34,6 +34,7 @@ const dim = color => {
 };
 
 const sprites = {
+  swim: SPRITE_SHEETS.swim[1],
   build: SPRITE_SHEETS.build[1],
   block: SPRITE_SHEETS.block[0],
   blast: SPRITE_SHEETS.walk[0],
@@ -56,6 +57,9 @@ const glyph = boxes => (draw, muted) => {
   for (const box of boxes) draw(warm(muted), ...box);
 };
 const decorations = {
+  swim(draw, muted) {
+    for (let i = 0; i < 3; i++) draw(muted ? '#526869' : '#69ded7', 16 + i * 4, 10 + i % 2, 4);
+  },
   build(draw, muted) {
     for (let i = 0; i < 4; i++) {
       draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
