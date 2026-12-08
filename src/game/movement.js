@@ -39,8 +39,8 @@ export function advanceWalker(level, agent, blockers, emit, {
 }
 
 export function advanceFalling(level, agent, emit, rules) {
-  // Gravity is vertical: all collision samples stay at the same x.
-  const ground = support(level, agent.x, agent.y);
+  // Gravity is vertical. Falling feet never catch the underside of a step.
+  const ground = support(level, agent.x, agent.y, { stairStep: 0 });
   const fall = { speed: FALL_SPEED, protectedLanding: false };
   for (const rule of rules) rule.onFall?.(agent, ground, fall);
   const y = agent.y + fall.speed;

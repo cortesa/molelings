@@ -55,21 +55,23 @@ function needle(width, height, edge, top, start, gate, seed) {
 function vault(width, height, edge, top, plug, gap, seed) {
   const floor = top + 42;
   const far = gap + 20;
-  const high = floor - 9;
+  const high = floor - 10;
   const seal = width - 47;
   const arrival = high + 10;
   return {
     id: 'la-camara-sellada', world, width, height, seed,
     entrance: { x: edge - 56, y: top, dir: 1 },
     exit: { x: width - 25, y: arrival, compact: true },
-    crossing: { gap: [gap, far], rise: 9, groundY: floor },
+    crossing: { gap: [gap, far], rise: 10, groundY: floor },
     platforms: [
       ...profile(0, edge, top, [[7, 15, -1], [edge - 43, edge - 37, -1], [edge - 24, edge - 16, -1]]),
       ...profile(edge, plug, floor, [[edge + 6, edge + 12, 1]]),
       ...profile(plug, plug + 14, floor - 15, [[plug + 4, plug + 9, -1], [plug + 11, plug + 13, 1]]),
       ...vein(profile(plug, plug + 14, floor - 48, [[plug + 4, plug + 7, 2], [plug + 10, plug + 13, -2]]), floor - 26),
       ...profile(plug + 14, gap, floor, [[plug + 19, plug + 23, -1], [gap - 15, gap - 10, 1]]),
-      ...profile(far, seal, high, [[far + 3, far + 8, -1], [seal - 7, seal - 4, 1]]),
+      // Join either a late or early bridge within one step so moles turning
+      // back from the seal stay on its upper surface, not underneath it.
+      ...profile(far, seal, high, [[far, far + 8, -1], [seal - 7, seal - 4, 1]]),
       ...crackedRock(seal, high),
       ...profile(seal + CRACKED_ROCK_WIDTH, width - 8, arrival, [[seal + 11, seal + 16, -1], [width - 17, width - 12, 1]]),
       ...vein(profile(seal, width, high - 38, [[seal + 9, seal + 14, -2], [width - 13, width - 6, 1]]), high - 12),

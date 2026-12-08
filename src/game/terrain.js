@@ -103,8 +103,13 @@ export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = [],
   }
 }
 
-/** Top solid pixel in the single column directly below the center of the lemming. */
-export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = [], fromY = -Infinity, height = WORLD_HEIGHT, tunnels = []) {
+/**
+ * Top supporting pixel under the center of the lemming. Rock can block
+ * movement, but stairs only catch feet coming from above or stepping up
+ * by one pixel. Pass stairStep: 0 for a vertical fall.
+ */
+export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = [],
+  fromY = -Infinity, height = WORLD_HEIGHT, tunnels = [], { stairStep = WALK_STEP } = {}) {
   const footX = Math.floor(x);
   let ground = null;
   const corridor = tunnelFloorAt(tunnels, footX, fromY, WALK_STEP);
@@ -123,7 +128,7 @@ export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = []
   for (let i = Math.min(stairs.count - 1, Math.floor(offset / STAIR_RUN)); i >= 0; i--) {
     if (offset - i * STAIR_RUN >= BRICK) break;
     const stair = stairTop(stairs, i);
-    if ((corridor === undefined || stair >= corridor) &&
+    if (stair >= fromY - stairStep && (corridor === undefined || stair >= corridor) &&
       supportedStairPixel(stairs, footX, stair, land, craters, shafts, height, tunnels)) {
       return ground === null ? stair : Math.min(ground, stair);
     }

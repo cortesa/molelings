@@ -42,8 +42,8 @@ export function spawnIfReady(level, emit) {
   emit?.('spawn', agent.id);
 }
 
-export const support = (level, x, y) => surfaceAt(level.stairs, x, level.definition.platforms,
-  level.craters, level.shafts, y, level.height, level.tunnels);
+export const support = (level, x, y, options) => surfaceAt(level.stairs, x, level.definition.platforms,
+  level.craters, level.shafts, y, level.height, level.tunnels, options);
 export const hasRock = (level, x, y) => solidAt(level.stairs, Math.floor(x), y, level.definition.platforms,
   level.craters, level.shafts, level.height, level.tunnels);
 export const hasTerrain = (level, x, y) => solidAt(null, Math.floor(x), y, level.definition.platforms,
