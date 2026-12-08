@@ -2,6 +2,7 @@ import React from 'react';
 import { GAME_NAME } from '../i18n/index.js';
 import { sampleLevelTerrain } from '../game/cave.js';
 import { WORLD_LEVELS } from '../game/levels.js';
+import { WordmarkMoles } from './WordmarkMoles.jsx';
 
 // The letter silhouettes and their stone share one native pixel grid.
 const shapes = {
@@ -29,9 +30,11 @@ const contains = (polygon, x, y) => {
 const rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h-${w}z`;
 const tops = [];
 const runs = [];
+const starts = new Map();
 let cursor = 3;
 for (const [index, ch] of [...GAME_NAME.toUpperCase()].entries()) {
   const offset = (arch[index] ?? 0) + grassHeadroom;
+  if (!starts.has(ch)) starts.set(ch, cursor);
   const [width, outlines, cutout] = shapes[ch];
   const outline = parse(outlines), hole = cutout ? parse(cutout) : null;
   const fills = (x, y) => contains(outline, x + .5, y + .5) && (!hole || !contains(hole, x + .5, y + .5));
@@ -47,6 +50,12 @@ for (const [index, ch] of [...GAME_NAME.toUpperCase()].entries()) {
   }
   cursor += width + 6;
 }
+// Use the contour as the floor: the top bar of S and the foot of the first L.
+const perch = (ch, column) => {
+  const x = starts.get(ch) + column;
+  return { x, y: tops[x] };
+};
+const blockerPerch = perch('S', 15), walkerPerch = perch('L', 26);
 const glyphPath = (dy = 0) => runs.map(([x, y, w]) => rect(x, y + dy, w, 1)).join('');
 const cave = WORLD_LEVELS.find(({id}) => id === 'cave').levels[0];
 const floor = cave.platforms[0];
@@ -112,5 +121,6 @@ export function MapWordmark() {
     <path d={glyphPath(shadowDepth)} fill="#784c38" />
     <path d={glyphPath()} fill={`url(#${textureId})`} />
     {[...mossLayers].map(([color, d]) => <path key={color} fill={color} d={d} />)}
+    <WordmarkMoles blocker={blockerPerch} walker={walkerPerch} />
   </svg>;
 }
