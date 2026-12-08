@@ -19,15 +19,15 @@ const FLICKER = [1, 0, 0, 2, 1, 0, 1, 0, 0, 2, 0];
 function drawSconce(shape, center, side, tick) {
   shape('#242e4d', center - 2, -10, 5, 6);
   shape('#60729a', center - 1, -8, 2, 5);
-  shape('#354c73', center - 4, -4, 9, 3);
-  shape('#83abc7', center - 3, -4, 7);
+  shape('#354c73', center - 2, -4, 5, 3);
+  shape('#83abc7', center - 2, -4, 5);
   // A fixed faceted tip, lit a little differently on each side.
   shape('#a6bdea', center, -20, 1);
   shape('#b0c9ef', center - 1, -19, 3);
-  shape('#688bbd', center - 2, -18, 5, 8);
-  shape('#99beea', center - 2, -17, 2, 6);
-  shape('#d3f0ff', center - 1, -18, 2, 4);
-  shape('#4e6698', center + 2, -16, 1, 5);
+  shape('#688bbd', center - 1, -18, 3, 8);
+  shape('#99beea', center - 1, -17, 1, 6);
+  shape('#d3f0ff', center, -18, 1, 4);
+  shape('#4e6698', center + 1, -16, 1, 5);
   const phase = FLICKER[(Math.floor(tick / 7) + (side < 0 ? 0 : 4)) % FLICKER.length];
   if (!phase) return;
   shape('#f4fdff', center, -18, 1, 3);
@@ -58,15 +58,15 @@ export function paintCrystalExit(rect, tick, exit, closed) {
   };
 
   // Backing makes the stepped arch a continuous, high-contrast silhouette.
-  shape('#1d2c49', -14, -17, 28, 17);
-  shape('#1d2c49', -11, -21, 22, 6);
+  shape('#1d2c49', -11, -17, 22, 17);
+  shape('#1d2c49', -10, -21, 20, 6);
   shape('#1d2c49', -7, -24, 14, 5);
   for (const [i, dy] of [-16, -11, -6].entries()) {
-    block(-13, dy, 7, 5, i % 2 ? 2 : 0);
-    block(6, dy, 7, 5, i % 2 ? 0 : 2);
+    block(-11, dy, 5, 5, i % 2 ? 2 : 0);
+    block(6, dy, 5, 5, i % 2 ? 0 : 2);
   }
-  block(-11, -20, 6, 5, 0);
-  block(5, -20, 6, 5, 2);
+  block(-10, -20, 5, 5, 0);
+  block(5, -20, 5, 5, 2);
   block(-8, -23, 6, 5, 2);
   block(2, -23, 6, 5, 0);
   block(-3, -25, 6, 7, 1);
@@ -74,18 +74,20 @@ export function paintCrystalExit(rect, tick, exit, closed) {
   rect(closed ? '#202947' : '#102734', opening.left, opening.top,
     opening.right - opening.left, y - opening.top);
   if (closed) {
-    shape('#4a607f', -6, -14, 6, 12);
-    shape('#354d71', 0, -14, 6, 12);
+    // Fit both leaves to the arch rather than the top of the rescue aperture.
+    shape('#4a607f', -6, -18, 6, 16);
+    shape('#354d71', 0, -18, 6, 16);
+    shape('#7998bb', -6, -18, 12);
     shape('#a9c8ef', -1, -12, 2, 7);
     shape('#283859', -1, -5, 2);
   } else {
     shape('#29526c', -6, -14, 1, 11);
     shape('#3b6b85', 5, -14, 1, 11);
   }
-  block(-14, -3, 10, 3, 2);
-  block(4, -3, 10, 3, 0);
+  block(-12, -3, 8, 3, 2);
+  block(4, -3, 8, 3, 0);
   shape('#788eb2', -4, -2, 8);
   shape('#475c7c', -4, -1, 8);
 
-  for (const side of [-1, 1]) drawSconce(shape, side * 19, side, tick);
+  for (const side of [-1, 1]) drawSconce(shape, side * 16, side, tick);
 }

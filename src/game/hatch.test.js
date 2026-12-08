@@ -140,10 +140,34 @@ it.each([false, true])('animates only the two crystal sconces while the portal s
       if (start.get(key) === next.get(key)) continue;
       const column = Number(key.split(',')[0]);
       const offset = Math.abs(column - center);
-      expect(offset).toBeGreaterThanOrEqual(16);
-      expect(offset).toBeLessThanOrEqual(22);
+      expect(offset).toBeGreaterThanOrEqual(13);
+      expect(offset).toBeLessThanOrEqual(19);
       sides.add(Math.sign(column - center));
     }
   }
   expect(sides).toEqual(new Set([-1, 1]));
+});
+
+it.each([false, true])('fits the closed crystal doors up against the narrow arch (compact=%s)', compact => {
+  const exit = { x: 175, y: 160, compact };
+  const center = exit.x + 2, firstDoorRow = exit.y + Math.round(-18 * (compact ? .56 : 1));
+  function draw(exitClosed) {
+    const pixels = new Map(), columns = new Set();
+    paintPortals((color, x, y, w, h) => {
+      if (x + w <= center - 25) return; // the entrance hatch is not part of this silhouette
+      for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) {
+        pixels.set(`${col},${row}`, color);
+        columns.add(col);
+      }
+    }, 21, { x: 45, y: 134 }, exit, { exitClosed, world: 'crystal' });
+    return { pixels, columns };
+  }
+  const closed = draw(true), open = draw(false);
+  for (let x = center - 6; x < center + 6; x++) {
+    expect(closed.pixels.get(`${x},${firstDoorRow}`)).toBe('#7998bb');
+    expect(closed.pixels.get(`${x},${firstDoorRow + 1}`)).toBe(x < center ? '#4a607f' : '#354d71');
+  }
+  expect(Math.min(...closed.columns)).toBeGreaterThanOrEqual(center - 19);
+  expect(Math.max(...closed.columns)).toBeLessThanOrEqual(center + 19);
+  expect(open.pixels.get(`${center},${exit.y + Math.round(-8 * (compact ? .56 : 1))}`)).toBe('#102734');
 });
