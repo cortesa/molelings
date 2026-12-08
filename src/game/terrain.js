@@ -50,7 +50,7 @@ export function solidAt(stairs, x, y, land, craters, shafts, height = WORLD_HEIG
   if (y >= height) return false;
   if (isCut(craters, shafts, tunnels, x, y)) return protectedIn(land, x, y, x + 1, y + 1);
   if (land.some(p => covers(p, x) && y >= p.y && y < (p.bottom ?? height))) return true;
-  return [...stairBricks(stairs)].some(brick => x >= brick.x && x < brick.x + BRICK && y === brick.y);
+  return supportedStairPixel(stairs, x, y, land, craters, shafts, height, tunnels);
 }
 
 export function platesToCross(start, { gap, rise } = { gap: GAP, rise: GROUND_Y - LEDGE_Y }) {
@@ -63,16 +63,37 @@ export function* stairBricks(stairs) {
   if (!stairs) return;
   for (let i = 0; i < stairs.count; i++) {
     const offset = i * STAIR_RUN;
-    yield { x: stairs.start + (stairs.dir === 1 ? offset : -BRICK - offset), y: stairTop(stairs, i) };
+    yield { x: brickStart(stairs, offset), y: stairTop(stairs, i) };
   }
+}
+
+const brickStart = (stairs, offset) => stairs.start + (stairs.dir === 1 ? offset : -BRICK - offset);
+
+function visibleStairPixel(stairs, x, y, land, craters, shafts, height, tunnels) {
+  const index = (stairs.y - y) / STAIR_RISE - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= stairs.count || y < 0 || y >= height) return false;
+  const left = brickStart(stairs, index * STAIR_RUN);
+  return x >= left && x < left + BRICK &&
+    !land.some(p => covers(p, x) && p.y < y && y < (p.bottom ?? height)) &&
+    !isCut(craters, shafts, tunnels, x, y);
+}
+
+function supportedStairPixel(stairs, x, y, land, craters, shafts, height, tunnels) {
+  if (!stairs || !visibleStairPixel(stairs, x, y, land, craters, shafts, height, tunnels)) return false;
+  // A single exposed fleck must not act as a tread or a tiny wall after a cut.
+  // Keep fragments still connected to another visible plate pixel horizontally
+  // or to an overlapping step vertically, using the same mask for art and feet.
+  return visibleStairPixel(stairs, x - 1, y, land, craters, shafts, height, tunnels) ||
+    visibleStairPixel(stairs, x + 1, y, land, craters, shafts, height, tunnels) ||
+    visibleStairPixel(stairs, x, y - 1, land, craters, shafts, height, tunnels) ||
+    visibleStairPixel(stairs, x, y + 1, land, craters, shafts, height, tunnels);
 }
 
 /** A thin horizontal plate overlaps the previous plate; there are no vertical connectors. */
 export function* stairRects(stairs, land = PLATFORMS, craters = [], shafts = [], height = WORLD_HEIGHT, tunnels = []) {
   for (const { x, y } of stairBricks(stairs)) {
     for (let i = 0; i < BRICK;) {
-      const visible = offset => !land.some(p => covers(p, x + offset) && p.y < y && y < (p.bottom ?? height)) &&
-        !isCut(craters, shafts, tunnels, x + offset, y);
+      const visible = offset => supportedStairPixel(stairs, x + offset, y, land, craters, shafts, height, tunnels);
       if (!visible(i)) { i++; continue; }
       let end = i + 1;
       while (end < BRICK && visible(end)) end++;
@@ -102,7 +123,10 @@ export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = []
   for (let i = Math.min(stairs.count - 1, Math.floor(offset / STAIR_RUN)); i >= 0; i--) {
     if (offset - i * STAIR_RUN >= BRICK) break;
     const stair = stairTop(stairs, i);
-    if ((corridor === undefined || stair >= corridor) && !isCut(craters, shafts, tunnels, footX, stair)) return ground === null ? stair : Math.min(ground, stair);
+    if ((corridor === undefined || stair >= corridor) &&
+      supportedStairPixel(stairs, footX, stair, land, craters, shafts, height, tunnels)) {
+      return ground === null ? stair : Math.min(ground, stair);
+    }
   }
   return ground;
 }
