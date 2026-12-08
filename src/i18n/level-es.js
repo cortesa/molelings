@@ -152,7 +152,7 @@ export const levelsEs = {
   },
   'abre-el-desague': {
     title: "Abre el desagüe",
-    hint: "Dale Nadar y Tunelar al primer topo. Al perforar la presa, el agua cae a la galería de la izquierda y el resto puede cruzar el lago a pie.",
+    hint: "Mientras el primer topo cruza la pasarela, dale Nadar y luego Tunelar. Al perforar la presa, el agua cae a la galería de la izquierda y el resto puede cruzar el lago a pie.",
     boardLabel: "Un lago profundo tras una presa de roca blanda, con una galería de desagüe más baja a la izquierda.",
   },
 };

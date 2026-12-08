@@ -117,3 +117,29 @@ it.each([FLOODED_LEVELS[6], FLOODED_PORTRAITS[6]])('routes the ceiling spring ac
   expect(waterRuns(state).flat().reduce((sum, [a, b]) => sum + b - a, 0))
     .toBe(initial + state.injected - state.drained);
 });
+
+it.each([FLOODED_LEVELS.at(-1), FLOODED_PORTRAITS.at(-1)])('gives the leader at least 2.4 seconds to equip both skills ($width px)', def => {
+  const unequipped = createLevel(def, { intro: true });
+  let firstWalk;
+  let turn;
+  for (let frame = 0; frame < 360; frame++) {
+    step(unequipped);
+    const leader = unequipped.crew[0];
+    if (leader?.role === 'walk') firstWalk ??= unequipped.tick;
+    if (leader?.dir === -1) { turn = unequipped.tick; break; }
+  }
+  expect(Number.isFinite(firstWalk) && Number.isFinite(turn)).toBe(true);
+  expect(turn - firstWalk).toBeGreaterThanOrEqual(144);
+
+  // The actual Apply-to-leader selection is used, not a direct assignment
+  // by mole ID. Space the actions out as a player would on a touchscreen.
+  const secondAction = firstWalk + 132;
+  const { level, used, lost } = run(def, {
+    swim: (a, l) => a.id === 1 && l.tick >= firstWalk + 52,
+    tunnel: (a, l) => a.id === 1 && a.dir === 1 && l.tick >= secondAction,
+  });
+  expect(used).toEqual(['swim', 'tunnel']);
+  expect(lost).toEqual([]);
+  expect(level.result).toBe('win');
+  expect(level.saved).toBe(6);
+});

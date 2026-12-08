@@ -152,7 +152,7 @@ export const levelsEn = {
   },
   'abre-el-desague': {
     title: "Drain the Lake",
-    hint: "Give the first mole Swim and Tunnel. Once it cuts through the dam, the lake drains into the lower gallery on the left and the others can walk across.",
+    hint: "While the first mole crosses the ledge, give it Swim and then Tunnel. Once it cuts through the dam, the lake drains into the lower gallery on the left and the others can walk across.",
     boardLabel: "A deep lake behind a soft rock dam, with a lower drainage gallery to the left.",
   },
 };

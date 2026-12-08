@@ -183,23 +183,29 @@ function twinRoutes(width, height, bank, y, seed) {
 }
 
 function lakeOutlet(width, height, y, portrait) {
-  const lip = portrait ? 93 : 127, dam = lip + 8, lakeEdge = dam + 26;
+  const lip = portrait ? 119 : 130, dam = lip + 8, lakeEdge = dam + 26;
+  const approach = 22, lowerGallery = lip - 49;
   const shore = Array.from({ length: 14 }, (_, i) =>
     ({ start: lakeEdge + i, end: lakeEdge + i + 1, y: y + 1 - i }));
   return {
     id: 'abre-el-desague', world, width, height, seed: 2590, liquidSteps: 3,
-    entrance: { x: lip - 26, y, dir: 1 }, exit: { x: width - 29, y: y - 12 },
+    entrance: { x: approach + 3, y: y + 3, dir: 1 }, exit: { x: width - 29, y: y - 12 },
     platforms: [
       ...rock(profile(0, 20, y - 7, [[10, 15, 1]])),
-      ...profile(20, lip - 49, y + 26, [[24, 28, -1]]),
-      ...profile(lip - 49, lip, y, [[lip - 49, lip - 43, 1]]),
+      ...profile(20, lowerGallery, y + 26, [[24, 28, -1]]),
+      // A long dry walk gives time to equip both skills without changing
+      // how the first mole reacts when it reaches an uncut wall.
+      ...profile(approach, lowerGallery, y + 1, [
+        [approach, approach + 15, 2], [approach + 15, lowerGallery - 8, 1],
+      ]).map(layer => ({ ...layer, bottom: y + 7 })),
+      ...profile(lowerGallery, lip, y, [[lowerGallery, lowerGallery + 8, 1]]),
       { start: lip, end: dam, y: y - 21, fractured: true },
       ...profile(dam, lakeEdge, y + 2, [[dam + 7, dam + 15, 1]]),
       ...shore, ...shelf(lakeEdge + 14, width, y - 12),
     ],
     water: [reservoir(dam, lakeEdge + 14, y - 12)],
     tools: { swim: 1, tunnel: 1 }, initialSkill: 'swim',
-    releaseTicks: [1, 245, 329, 413, 497, 581], goal: 6, seconds: 34,
+    releaseTicks: [1, 365, 449, 533, 617, 701], goal: 6, seconds: 37,
   };
 }
 
