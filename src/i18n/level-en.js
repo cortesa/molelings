@@ -47,6 +47,11 @@ export const levelsEn = {
     hint: 'Equip each mole with Climb. Once the leader is up top, use Dig on the cracked ledge to reach the passage below. The drop at the far right is too high.',
     boardLabel: 'A wall leads to a ledge. An intermediate passage below it offers a way down to the exit.',
   },
+  'dos-caminos': {
+    title: 'Two Ways Down',
+    hint: 'Use Mine near the hatch to carve a ramp downhill. Or wait until the edge and build a bridge to the upper ledges.',
+    boardLabel: 'A ravine separates the entrance from a series of upper ledges. The exit is in the lower passage.',
+  },
   'turn-portrait': {
     boardLabel: 'Tall cave: the exit is on the left and there is a deep drop on the right.',
   },

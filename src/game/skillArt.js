@@ -41,6 +41,7 @@ const sprites = {
   umbrella: SPRITE_SHEETS.fall[0],
   tunnel: SPRITE_SHEETS.tunnel[2],
   climb: SPRITE_SHEETS.climb[0],
+  mine: SPRITE_SHEETS.mine[2],
 };
 const mutedSprites = Object.fromEntries(Object.entries(sprites).map(([skill, pixels]) => [
   skill, pixels.map(({ color, ...point }) => ({ ...point, color: dim(color) })),
@@ -66,6 +67,7 @@ const decorations = {
   dig: glyph([[21, 4, 2, 8], [19, 9, 6, 2], [20, 11, 4], [21, 12, 2]]),
   umbrella: (draw, muted) => paintUmbrella(draw, 20, 6, muted),
   climb: glyph([[20, 5, 2, 10], [19, 6, 4], [18, 7, 6], [17, 8, 8]]),
+  mine: glyph([[16, 7, 3, 2], [19, 9, 3, 2], [22, 11, 3, 2], [23, 13, 3], [25, 10, 1, 3]]),
   tunnel: glyph([[15, 8, 9, 2], [21, 6, 3], [21, 11, 3], [24, 7, 1, 4], [25, 8, 1, 2]]),
 };
 

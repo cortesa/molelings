@@ -47,6 +47,11 @@ export const levelsEs = {
     "hint": "Equipa Escalar a cada topo. Ya arriba, usa Excavar en la repisa agrietada para bajar por el pozo a la galería. El borde derecho queda demasiado alto.",
     "boardLabel": "Un muro lleva a una repisa. Debajo hay una galería intermedia por la que se puede bajar hasta la salida."
   },
+  "dos-caminos": {
+    "title": "Dos caminos",
+    "hint": "Usa Minar cerca de la trampilla para bajar por una rampa. También puedes esperar al borde y construir un puente hacia las repisas de arriba.",
+    "boardLabel": "Un barranco separa la entrada de unas repisas escalonadas. La salida está en la galería inferior."
+  },
   "turn-portrait": {
     "boardLabel": "Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda."
   }

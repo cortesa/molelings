@@ -131,6 +131,17 @@ const tunnel = [0, 1, 2].map(beat => cell(put => {
   put('edge', arm, 6 + beat, 3);
 }));
 
+const mine = [0, 1, 2].map(beat => cell(put => {
+  boot(put, 2, 11, 14, true);
+  boot(put, 8, 11, 14);
+  body(put, 4, 7);
+  head(put, 1, beat === 2 ? 3 : 1);
+  put('glove', 9, 8 + beat, 2, 2);
+  for (let n = 0; n < 4; n++) put('sole', 10 + Math.floor(n / 2), 5 + beat * 2 + n);
+  put('edge', 11, 4 + beat * 4, 3, 1);
+  put('rock', 13, 5 + beat * 4, 1, 1);
+}));
+
 const climb = [[6, 11], [8, 10], [10, 8], [7, 9]].map(([hand, foot]) => cell(put => {
   boot(put, 5, 11, 14, true);
   boot(put, 8, 9, foot + 2);
@@ -183,12 +194,12 @@ export const EXPLOSION_FRAMES = [0, 1, 2, 3].map(frame => cell(put => {
   }
 }));
 
-export const SPRITE_SHEETS = { walk, build, block, dig, tunnel, fall, impact, climb };
+export const SPRITE_SHEETS = { walk, build, block, dig, tunnel, fall, impact, climb, mine };
 
 export function spriteFrame(role, tick, id, work = 0, age = 0) {
   const frames = SPRITE_SHEETS[role === 'fuse' ? 'fall' : role] ?? walk;
   if (role === 'impact') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(age / 6)))];
-  if (role === 'build' || role === 'dig' || role === 'tunnel') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(work * frames.length)))];
+  if (role === 'build' || role === 'dig' || role === 'tunnel' || role === 'mine') return frames[Math.max(0, Math.min(frames.length - 1, Math.floor(work * frames.length)))];
   if (role === 'block') {
     const phase = (tick + id * 7) % 60;
     const look = phase < 24 ? 0 : phase < 30 ? 1 : phase < 54 ? 2 : 1;

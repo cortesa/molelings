@@ -17,18 +17,33 @@ export function makeTunnel(agent, tick) {
   return { left: edge, right: edge, floor: agent.y, top: agent.y - SPRITE_HEIGHT - 2, work: 0, startedAt: tick, lastCut: -Infinity };
 }
 
+export function tunnelCutFloor(tunnel, x) {
+  const slope = tunnel.slope;
+  return slope ? tunnel.floor + Math.floor(Math.abs(x - slope.origin) / slope.run) * slope.rise : tunnel.floor;
+}
+
 export function tunnelAt(tunnels, x, y) {
-  return tunnels.some(t => x >= t.left && x < t.right && y >= t.top && y < t.floor);
+  return tunnels.some(t => x >= t.left && x < t.right && y >= t.top && y < tunnelCutFloor(t, x));
 }
 
 export function tunnelFloorAt(tunnels, x, feet, step) {
-  return tunnels.find(t => x >= t.left && x < t.right && Math.abs(feet - t.floor) <= step)?.floor;
+  for (const tunnel of tunnels) {
+    if (x < tunnel.left || x >= tunnel.right) continue;
+    const floor = tunnelCutFloor(tunnel, x);
+    if (Math.abs(feet - floor) <= step) return floor;
+  }
 }
 
 export function cutTunnel(expose, tunnel, width, height) {
   const left = Math.max(0, tunnel.left), right = Math.min(width, tunnel.right);
-  const top = Math.max(0, tunnel.top), bottom = Math.min(height, tunnel.floor);
-  if (right > left && bottom > top) expose(left, top, right - left, bottom - top);
+  const top = Math.max(0, tunnel.top);
+  for (let x = left; x < right;) {
+    const bottom = Math.min(height, tunnelCutFloor(tunnel, x));
+    let end = tunnel.slope ? x + 1 : right;
+    while (end < right && Math.min(height, tunnelCutFloor(tunnel, end)) === bottom) end++;
+    if (bottom > top) expose(x, top, end - x, bottom - top);
+    x = end;
+  }
 }
 
 export function paintTunnelChips(rect, tunnel, tick) {
@@ -37,7 +52,7 @@ export function paintTunnelChips(rect, tunnel, tick) {
   if (age > 12) return;
   for (let i = 0; i < 6; i++) {
     const x = tunnel.face - tunnel.dir * (i % 3 + age * (.3 + (i % 4) * .17));
-    const y = tunnel.floor - 5 - i + (age - 4) ** 2 * .11;
+    const y = tunnelCutFloor(tunnel, tunnel.face) - (tunnel.slope ? 1 : 5) - i + (age - 4) ** 2 * .11;
     rect(i % 2 ? '#f0b976' : '#bb6b38', x, y, 1, 1);
   }
 }

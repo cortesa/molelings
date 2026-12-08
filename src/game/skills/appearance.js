@@ -5,6 +5,7 @@ import { paintUmbrella } from '../umbrella.js';
 
 const animationProgress = {
   dig: (_, agent) => agent.workSite.work,
+  mine: (level, agent) => tunnelSwingProgress(agent.workSite, level.tick),
   tunnel: (level, agent) => tunnelSwingProgress(agent.workSite, level.tick),
 };
 

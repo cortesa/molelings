@@ -9,6 +9,8 @@ export const SKILL_CATALOG = Object.freeze({
   umbrella: {},
   tunnel: { factor: .5,
     effort: { priority: 3, active: (_, a) => a.role === 'tunnel' } },
+  mine: { factor: .4,
+    effort: { priority: 3, active: (_, a) => a.role === 'mine' } },
   climb: { factor: .6,
     effort: { priority: 2, active: (_, a) => a.role === 'climb' } },
 });

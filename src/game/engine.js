@@ -1,7 +1,7 @@
 import { BLAST_TICKS } from './nuke.js';
 import { RAVINE } from './levels.js';
 import { advanceFalling, advanceWalker, IMPACT_TICKS } from './movement.js';
-import { FALL_RULES, PRE_MOVE, PREPARE_RULES, ROLE_RULES, WALL_RULES } from './skills/index.js';
+import { FALL_RULES, PRE_MOVE, PREPARE_RULES, ROLE_RULES, WALK_RULES, WALL_RULES } from './skills/index.js';
 import { advanceHatch, createWorld, HATCH_GREETING_TICK, spawnIfReady, TICKS_PER_SECOND } from './world.js';
 
 export { assign, canAssign, firstEligible } from './skills/index.js';
@@ -28,6 +28,7 @@ function advanceAgent(level, agent, blockers, emit) {
   }
   if (agent.role === 'fall') return advanceFalling(level, agent, emit, FALL_RULES);
   return advanceWalker(level, agent, blockers, emit, {
+    canAdvance: next => WALK_RULES.every(rule => rule.canWalkTo(level, agent, next)),
     onWall: next => WALL_RULES.some(rule => rule.onWall(level, agent, next)),
   });
 }
