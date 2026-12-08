@@ -128,9 +128,22 @@
 .island-progress progress::-moz-progress-bar { background: var(--world-color); }
 .island-count {
   z-index: 1;
-  color: #fff3da;
-  font: 500 .94rem/1 var(--map-font);
-  text-shadow: 0 1px 1px #1a1126, 0 0 2px #1a1126;
+  width: 100%;
+  color: #fff6e5;
+  text-align: center;
+  font: 500 .875rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .03em;
+}
+@supports (background-clip: text) {
+  .island-count {
+    color: transparent;
+    background: linear-gradient(90deg, #21152b var(--progress-fill), #fff6e5 var(--progress-fill));
+    background-clip: text;
+  }
+}
+@media (forced-colors: active) {
+  .island-count { color: CanvasText; background: none; }
 }
 .transition-skip, .campaign-back {
   color: #f0dfb8;

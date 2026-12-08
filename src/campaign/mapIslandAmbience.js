@@ -1,6 +1,6 @@
 // Small, map-only effects. The portal geometry and pond come from the game.
-import { ISLAND_HEIGHT } from './islandArt.js';
-export const MAP_ISLAND_TAIL = 28;
+import { ISLAND_WIDTH, ISLAND_HEIGHT } from './islandArt.js';
+export const MAP_ISLAND_TAIL = 45;
 const TORCHES = [38, 70];
 
 function flames(rect, tick) {
@@ -32,33 +32,68 @@ function quartz(rect, tick) {
   }
 }
 
-function waterfall(rect, tick) {
-  // A thin overflow joins the actual pond at its left bank, then disappears
-  // into mist before reaching the bottom of the map; it is not level physics.
+export const FLOODED_MAP_RIM = 11;
+const SPRING_Y = 34;
+
+// Use the actual DOM bar so the stream still hits it in an iframe or on a phone.
+export function waterfallLanding(tile, progress) {
+  const scaleX = ISLAND_WIDTH / tile.width, scaleY = ISLAND_HEIGHT / tile.height;
+  const left = Math.round((progress.left - tile.left) * scaleX);
+  return {
+    left,
+    x: left + 4,
+    y: Math.round((progress.top - tile.top) * scaleY),
+    bottom: Math.round((progress.bottom - tile.top) * scaleY),
+  };
+}
+
+function waterfall(rect, tick, landing = { left: 9, x: 13, y: 73, bottom: 83 }) {
   const flow = Math.floor(tick / 2);
-  rect('#326b73', 4, 35, 8, 2);
-  rect('#6fc6c1', 4, 34, 8, 1);
-  rect('#b0e5d7', 5 + (flow % 6), 34, 2, 1);
-  const end = ISLAND_HEIGHT + MAP_ISLAND_TAIL - 2;
-  for (let y = 35; y < end; y++) {
-    const depth = y - 35;
-    const x = depth < 17 ? 4 : depth < 42 ? 3 : 2;
-    const width = depth < 20 ? 3 : depth < 41 ? 2 : 1;
-    const fade = Math.pow(1 - depth / (end - 35), .68);
-    const bright = (depth - flow + 2048) % 17 < 5;
-    rect(`rgba(54,158,174,${(.62 * fade).toFixed(3)})`, x, y, width, 1);
-    if (bright || (depth - flow + 2048) % 11 < 2)
-      rect(`rgba(137,224,219,${(.81 * fade).toFixed(3)})`, x + width - 1, y, 1, 1);
+  const lip = FLOODED_MAP_RIM - 1;
+  const {left, x: hit, y: edge, bottom} = landing;
+  rect('#326b73', lip, SPRING_Y + 1, 7, 2);
+  rect('#6fc6c1', lip, SPRING_Y, 7, 1);
+  rect('#b0e5d7', lip + 1 + (flow % 5), SPRING_Y, 2, 1);
+  for (let y = SPRING_Y + 1; y < edge; y++) {
+    const t = (y - SPRING_Y) / (edge - SPRING_Y);
+    const bend = Math.sin(t * Math.PI) * 1.5;
+    const x = Math.round(lip + (hit - lip) * t + bend);
+    rect('#397c89', x - 1, y, 3, 1);
+    rect((y - flow + 2048) % 13 < 5 ? '#91ddd6' : '#59aeb7', x, y, 1, 1);
   }
-  for (let i = 0; i < 5; i++) {
-    const d = (flow + 11 * i) % 55;
-    const x = 1 + (i + Math.floor(d / 13)) % 6;
-    rect(`rgba(125,215,217,${((1 - d / 55) * .34).toFixed(3)})`, x, 42 + d, 1, 1);
+
+  // The flow fans out along the top edge; most spills over its left corner.
+  // The DOM bar draws in front of this canvas, keeping the count unobscured.
+  rect('#79c5c6', left - 1, edge - 1, hit - left + 3, 1);
+  rect('#c5f7ea', hit - 1, edge - 1, 3, 1);
+  for (let i = 0; i < 7; i++) {
+    const age = (flow + 5 * i) % 17;
+    if (age >= 13) continue;
+    const dir = i % 2 ? 1 : -1;
+    const dx = Math.round(age * (i % 3 + 2) / 4);
+    const rise = Math.round(Math.sin(age / 13 * Math.PI) * (3 + i % 4));
+    rect(age < 7 ? '#b9ece1' : '#649eaa', hit + dx * dir, edge - 2 - rise, 1, 1);
+  }
+
+  const end = Math.min(ISLAND_HEIGHT + MAP_ISLAND_TAIL - 2, bottom + 32);
+  for (let y = edge; y < end; y++) {
+    const depth = y - edge;
+    const x = Math.max(0, left - 2 - Math.floor(depth / 17));
+    const width = depth < 16 ? 2 : 1;
+    const fade = Math.pow(1 - depth / (end - edge), .76);
+    const bright = (depth - flow + 2048) % 15 < 5;
+    rect(`rgba(54,158,174,${(.62 * fade).toFixed(3)})`, x, y, width, 1);
+    if (bright) rect(`rgba(137,224,219,${(.79 * fade).toFixed(3)})`, x + width - 1, y, 1, 1);
+  }
+  for (let i = 0; i < 4; i++) {
+    const d = (flow + 11 * i) % Math.max(1, end - bottom);
+    const x = Math.max(0, left - 5 + i % 3 - Math.floor(d / 14));
+    rect(`rgba(125,215,217,${((1 - d / Math.max(1, end - bottom)) * .34).toFixed(3)})`, x, bottom + d, 1, 1);
   }
 }
 
-export function paintMapIslandAmbience(rect, world, tick) {
+export function paintMapIslandAmbience(rect, world, tick, landing) {
   if (world === 'cave') flames(rect, tick);
   if (world === 'crystal') quartz(rect, tick);
-  if (world === 'flooded') waterfall(rect, tick);
+  if (world === 'flooded') waterfall(rect, tick, landing);
 }

@@ -44,7 +44,7 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
         <span className="island-art island-slot" data-map-tile={world.id} data-locked={!world.unlocked} aria-hidden="true" />
         <span className="island-progress" aria-hidden="true">
           <progress value={world.count} max={world.levels.length} />
-          <span className="island-count">{world.count}/{world.levels.length}</span>
+          <span className="island-count" style={{ '--progress-fill': `${100 * world.count / world.levels.length}%` }}>{world.count}/{world.levels.length}</span>
         </span>
       </button>)}
     </div>
