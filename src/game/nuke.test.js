@@ -6,16 +6,16 @@ import { SPRITE_HEIGHT, SPRITE_WIDTH } from './sprites.js';
 import { cutCrater } from './blastArt.js';
 import { surfaceAt } from './terrain.js';
 
-it('uses a 1.5-by-1.5 topillo ellipse centered in the active sprite', () => {
+it('uses a 2-by-2 topillo ellipse centered in the active sprite', () => {
   const agent = { x: 120, y: 106, id: 1 };
   const crater = makeCrater(agent, 20);
-  expect(CRATER_RX * 2).toBe(SPRITE_WIDTH * 1.5);
-  expect(CRATER_RY * 2).toBe(SPRITE_HEIGHT * 1.5);
+  expect(CRATER_RX * 2).toBe(SPRITE_WIDTH * 2);
+  expect(CRATER_RY * 2).toBe(SPRITE_HEIGHT * 2);
   expect(crater.x).toBe(agent.x);
   expect(Math.abs(crater.y - (agent.y - SPRITE_HEIGHT / 2))).toBeLessThan(1);
   expect(removedAt([crater], agent.x, agent.y)).toBe(true);
-  expect(removedAt([crater], agent.x + 10, crater.y)).toBe(false);
-  expect(removedAt([crater], agent.x, crater.y + 11)).toBe(false);
+  expect(removedAt([crater], agent.x + SPRITE_WIDTH, crater.y)).toBe(false);
+  expect(removedAt([crater], agent.x, crater.y + SPRITE_HEIGHT)).toBe(false);
 
   const exposed = new Set();
   cutCrater((x, y, w) => { for (let i = 0; i < w; i++) exposed.add(`${x + i},${y}`); }, crater, 320, 156);

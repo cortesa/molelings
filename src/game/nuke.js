@@ -1,6 +1,6 @@
 import { SPRITE_HEIGHT, SPRITE_WIDTH } from './geometry.js';
 
-const CRATER_SCALE = 1.5;
+const CRATER_SCALE = 2;
 export const CRATER_RX = SPRITE_WIDTH * CRATER_SCALE / 2;
 export const CRATER_RY = SPRITE_HEIGHT * CRATER_SCALE / 2;
 export const FUSE_TICKS = 180;
