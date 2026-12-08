@@ -15,14 +15,15 @@ function selectLayout(level) {
   return layoutForScreen(level, globalThis.matchMedia?.(PORTRAIT_MEDIA)?.matches ?? false);
 }
 
-export function useGame() {
+export function useGame(initialId) {
+  const initialLevel = LEVELS.find(candidate => candidate.id === initialId) ?? LEVELS[0];
   const level = useRef(null);
-  if (!level.current) level.current = createLevel(selectLayout(LEVELS[0]), { intro: true });
+  if (!level.current) level.current = createLevel(selectLayout(initialLevel), { intro: true });
   const canvas = useRef(null);
   const afterFinishMs = useRef(0);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
-  const [tool, setTool] = useState(() => defaultSkill(LEVELS[0]));
+  const [tool, setTool] = useState(() => defaultSkill(initialLevel));
   const definition = view.definition;
   const [message, setMessage] = useState('');
   const [confirmingNuke, setConfirmingNuke] = useState(false);

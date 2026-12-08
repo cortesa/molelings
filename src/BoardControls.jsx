@@ -35,8 +35,8 @@ export function BoardControls({ game, goal, total, world, t }) {
       window.removeEventListener('scroll', align, true);
     };
   }, [confirmingNuke]);
-  const label = view.result === 'win' && game.hasNext ? (game.nextWorld ? t.nextWorld : t.next)
-    : view.result === 'nuke' ? t.restart : (status === 'ready' ? t.play : t.retry);
+  const label = game.primaryLabel ?? (view.result === 'win' && game.hasNext ? (game.nextWorld ? t.nextWorld : t.next)
+    : view.result === 'nuke' ? t.restart : (status === 'ready' ? t.play : t.retry));
   const note = status === 'paused' ? t.paused
     : view.result === 'win' ? t.win(view.saved, total)
     : view.result === 'nuke' ? t.gameOver

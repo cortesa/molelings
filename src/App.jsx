@@ -6,6 +6,7 @@ import { DISPLAY_SCALE } from './game/paint.js';
 import { ControlPanel } from './ControlPanel.jsx';
 import { BoardControls } from './BoardControls.jsx';
 import { copy, GAME_NAME, levelCopy, localeFromSettings, messageCopy } from './i18n/index.js';
+import { worldMapText } from './campaign/WorldMap.jsx';
 import './App.css';
 import './Embed.css';
 
@@ -25,13 +26,21 @@ export function embedFromSearch(search = globalThis.location?.search) {
   return new URLSearchParams(search).get('embed') === '1';
 }
 
-export default function App({ embed = embedFromSearch(), initialLocale = localeFromSettings() } = {}) {
-  const game = useGame();
+export default function App({ embed = embedFromSearch(), initialLocale = localeFromSettings(), campaign, onLocaleChange } = {}) {
+  const game = useGame(campaign?.initialLevel);
   const [locale, setLocale] = useState(initialLocale);
   const t = copy[locale].ui;
+  const map = worldMapText(locale);
+  const reportWin = campaign?.onWin;
   const { status, view, levelNumber } = game;
   const level = view.definition;
   const { title, hint, boardLabel } = levelCopy(level, locale);
+  const worlds = campaign ? WORLD_LEVELS.filter(world => world.id === campaign.world) : WORLD_LEVELS;
+  const localNumber = campaign ? worlds[0].levels.findIndex(item => item.id === level.id) + 1 : levelNumber;
+  const backAfterWin = !!campaign && (campaign.unlock || localNumber === worlds[0].levels.length);
+  const boardGame = backAfterWin && status === 'finished' && view.result === 'win'
+    ? { ...game, primaryLabel: campaign.unlock ? t.nextWorld : map.map, toggle: campaign.goToMap }
+    : game;
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
   const guardRemains = left === 1 && view.guardRemains;
@@ -40,9 +49,14 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
 
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
 
+  useEffect(() => {
+    if (status === 'finished' && view.result === 'win') reportWin?.(level.id);
+  }, [reportWin, status, view.result, level.id]);
+
   function changeLanguage(event) {
     const next = event.target.value;
     setLocale(next);
+    if (onLocaleChange) { onLocaleChange(next); return; }
     const url = new URL(window.location.href);
     url.searchParams.set('lang', next);
     window.history.replaceState(window.history.state, '', url);
@@ -52,7 +66,7 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
     <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
       <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
         aria-label={view.exitClosed ? boardLabel + ' ' + t.exitClosed : boardLabel} />
-      <BoardControls game={game} goal={goal} total={total} world={level.world} t={t} />
+      <BoardControls game={boardGame} goal={goal} total={total} world={level.world} t={t} />
     </div>
   );
   return (
@@ -63,11 +77,11 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
         <p>{t.strapline}</p>
         <h1>{GAME_NAME}</h1>
       </header>}
-      <section className="cabinet" aria-label={`${t.level} ${levelNumber}: ${title}`}>
+      <section className="cabinet" aria-label={`${t.level} ${localNumber}: ${title}`}>
         <div className="stats">
           <label className="level-picker"><span className="level-caption">{t.level.toLocaleUpperCase(locale)}</span>
             <select aria-label={t.level} value={level.id} onChange={event => game.selectLevel(event.target.value)} disabled={status === 'running'}>
-              {WORLD_LEVELS.map(({ id, levels }) => <optgroup key={id} label={copy[locale].worlds[id]}>
+              {worlds.map(({ id, levels }) => <optgroup key={id} label={copy[locale].worlds[id]}>
                 {levels.map((item, i) => <option key={item.id} value={item.id}>{i + 1}. {levelCopy(item, locale).title}</option>)}
               </optgroup>)}
             </select>
@@ -81,6 +95,8 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
         {status !== 'finished' && <p className="hint" aria-live="polite">{messageCopy(game.message, locale) || hint}</p>}
       </section>
       <footer className="foot">
+        {campaign && <button className="campaign-back" type="button" disabled={status === 'running' || game.confirmingNuke}
+          onClick={campaign.goToMap}>{map.map}</button>}
         {view.saved >= goal && status !== 'finished'
           ? <span role="status">{guardRemains ? t.guardRemains : t.goalMet(left)}</span>
           : <span>{t.goal(goal, view.lost)}{view.leftBehind > 0 && ' · ' + t.leftBehind(view.leftBehind)}</span>}
