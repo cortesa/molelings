@@ -96,19 +96,24 @@ it('keeps the common theme audible and fades layers without restarting the phras
     }
     const door = { duration: .46 }, greeting = { duration: .47 };
     clips.set('hatchDoor', door);
-    clips.set('hatch', greeting);
+    clips.set('greeting', greeting);
     audio.cue('hatch');
+    expect(noiseHits.at(-1).buffer).toBe(door);
+    expect(music.gain.setTargetAtTime).not.toHaveBeenCalled();
+    const hatchAt = now;
+    now += .85;
+    audio.cue('greeting');
     const [opening, following] = noiseHits.slice(-2);
     expect(opening.buffer).toBe(door);
     expect(following.buffer).toBe(greeting);
-    expect(opening.start.mock.calls[0][0]).toBeCloseTo(now + .008);
-    expect(following.start.mock.calls[0][0]).toBeCloseTo(now + .188);
-    expect(music.gain.cancelScheduledValues.mock.calls[0][0]).toBeCloseTo(now + .143);
+    expect(opening.start.mock.calls[0][0]).toBeCloseTo(hatchAt + .008);
+    expect(following.start.mock.calls[0][0]).toBeCloseTo(now + .008);
+    expect(music.gain.cancelScheduledValues.mock.calls[0][0]).toBeCloseTo(now);
     const [[low, duckAt], [restored, releaseAt]] = music.gain.setTargetAtTime.mock.calls;
     expect(low).toBe(.42);
-    expect(duckAt).toBeCloseTo(now + .143);
+    expect(duckAt).toBeCloseTo(now);
     expect(restored).toBe(1);
-    expect(releaseAt).toBeCloseTo(now + .188 + greeting.duration);
+    expect(releaseAt).toBeCloseTo(now + .008 + greeting.duration);
     for (const [cue, time] of [['rescue', 1], ['buildTick', 2], ['impact', 3]]) {
       const sample = { duration: .14 };
       clips.set(cue, sample);

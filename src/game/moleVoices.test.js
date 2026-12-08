@@ -7,7 +7,7 @@ it('decodes the opening voice from the bundle even when a clip fails to download
   const fetch = vi.fn().mockResolvedValue({ ok: false });
   const clips = loadMoleVoices({ decodeAudioData }, fetch);
   expect(clips.size).toBe(0);
-  await vi.waitFor(() => expect(clips.get('hatch')).toBe(buffer));
+  await vi.waitFor(() => expect(clips.get('greeting')).toBe(buffer));
   expect(clips.has('fuseWarning')).toBe(false);
   expect(decodeAudioData).toHaveBeenCalledOnce();
   const wav = decodeAudioData.mock.calls[0][0];
@@ -24,13 +24,13 @@ it('links the hatch and fuses to voices without stacking warnings', () => {
   const createGain = vi.fn(() => ({ ...node(), gain: {} }));
   const createBufferSource = vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second);
   const chirp = createMoleVoicePlayer({ createBufferSource, createGain }, effects, new Map([
-    ['hatch', greeting], ['fuseWarning', warning],
+    ['greeting', greeting], ['fuseWarning', warning],
   ]));
   expect(chirp('fall', 0)).toBe(false);
   expect(chirp('lost', 0)).toBe(false);
   expect(chirp('spawn', 0)).toBe(false);
   expect(chirp('rescue', 0)).toBe(false);
-  expect(chirp('hatch', 1, 1)).toBe(true);
+  expect(chirp('greeting', 1, 1)).toBe(true);
   expect(chirp('fuseWarning', 2, 2)).toBe(true);
   expect(chirp('fuseWarning', 2.03, 3)).toBe(true);
   expect(createBufferSource).toHaveBeenCalledTimes(2);

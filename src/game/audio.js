@@ -5,7 +5,6 @@ import { createMusicVoices } from './music/voices.js';
 import { playGameEffect } from './gameEffects.js';
 
 const LOOKAHEAD_SECONDS = .12;
-const HATCH_GREETING_DELAY = .18;
 
 const key = 'lemmings-sound';
 
@@ -100,9 +99,10 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       const now = context.currentTime + .008;
       if (event === 'hatch') {
         if (!playMole?.('hatchDoor', now)) playGameEffect(context, effects, 'hatchDoor', now);
-        const greetingAt = now + HATCH_GREETING_DELAY;
-        // The hatch greeting has no per-character pitch variation.
-        if (playMole?.('hatch', greetingAt)) clearSpaceForGreeting(greetingAt, clips.get('hatch').duration);
+        return;
+      }
+      if (event === 'greeting') {
+        if (playMole?.('greeting', now)) clearSpaceForGreeting(now, clips.get('greeting').duration);
         return;
       }
       if (!playMole?.(event, now, id)) playGameEffect(context, effects, event, now);

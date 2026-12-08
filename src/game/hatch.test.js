@@ -1,28 +1,28 @@
 import { expect, it } from 'vitest';
 import { paintPortals } from './cave.js';
-import { createLevel, hatchOpening, HATCH_OPEN_TICKS, HATCH_WAIT_TICKS, step, TICKS_PER_SECOND } from './engine.js';
+import { createLevel, hatchOpening, HATCH_OPEN_TICKS, HATCH_RELEASE_TICKS, HATCH_GREETING_TICK, step, TICKS_PER_SECOND } from './engine.js';
 import { TURN } from './levels.js';
 
-it('waits one second, then animates the hatch before spawning and starting the game clock', () => {
+it('opens immediately, greets before spawning at one second, and only then starts the level clock', () => {
   const level = createLevel(TURN, { intro: true }), events = [];
-  const emit = (...event) => events.push(event);
+  const emit = (...event) => events.push([...event, level.introTick]);
   expect(hatchOpening(level)).toBe(0);
-  expect(HATCH_WAIT_TICKS / TICKS_PER_SECOND).toBe(1);
-  for (let i = 0; i < HATCH_WAIT_TICKS; i++) step(level, emit);
-  expect(level.tick).toBe(0);
-  expect(hatchOpening(level)).toBe(0);
-  for (let i = 1; i < HATCH_OPEN_TICKS; i++) {
-    step(level, emit);
-    expect(hatchOpening(level)).toBeCloseTo(i / HATCH_OPEN_TICKS);
-    expect(level.spawned).toBe(0);
-    expect(level.tick).toBe(0);
-  }
-  expect(events).toEqual([['hatch']]);
+  expect(HATCH_RELEASE_TICKS / TICKS_PER_SECOND).toBe(1);
   step(level, emit);
+  expect(hatchOpening(level)).toBeCloseTo(1 / HATCH_OPEN_TICKS);
+  expect(events).toEqual([['hatch', 1]]);
+  for (let i = 1; i < HATCH_OPEN_TICKS; i++) step(level, emit);
   expect(hatchOpening(level)).toBe(1);
+  expect(level.spawned).toBe(0);
+  for (let i = HATCH_OPEN_TICKS; i < HATCH_RELEASE_TICKS - 1; i++) step(level, emit);
+  expect(level.tick).toBe(0);
+  expect(level.spawned).toBe(0);
+  expect(events).toEqual([['hatch', 1], ['greeting', HATCH_GREETING_TICK]]);
+  expect((HATCH_RELEASE_TICKS - HATCH_GREETING_TICK) / TICKS_PER_SECOND).toBe(.15);
+  step(level, emit);
   expect(level.tick).toBe(1);
   expect(level.spawned).toBe(1);
-  expect(events).toEqual([['hatch'], ['spawn', 1]]);
+  expect(events).toEqual([['hatch', 1], ['greeting', HATCH_GREETING_TICK], ['spawn', 1, HATCH_RELEASE_TICKS]]);
   const topo = level.crew[0];
   expect(topo).toMatchObject({ role: 'fall', x: TURN.entrance.x, entryFloor: TURN.entrance.y });
   expect(topo.y).toBeLessThan(TURN.entrance.y);

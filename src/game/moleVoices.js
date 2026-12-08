@@ -1,7 +1,7 @@
 import letsGo from './samples/lets-go.wav?inline';
 import ohNo from './samples/oh-no.wav?url';
 
-const clips = { hatch: letsGo, fuseWarning: ohNo };
+const clips = { greeting: letsGo, fuseWarning: ohNo };
 const privatePack = import.meta.env.VITE_MOLELINGS_PRIVATE_SFX === '1';
 const privateAudio = import.meta.env.BASE_URL + 'audio/';
 if (privatePack || import.meta.env.VITE_MOLELINGS_DOOR_EFFECT === '1') {
@@ -13,8 +13,8 @@ if (privatePack) Object.assign(clips, {
   impact: privateAudio + 'splat.wav',
 });
 
-const SPEECH = new Set(['hatch', 'fuseWarning']);
-const gains = { hatchDoor: .43, hatch: 1.30, fuseWarning: .45, rescue: .50, buildTick: .44, impact: .55 };
+const SPEECH = new Set(['greeting', 'fuseWarning']);
+const gains = { hatchDoor: .43, greeting: 1.30, fuseWarning: .45, rescue: .50, buildTick: .44, impact: .55 };
 const pitchVariation = [1, 1.065, .962, 1.1];
 const FUSE_VOICE_SPACING = .14;
 
