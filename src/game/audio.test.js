@@ -66,8 +66,9 @@ it('keeps the common theme audible and fades layers without restarting the phras
     expect(starts).toBe(1);
     expect(oscillators.length).toBeGreaterThan(10);
     expect(noiseHits).toHaveLength(1);
-    const [out, action, rest, theme, effects, music] = gains;
-    expect(theme.connect).toHaveBeenCalledWith(music);
+    const [out, effects, music, track, action, rest, theme] = gains;
+    expect(theme.connect).toHaveBeenCalledWith(track);
+    expect(track.connect).toHaveBeenCalledWith(music);
     expect(effects.connect).toHaveBeenCalledWith(out);
     expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, .28);
     expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(CAVE_MIX.rest, 0, CAVE_MIX.fade);
@@ -126,6 +127,21 @@ it('keeps the common theme audible and fades layers without restarting the phras
       expect(played.start).toHaveBeenLastCalledWith(time + .008);
       expect(oscillators).toHaveLength(before);
     }
+    const countBeforeChange = gains.length;
+    const changeAt = now;
+    audio.setWorld('crystal');
+    expect(starts).toBe(1); // The world switch doesn't reload effect buffers or restart the audio context.
+    expect(track.gain.setTargetAtTime).toHaveBeenCalledWith(0, changeAt, .12);
+    const crystalTrack = gains[countBeforeChange];
+    expect(crystalTrack.gain.setTargetAtTime).toHaveBeenCalledWith(1, changeAt, .12);
+    expect(crystalTrack.connect).toHaveBeenCalledWith(music);
+    const crystalNotes = oscillators.length;
+    audio.setWorld('crystal');
+    expect(oscillators).toHaveLength(crystalNotes);
+    audio.cue('hatch');
+    expect(noiseHits.at(-1).buffer).toBe(door);
+    expect(effects.connect).toHaveBeenCalledTimes(1);
+
     audio.setEnabled(false);
     expect(out.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, now, .02);
     const mutedCount = oscillators.length;
@@ -137,4 +153,14 @@ it('keeps the common theme audible and fades layers without restarting the phras
     audio.dispose();
     vi.useRealTimers();
   }
+});
+
+it('has a bright original crystal score with independent tempo and continuous menu/game layers', async () => {
+  const { CRYSTAL_SCORE, CRYSTAL_STEP_SECONDS } = await import('./music/crystal.js');
+  const pitched = CRYSTAL_SCORE.flat().filter(note => note.instrument === 'glass');
+  expect(CRYSTAL_STEP_SECONDS).not.toBe(STEP_SECONDS);
+  expect(CRYSTAL_SCORE).toHaveLength(128);
+  expect(pitched.length).toBeGreaterThanOrEqual(25);
+  expect(Math.min(...pitched.map(({ note }) => note))).toBeGreaterThanOrEqual(71);
+  expect(new Set(CRYSTAL_SCORE.flat().map(({ layer }) => layer))).toEqual(new Set(['theme', 'rest', 'action']));
 });

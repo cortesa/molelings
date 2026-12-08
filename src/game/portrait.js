@@ -3,7 +3,7 @@ import { crackedRock, CRACKED_ROCK_WIDTH, suspended } from './levels/formations.
 import { profile } from './terrain.js';
 import { TWO_PATHS_PORTRAIT } from './levels/mine.js';
 import { AGAINST_FLOW_PORTRAIT, HANGING_WELL_PORTRAIT, LAST_GALLERY_PORTRAIT } from './levels/caveFinal.js';
-import { FIRST_VEIN_PORTRAIT } from './levels/crystal.js';
+import { FIRST_VEIN_PORTRAIT, UNDER_VEIN_PORTRAIT } from './levels/crystal.js';
 import { CHIMNEY_PORTRAIT } from './levels/chimney.js';
 
 export const PORTRAIT_MEDIA = '(orientation: portrait) and (max-width: 520px)';
@@ -24,6 +24,7 @@ const levels = {
   [AGAINST_FLOW_PORTRAIT.id]: AGAINST_FLOW_PORTRAIT,
   [LAST_GALLERY_PORTRAIT.id]: LAST_GALLERY_PORTRAIT,
   [FIRST_VEIN_PORTRAIT.id]: FIRST_VEIN_PORTRAIT,
+  [UNDER_VEIN_PORTRAIT.id]: UNDER_VEIN_PORTRAIT,
   [TWO_PATHS_PORTRAIT.id]: TWO_PATHS_PORTRAIT,
   [CHIMNEY_PORTRAIT.id]: CHIMNEY_PORTRAIT,
   [TURN.id]: narrow(TURN, {

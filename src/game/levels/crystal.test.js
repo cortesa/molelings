@@ -5,7 +5,7 @@ import { makeCrater } from '../nuke.js';
 import { CRYSTAL } from '../materials.js';
 import { layoutForScreen } from '../portrait.js';
 import { hasTerrain, support } from '../world.js';
-import { FIRST_VEIN, FIRST_VEIN_PORTRAIT } from './crystal.js';
+import { FIRST_VEIN, FIRST_VEIN_PORTRAIT, UNDER_VEIN, UNDER_VEIN_PORTRAIT } from './crystal.js';
 
 const testLevel = (platforms, skills) => createLevel({
   ...FIRST_VEIN, entrance: { x: 25, y: 92, dir: 1 }, exit: { x: 275, y: 115 },
@@ -93,4 +93,32 @@ describe('the crystal world', () => {
     expect(agent.x).toBeLessThan(35);
     expect(agent.role).not.toBe('mine');
   });
+});
+
+it.each([false, true])('opens the soft layer under a crystal roof (portrait=%s)', portrait => {
+  const definition = layoutForScreen(UNDER_VEIN, portrait);
+  expect(definition).toBe(portrait ? UNDER_VEIN_PORTRAIT : UNDER_VEIN);
+  for (const omitted of [null, 'dig', 'tunnel']) {
+    const level = createLevel(definition, { intro: true });
+    const used = [];
+    for (let i = 0; i < 2000 && !level.result; i++) {
+      step(level);
+      for (const skill of ['dig', 'tunnel']) {
+        if (skill === omitted) continue;
+        const leader = firstEligible(level, skill);
+        if (leader && leader.dir === 1 && leader.x >= definition.entrance.x + 14 &&
+            (skill !== 'tunnel' || leader.y >= definition.entrance.y + 26) &&
+            assign(level, leader.id, skill)) used.push(skill);
+      }
+    }
+    expect(level.saved).toBe(omitted ? 0 : 6);
+    expect(level.result).toBe(omitted ? 'lose' : 'win');
+    if (!omitted) {
+      expect(used).toEqual(['dig', 'tunnel']);
+      const [passage] = level.tunnels;
+      const roof = level.definition.platforms.find(p => p.material === CRYSTAL && p.start === passage.left);
+      expect(hasTerrain(level, roof.start, roof.bottom - 1)).toBe(true);
+      expect(hasTerrain(level, passage.left, passage.floor - 1)).toBe(false);
+    }
+  }
 });

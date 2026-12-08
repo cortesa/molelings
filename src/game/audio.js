@@ -1,10 +1,16 @@
 import { SCORE, STEP_SECONDS } from './music/cavern.js';
-import { CAVE_MIX } from './music/mix.js';
+import { CRYSTAL_SCORE, CRYSTAL_STEP_SECONDS } from './music/crystal.js';
+import { CAVE_MIX, CRYSTAL_MIX } from './music/mix.js';
 import { createMoleVoicePlayer, loadMoleVoices } from './moleVoices.js';
 import { createMusicVoices } from './music/voices.js';
 import { playGameEffect } from './gameEffects.js';
 
 const LOOKAHEAD_SECONDS = .12;
+const WORLD_FADE = .12;
+const CUE_SCORES = {
+  cave: { score: SCORE, step: STEP_SECONDS, mix: CAVE_MIX },
+  crystal: { score: CRYSTAL_SCORE, step: CRYSTAL_STEP_SECONDS, mix: CRYSTAL_MIX },
+};
 
 const key = 'lemmings-sound';
 
@@ -18,6 +24,19 @@ export function saveSoundPreference(enabled) {
 export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext, loadVoices = loadMoleVoices) {
   let context, buses, music, playVoice, playMole, clips, effects, output, timer, nextBeat;
   let beat = 0, enabled = true, playing = false, audible = true;
+  let arrangement = CUE_SCORES.cave, track;
+  let tails = [];
+
+  function openTrack(gain) {
+    track = context.createGain();
+    track.gain.value = gain;
+    track.connect(music);
+    buses = { action: context.createGain(), rest: context.createGain(), theme: context.createGain() };
+    buses.action.gain.value = playing ? arrangement.mix.action : 0;
+    buses.rest.gain.value = playing ? 0 : arrangement.mix.rest;
+    buses.theme.gain.value = arrangement.mix.lead;
+    for (const bus of Object.values(buses)) bus.connect(track);
+  }
 
   function setVolume() {
     if (context) output.gain.setTargetAtTime(enabled && audible ? .7 : 0, context.currentTime, .02);
@@ -26,8 +45,9 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
   function mixTracks() {
     if (!context) return;
     const at = context.currentTime;
-    buses.action.gain.setTargetAtTime(playing ? CAVE_MIX.action : 0, at, CAVE_MIX.fade);
-    buses.rest.gain.setTargetAtTime(playing ? 0 : CAVE_MIX.rest, at, CAVE_MIX.fade);
+    const mix = arrangement.mix;
+    buses.action.gain.setTargetAtTime(playing ? mix.action : 0, at, mix.fade);
+    buses.rest.gain.setTargetAtTime(playing ? 0 : mix.rest, at, mix.fade);
   }
 
   function clearSpaceForGreeting(at, duration) {
@@ -40,15 +60,22 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
   }
 
   function schedule() {
-    if (!audible || context?.state !== 'running') return;
+    if (context?.state !== 'running') return;
     const now = context.currentTime;
+    tails = tails.filter(tail => {
+      if (tail.until > now) return true;
+      tail.track.disconnect();
+      for (const bus of Object.values(tail.buses)) bus.disconnect();
+      return false;
+    });
+    if (!audible) return;
     if (nextBeat == null || nextBeat < now) nextBeat = now + .012;
     while (nextBeat <= now + LOOKAHEAD_SECONDS) {
       if (enabled) {
-        for (const event of SCORE[beat]) playVoice(buses[event.layer], nextBeat, event);
+        for (const event of arrangement.score[beat]) playVoice(buses[event.layer], nextBeat, event);
       }
-      beat = (beat + 1) % SCORE.length;
-      nextBeat += STEP_SECONDS;
+      beat = (beat + 1) % arrangement.score.length;
+      nextBeat += arrangement.step;
     }
   }
 
@@ -60,16 +87,12 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
         if (!context) {
           context = new Audio();
           output = context.createGain();
-          buses = { action: context.createGain(), rest: context.createGain(), theme: context.createGain() };
           effects = context.createGain();
           music = context.createGain();
           effects.gain.value = .57;
-          buses.action.gain.value = 0;
-          buses.rest.gain.value = CAVE_MIX.rest;
-          buses.theme.gain.value = CAVE_MIX.lead; // Melody and harmony never fade out during a change of state.
           output.gain.value = 0;
-          for (const bus of Object.values(buses)) bus.connect(music);
           music.connect(output);
+          openTrack(1);
           playVoice = createMusicVoices(context);
           clips = loadVoices(context);
           playMole = createMoleVoicePlayer(context, effects, clips);
@@ -88,6 +111,20 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       audible = value;
       setVolume();
       if (value) schedule();
+    },
+    setWorld(world) {
+      const next = CUE_SCORES[world] ?? CUE_SCORES.cave;
+      if (arrangement === next) return;
+      arrangement = next;
+      beat = 0;
+      nextBeat = undefined;
+      if (!context) return;
+      const at = context.currentTime;
+      track.gain.setTargetAtTime(0, at, WORLD_FADE);
+      tails.push({ track, buses, until: at + WORLD_FADE * 6 });
+      openTrack(0);
+      track.gain.setTargetAtTime(1, at, WORLD_FADE);
+      schedule();
     },
     setPlaying(value) {
       if (playing === value) return;
@@ -112,7 +149,8 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       context?.close()?.catch(() => {});
       context = undefined;
       nextBeat = undefined;
-      buses = music = playVoice = playMole = clips = effects = output = undefined;
+      buses = music = playVoice = playMole = clips = effects = output = track = undefined;
+      tails = [];
       beat = 0;
     },
   };

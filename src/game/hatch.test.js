@@ -106,3 +106,20 @@ it('aligns the open bevels with the hopper and keeps both lower edges flat', () 
   }
   expect([...bevel.keys()].every(p => p >= x - 13 && p < x + 13)).toBe(true);
 });
+
+it('uses crystal colors without moving the fixed hinges or the rescue opening', () => {
+  const spawn = { x: 45, y: 134 }, exit = { x: 175, y: 160 };
+  function draw(hatchOpen, exitClosed) {
+    const pixels = new Map(), hinges = [];
+    paintPortals((color, x, y, w, h) => {
+      if (color === '#252d4a') hinges.push([x, y, w, h]);
+      for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) pixels.set(`${col},${row}`, color);
+    }, 0, spawn, exit, { hatchOpen, exitClosed, world: 'crystal' });
+    return { hinges, pixels };
+  }
+  const closed = draw(0, true), open = draw(1, false);
+  expect(closed.hinges).toHaveLength(2);
+  expect(open.hinges).toEqual(closed.hinges);
+  expect(closed.pixels.get(`${exit.x + 2},${exit.y - 7}`)).not.toBe(open.pixels.get(`${exit.x + 2},${exit.y - 7}`));
+  expect(open.pixels.get(`${exit.x + 2},${exit.y - 7}`)).toBe('#102734');
+});

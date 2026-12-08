@@ -27,3 +27,31 @@ function firstVein(width, height, wall, ground, seed) {
 
 export const FIRST_VEIN = firstVein(320, 156, 147, 104, 1702);
 export const FIRST_VEIN_PORTRAIT = firstVein(216, 192, 106, 133, 1711);
+
+function underVein(width, height, wall, top, seed) {
+  const lower = top + 27;
+  const span = 15;
+  return {
+    id: 'bajo-la-veta', world: 'crystal', width, height, seed,
+    entrance: { x: wall - 61, y: top, dir: 1 },
+    exit: { x: width - 29, y: lower + 9 },
+    platforms: [
+      ...profile(0, 27, top - 15, [[11, 17, -1], [20, 23, 1]])
+        .map(layer => ({ ...layer, bottom: top + 3, material: CRYSTAL })),
+      ...profile(27, wall, top, [[wall - 49, wall - 43, 1], [wall - 15, wall - 10, -1]])
+        .map((layer, i) => ({ ...layer, bottom: top + 13 + i % 3 })),
+      ...profile(0, wall, lower, [[31, 39, 1], [wall - 28, wall - 21, -1]]),
+      ...profile(wall, wall + span, top + 8, [[wall + 5, wall + 8, -1]]),
+      ...profile(wall, wall + span, top - 13, [[wall + 3, wall + 6, 2], [wall + 11, wall + 14, -2]])
+        .map(layer => ({ ...layer, bottom: top + 10, material: CRYSTAL })),
+      ...profile(wall + span, width, lower + 9, [[wall + 24, wall + 32, 1], [width - 51, width - 44, -1]]),
+    ],
+    tools: { dig: 1, tunnel: 1 },
+    initialSkill: 'dig',
+    releaseTicks: [1, 120, 209, 298, 387, 476],
+    goal: 6, seconds: 31,
+  };
+}
+
+export const UNDER_VEIN = underVein(320, 156, 142, 84, 1756);
+export const UNDER_VEIN_PORTRAIT = underVein(216, 192, 106, 104, 1768);

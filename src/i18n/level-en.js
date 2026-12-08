@@ -72,6 +72,11 @@ export const levelsEn = {
     hint: 'Turquoise crystal cannot be broken. Start building about two mole-widths before the vein, or give each mole Climb.',
     boardLabel: 'A purple cave with a turquoise crystal vein blocking the way to the exit.',
   },
+  'bajo-la-veta': {
+    title: 'Under the Vein',
+    hint: 'Dig a shaft through the purple shelf. At the bottom, use Tunnel to cut through the soft rock beneath the crystal.',
+    boardLabel: 'A turquoise vein blocks the upper route. A diggable shelf gives access to the soft rock below it.',
+  },
   'turn-portrait': {
     boardLabel: 'Tall cave: the exit is on the left and there is a deep drop on the right.',
   },

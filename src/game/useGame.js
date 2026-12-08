@@ -34,9 +34,10 @@ export function useGame() {
     return () => controller.dispose();
   }, []);
   useEffect(() => {
+    audio.current.setWorld(definition.world);
     audio.current.setEnabled(sound);
     audio.current.setPlaying(status === 'running' && !confirmingNuke);
-  }, [sound, status, confirmingNuke]);
+  }, [definition.world, sound, status, confirmingNuke]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');

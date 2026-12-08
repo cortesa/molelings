@@ -68,6 +68,11 @@ export function createMusicVoices(context) {
         voice('triangle', 0, .43, MALLET, length * .82);
         voice('sine', -12, .21, PLUCK, length * .74);
         break;
+      case 'glass':
+        voice('sine', 0, 1, { ...MALLET, hold: .36, sustain: .46 });
+        voice('sine', 12, .29, MALLET, length * .59);
+        voice('sine', 19, .16, { ...PLUCK, cents: -9 }, length * .48);
+        break;
       case 'echo':
         voice('sine', 0, 1, { attack: .07, hold: .54, sustain: .33 });
         break;

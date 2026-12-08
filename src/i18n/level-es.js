@@ -72,6 +72,11 @@ export const levelsEs = {
     "hint": "El cristal turquesa no se puede romper. Empieza a construir aproximadamente dos anchos de topo antes de la veta, o equipa Escalar a cada topo.",
     "boardLabel": "Cueva violeta con una veta de cristal turquesa que bloquea el paso a la salida."
   },
+  "bajo-la-veta": {
+    "title": "Bajo la veta",
+    "hint": "Excava un pozo en la repisa morada. Ya abajo, usa Tunelar para pasar por la roca blanda que sostiene el cristal.",
+    "boardLabel": "Una veta turquesa corta el paso de arriba. Hay una repisa excavable y una ruta por la roca debajo de la veta."
+  },
   "turn-portrait": {
     "boardLabel": "Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda."
   }

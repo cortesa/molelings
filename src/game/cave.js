@@ -1,6 +1,7 @@
 import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 import { paintSpawnHatch } from './hatchArt.js';
 import { isProtected } from './materials.js';
+import { CRYSTAL_HATCH_COLORS, paintCrystalExit } from './art/crystalPortal.js';
 import { CRYSTAL_THEME, crystalPixel } from './art/crystal.js';
 import { createBackdrop } from './art/caveBackdrop.js';
 import { hash, noise } from './art/noise.js';
@@ -196,7 +197,12 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752, worl
   return (x, y, w, h) => drawRaster(rect, sample, x, y, w, h);
 }
 
-export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, { exitClosed = false, hatchOpen = 1 } = {}) {
+export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, { exitClosed = false, hatchOpen = 1, world = 'cave' } = {}) {
+  if (world === 'crystal') {
+    paintSpawnHatch((color, ...bounds) => rect(CRYSTAL_HATCH_COLORS[color] ?? color, ...bounds), spawn, hatchOpen);
+    paintCrystalExit(rect, tick, exit, exitClosed);
+    return;
+  }
   paintSpawnHatch(rect, spawn, hatchOpen);
 
   const x = exit.x + 2, y = exit.y;

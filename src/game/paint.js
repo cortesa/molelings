@@ -34,7 +34,7 @@ export function paint(ctx, level, tool, visualTick = level.tick) {
   for (const tunnel of level.tunnels) cutTunnel(exposeBackdrop, tunnel, width, height);
   const rescues = visibleRescues(level, visualTick);
   paintPortals(rect, level.tick, entrance, exit, {
-    exitClosed: isExitClosed(level) && rescues.length === 0, hatchOpen: hatchOpening(level),
+    exitClosed: isExitClosed(level) && rescues.length === 0, hatchOpen: hatchOpening(level), world,
   });
 
   for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts, height, level.tunnels)) rect('#aeb2b6', ...slab);
