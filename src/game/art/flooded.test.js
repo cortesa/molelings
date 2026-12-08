@@ -29,19 +29,20 @@ it.each([FLOODED_LEVELS[0], FLOODED_PORTRAITS[0]])('confines the ford to the scu
 
 it('propagates and fades ripples from footfalls, but never from dry ground', () => {
   const level = createLevel(FLOODED_LEVELS[0]);
+  level.tick = 180; // the spring has filled the last row
   const { surface, left } = level.definition.water[0];
   recordWaterSteps(level, { role: 'walk', x: left - 1, y: surface, id: 1 }, left - 2, surface);
   expect(level.waterRipples).toHaveLength(0);
   recordWaterSteps(level, { role: 'walk', x: left, y: surface + 1, id: 1 }, left - 1, surface);
-  expect(level.waterRipples).toEqual([{ x: left, tick: 0, entering: true }]);
+  expect(level.waterRipples).toEqual([{ x: left, tick: 180, entering: true }]);
   const wave = tick => {
-    level.tick = tick;
+    level.tick = 180 + tick;
     const points = [];
     paintWater((c, x, y) => { if (c === '#c1f7e3' && y === surface) points.push(x); }, level, tick);
     return points;
   };
   expect(Math.min(...wave(9))).toBeGreaterThan(Math.min(...wave(0)));
-  level.tick = 38;
+  level.tick = 218;
   advanceWaterRipples(level);
   expect(level.waterRipples).toHaveLength(0);
 });

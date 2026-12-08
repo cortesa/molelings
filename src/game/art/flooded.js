@@ -1,5 +1,5 @@
 import { waterlineAt, waterSurface } from '../water.js';
-import { surfaceAt } from '../terrain.js';
+import { volumePond } from '../pondVolume.js';
 import { hash } from './noise.js';
 
 export const FLOODED_THEME = {
@@ -19,24 +19,12 @@ export function basaltPixel(x, y, layer, seed) {
 
 // Contained ponds share their bottom with the collision terrain. Ignore bridges
 // here: a slab over the pond doesn't remove the water underneath it.
-function paintContainedPond(rect, level, zone, y, visualTick) {
-  const { platforms } = level.definition;
-  const { craters, shafts, height, tunnels } = level;
-  const bottoms = Array.from({ length: zone.right - zone.left }, (_, dx) => {
-    const floor = surfaceAt(null, zone.left + dx, platforms, craters, shafts, y, height, tunnels);
-    return floor ?? height;
-  });
-  const line = (color, x, row, length) => {
-    for (let i = 0; i < length; i++) {
-      const px = x + i;
-      if (row < bottoms[px - zone.left]) rect(color, px, row, 1, 1);
-    }
-  };
+function paintContainedPond(rect, level, zone, visualTick) {
+  const { floors, tops } = volumePond(level, zone);
   const time = Math.floor(visualTick / 10);
-  for (const [i, floor] of bottoms.entries()) {
-    if (floor <= y) continue;
-    const x = zone.left + i;
-    const depth = floor - y;
+  for (const [i, y] of tops.entries()) {
+    if (y === null) continue;
+    const floor = floors[i], x = zone.left + i, depth = floor - y;
     const light = (x + time) % 13 < 5;
     rect('rgba(17, 122, 147, .63)', x, y, 1, depth);
     if (depth > 3) rect('rgba(11, 58, 93, .26)', x, y + 2, 1, depth - 2);
@@ -44,17 +32,22 @@ function paintContainedPond(rect, level, zone, y, visualTick) {
     if (depth > 2 && (x + time * 2 + Math.floor(x / 8)) % 19 < 4) {
       rect('rgba(106, 218, 198, .32)', x, floor - 1, 1, 1);
     }
-    if (depth <= 2 || !(bottoms[i - 1] > y) || !(bottoms[i + 1] > y)) {
-      rect('#99dbc1', x, y, 1, 1);
-    }
+    if (depth <= 2 || tops[i - 1] == null || tops[i + 1] == null) rect('#99dbc1', x, y, 1, 1);
   }
+  const line = (color, x, length) => {
+    for (let i = 0; i < length; i++) {
+      const px = x + i, y = tops[px - zone.left];
+      if (y != null) rect(color, px, y, 1, 1);
+    }
+  };
   for (const ripple of level.waterRipples ?? []) {
-    if (ripple.x < zone.left || ripple.x >= zone.right) continue;
+    const y = tops[ripple.x - zone.left];
+    if (y == null) continue;
     const age = level.tick - ripple.tick;
     const distance = Math.floor(age / 3), len = age < 15 ? 3 : 2;
     const color = age < 13 ? '#c1f7e3' : age < 25 ? '#81d3c3' : '#558e92';
-    line(color, ripple.x - distance - len, y, len);
-    line(color, ripple.x + distance, y, len);
+    line(color, ripple.x - distance - len, len);
+    line(color, ripple.x + distance, len);
     if (ripple.entering && age < 12) {
       const reach = 1 + Math.round(2.5 * Math.sin(age / 12 * Math.PI));
       rect('#c1f7e3', ripple.x + 1 + Math.floor(age / 4), y - reach, 1, 1);
@@ -65,8 +58,8 @@ function paintContainedPond(rect, level, zone, y, visualTick) {
 export function paintWater(rect, level, visualTick) {
   for (const zone of level.definition.water ?? []) {
     const y = waterlineAt(zone, level.tick);
-    if (zone.contained) {
-      paintContainedPond(rect, level, zone, y, visualTick);
+    if (zone.volume !== undefined) {
+      paintContainedPond(rect, level, zone, visualTick);
       continue;
     }
     const width = zone.right - zone.left;

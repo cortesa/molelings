@@ -33,7 +33,8 @@ function mossyFord(width, height, bank, y, seed) {
     id: 'vado', world, seed, width, height,
     entrance: { x: start - 38, y, dir: 1 }, exit: { x: width - 29, y },
     platforms: [...shelf(0, start, y), ...basin, ...shelf(right, width, y)],
-    water: [{ left: start, right, surface: y, contained: true }],
+    water: [{ left: start, right, surface: y, contained: true, volume: 196,
+      feed: { amount: 30, ticksPerPixel: 6 } }],
     tools: { build: 1 }, releaseTicks: release, goal: 6, seconds: 34,
   };
 }

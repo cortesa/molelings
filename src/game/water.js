@@ -1,3 +1,4 @@
+import { volumePond } from './pondVolume.js';
 import { SPRITE_HEIGHT } from './geometry.js';
 
 export const MAX_WADING_DEPTH = SPRITE_HEIGHT / 2;
@@ -15,7 +16,9 @@ export function waterSurface(level, x) {
   let surface = null;
   for (const zone of level.definition.water ?? []) {
     if (x >= zone.left && x < zone.right) {
-      surface = Math.min(surface ?? Infinity, waterlineAt(zone, level.tick));
+      const y = zone.volume === undefined ? waterlineAt(zone, level.tick)
+        : volumePond(level, zone).tops[Math.floor(x) - zone.left];
+      if (y !== null) surface = Math.min(surface ?? Infinity, y);
     }
   }
   return surface;
