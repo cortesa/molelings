@@ -44,11 +44,11 @@ export function useGame() {
       const current = level.current;
       if (last !== undefined && status === 'running' && !confirmingNuke && !document.hidden) {
         carry += Math.min(Math.max(0, now - last), 100);
-        const effects = new Set();
-        const advanced = advanceFrame(current, carry, event => effects.add(event));
+        const effects = new Map();
+        const advanced = advanceFrame(current, carry, (event, id) => { if (!effects.has(event)) effects.set(event, id); });
         carry = advanced.carry;
         if (current.result) setStatus('finished');
-        for (const effect of effects) audio.current.cue(effect);
+        for (const [effect, id] of effects) audio.current.cue(effect, id);
         const available = availability(current);
         if (advanced.changed || Object.keys(available).some(skill => available[skill] !== lastAvailable[skill])) {
           setView(snapshot(current));

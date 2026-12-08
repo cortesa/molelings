@@ -1,5 +1,6 @@
 import { SCORE, STEP_SECONDS } from './music/cavern.js';
 import { CAVE_MIX } from './music/mix.js';
+import { createMoleVoicePlayer, loadMoleVoices } from './moleVoices.js';
 import { createMusicVoices, synthTone } from './music/voices.js';
 
 const LOOKAHEAD_SECONDS = .12;
@@ -21,8 +22,8 @@ export function saveSoundPreference(enabled) {
   try { globalThis.localStorage.setItem(key, enabled ? 'on' : 'off'); } catch { /* optional persistence */ }
 }
 
-export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
-  let context, buses, playVoice, effects, output, timer, nextBeat;
+export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext, loadVoices = loadMoleVoices) {
+  let context, buses, playVoice, playMole, effects, output, timer, nextBeat;
   let beat = 0, enabled = true, playing = false, audible = true;
 
   function setVolume() {
@@ -66,6 +67,7 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
           output.gain.value = 0;
           for (const bus of Object.values(buses)) bus.connect(output);
           playVoice = createMusicVoices(context);
+          playMole = createMoleVoicePlayer(context, effects, loadVoices(context));
           effects.connect(output);
           output.connect(context.destination);
           setVolume();
@@ -87,9 +89,10 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       playing = value;
       mixTracks();
     },
-    cue(event) {
+    cue(event, id) {
       if (!enabled || !audible || context?.state !== 'running') return;
       const now = context.currentTime + .008;
+      if (playMole?.(event, now, id)) return;
       for (const [type, start, end, delay, duration, volume] of EVENTS[event] ?? []) {
         synthTone(context, effects, now + delay, type, start, end, duration, volume,
           { attack: .009 / duration, hold: 0, floor: .001 });
@@ -100,7 +103,7 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       context?.close()?.catch(() => {});
       context = undefined;
       nextBeat = undefined;
-      buses = playVoice = effects = output = undefined;
+      buses = playVoice = playMole = effects = output = undefined;
       beat = 0;
     },
   };
