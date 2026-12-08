@@ -190,13 +190,6 @@ canvas.island-art { width: auto; height: auto; max-width: 100%; aspect-ratio: 10
   .map-island .island-slot { width: min(100%, 7.5rem); }
 }
 .map-toolbar { position: absolute; z-index: 2; top: .5rem; right: .5rem; display: flex; gap: .28rem; }
-.map-sound, .map-language-toggle {
-  display: grid; place-items: center; width: 44px; height: 44px;
-  color: #fae3b9; border: 1px solid #795582; background: #2b1d3c; cursor: pointer;
-}
-.map-language-toggle { padding: .2rem .15rem; font: 700 .94rem var(--map-font); }
-.map-sound svg { width: 23px; height: 23px; }
-.map-sound[aria-pressed=false] { color: #c4b2cb; }
 @media (max-width: 440px) {
   .world-map .map-heading { padding-top: 2rem; }
 }

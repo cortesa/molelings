@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import { SoundButton } from './GameSettings.jsx';
 import './BoardControls.css';
 
 export function BoardControls({ game, goal, total, world, t }) {
@@ -62,15 +63,7 @@ export function BoardControls({ game, goal, total, world, t }) {
           <path fill="currentColor" d="M7 1h2v4h2V3h2v4h2v2h-4v2h2v2h-2v-2H9v4H7v-4H5v2H3v-2h2V9H1V7h4V5H3V3h2v2h2z" />
         </svg>
       </button>
-      <button type="button" className="board-sound" aria-label={t.sound} aria-pressed={sound}
-        title={sound ? t.mute : t.unmute} onClick={game.toggleSound}>
-        <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-          <path fill="currentColor" d="M1 6h3l4-4h1v12H8l-4-4H1z" />
-          {sound
-            ? <path fill="currentColor" d="M11 3h2v2h2v6h-2v2h-2v-2h2V5h-2zm0 3h1v4h-1z" />
-            : <path fill="currentColor" d="M10 5h1v1h1v1h1V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-1v1h-1v1h-1V9h1V7h-1z" />}
-        </svg>
-      </button>
+      <SoundButton className="board-sound" enabled={sound} onToggle={game.toggleSound} t={t} />
       </div>
       <dialog ref={dialog} className="nuke-dialog" aria-labelledby="nuke-title" aria-describedby="nuke-description"
         onCancel={event => { event.preventDefault(); game.cancelNuke(); }}>

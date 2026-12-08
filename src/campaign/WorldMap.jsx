@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { copy, GAME_NAME } from '../i18n/index.js';
 import { Island } from './Island.jsx';
 import { MapScene } from './MapScene.jsx';
+import { LanguageSelect, SoundButton } from '../GameSettings.jsx';
 import './WorldMap.css';
 
 const labels = {
@@ -27,18 +28,8 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
   return <main className="world-map" lang={locale} data-embedded={embed || undefined}>
     <MapScene worldTiles />
     <div className="map-toolbar">
-      <select className="map-language-toggle" aria-label={copy[locale].ui.language} value={locale}
-        onChange={event => onLanguage(event.target.value)}>
-        <option value="es" lang="es">ES</option><option value="en" lang="en">EN</option>
-      </select>
-    <button className="map-sound" type="button" aria-label={copy[locale].ui.sound} aria-pressed={sound}
-      title={sound ? copy[locale].ui.mute : copy[locale].ui.unmute} onClick={onToggleSound}>
-      <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-        <path fill="currentColor" d="M1 6h3l4-4h1v12H8l-4-4H1z" />
-        <path fill="currentColor" d={sound ? 'M11 3h2v2h2v6h-2v2h-2v-2h2V5h-2z'
-          : 'M10 5h1v1h1v1h1V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-1v1h-1v1h-1V9h1V7h-1z'} />
-      </svg>
-    </button>
+      <LanguageSelect locale={locale} onLanguage={onLanguage} t={copy[locale].ui} />
+      <SoundButton className="map-sound" enabled={sound} onToggle={onToggleSound} t={copy[locale].ui} />
     </div>
     <header className="map-heading">
       <p>{t.title}</p>
