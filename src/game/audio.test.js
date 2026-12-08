@@ -101,11 +101,23 @@ it('keeps the common theme audible and fades layers without restarting the phras
     expect(following.buffer).toBe(greeting);
     expect(opening.start.mock.calls[0][0]).toBeCloseTo(now + .008);
     expect(following.start.mock.calls[0][0]).toBeCloseTo(now + .188);
+    for (const [cue, time] of [['rescue', 1], ['buildTick', 2], ['impact', 3]]) {
+      const sample = { duration: .14 };
+      clips.set(cue, sample);
+      now = time;
+      const before = oscillators.length;
+      audio.cue(cue, 2);
+      const played = noiseHits.at(-1);
+      expect(played.buffer).toBe(sample);
+      expect(played.playbackRate.value).toBe(1);
+      expect(played.start).toHaveBeenLastCalledWith(time + .008);
+      expect(oscillators).toHaveLength(before);
+    }
     audio.setEnabled(false);
     expect(out.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, now, .02);
     const mutedCount = oscillators.length;
     audio.cue('rescue');
-    now = .5;
+    now += .5;
     vi.advanceTimersByTime(26);
     expect(oscillators.length).toBe(mutedCount);
   } finally {

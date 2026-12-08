@@ -61,7 +61,7 @@ export function advanceFalling(level, agent, emit, rules) {
       agent.role = 'impact';
       agent.impactTick = level.tick;
       level.lost++;
-      emit?.('lost', agent.id);
+      emit?.('lost', agent.id, 'impact');
     } else {
       agent.role = 'walk';
     }

@@ -223,6 +223,7 @@ describe('Media vuelta', () => {
     while (!level.result && !level.crew.some(a => a.role === 'impact')) step(level, (...event) => events.push(event));
     expect(level.crew[0]).toMatchObject({ role: 'impact', y: 147 });
     expect(events).toContainEqual(['fall', 1]);
+    expect(events).toContainEqual(['lost', 1, 'impact']);
     expect(events.filter(([kind, id]) => id === 1 && kind === 'lost')).toHaveLength(1);
     expect(level.saved).toBe(0);
     advance(level, IMPACT_TICKS);

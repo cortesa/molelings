@@ -95,7 +95,7 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       const now = context.currentTime + .008;
       const doorPlayed = event === 'hatch' && playMole?.('hatchDoor', now);
       if (playMole?.(event, now + (doorPlayed ? HATCH_GREETING_DELAY : 0), id) || doorPlayed) return;
-      for (const [type, start, end, delay, duration, volume] of EVENTS[event] ?? []) {
+      for (const [type, start, end, delay, duration, volume] of EVENTS[event === 'impact' ? 'lost' : event] ?? []) {
         synthTone(context, effects, now + delay, type, start, end, duration, volume,
           { attack: .009 / duration, hold: 0, floor: .001 });
       }

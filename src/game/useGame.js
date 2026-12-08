@@ -53,8 +53,9 @@ export function useGame() {
           afterFinishMs.current += elapsed;
         } else {
           const effects = new Map();
-          const advanced = advanceFrame(current, carry + elapsed, (event, id) => {
-            if (!effects.has(event)) effects.set(event, id);
+          const advanced = advanceFrame(current, carry + elapsed, (event, id, reason) => {
+            const cue = event === 'lost' && reason === 'impact' ? 'impact' : event;
+            if (!effects.has(cue)) effects.set(cue, id);
           });
           carry = advanced.carry;
           for (const [effect, id] of effects) audio.current.cue(effect, id);

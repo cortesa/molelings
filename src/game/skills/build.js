@@ -19,13 +19,14 @@ export const build = {
     agent.role = 'build';
   },
 
-  beforeCrew(level) {
+  beforeCrew(level, emit) {
     const stairs = level.stairs;
     if (!stairs || stairs.count >= stairs.total || !level.crew.some(a => a.id === stairs.builderId && a.role === 'build')) return;
     stairs.work += brickWorkPerTick(BRICK);
     if (stairs.work >= 1) {
       stairs.work -= 1;
       stairs.count++;
+      if (stairs.total - stairs.count < 3) emit?.('buildTick', stairs.builderId);
     }
   },
 
