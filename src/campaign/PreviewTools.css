@@ -28,5 +28,4 @@
   .preview-toggle { top: -1.85rem; left: auto; right: 0; transform: none; }
 }
 @media (max-width: 759px), (max-height: 709px) {
-  .game-frame:has(.preview-tools) .map-heading { padding-top: .9rem; }
 }
