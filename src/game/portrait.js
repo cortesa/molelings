@@ -2,6 +2,7 @@ import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SOFT_LANDING, THROUGH_R
 import { crackedRock, CRACKED_ROCK_WIDTH, suspended } from './levels/formations.js';
 import { profile } from './terrain.js';
 import { TWO_PATHS_PORTRAIT } from './levels/mine.js';
+import { AGAINST_FLOW_PORTRAIT, HANGING_WELL_PORTRAIT, LAST_GALLERY_PORTRAIT } from './levels/caveFinal.js';
 import { FIRST_VEIN_PORTRAIT } from './levels/crystal.js';
 import { CHIMNEY_PORTRAIT } from './levels/chimney.js';
 
@@ -19,6 +20,9 @@ const shelves = (start, end, y, seed) => {
   return profile(start, end, y, relief);
 };
 const levels = {
+  [HANGING_WELL_PORTRAIT.id]: HANGING_WELL_PORTRAIT,
+  [AGAINST_FLOW_PORTRAIT.id]: AGAINST_FLOW_PORTRAIT,
+  [LAST_GALLERY_PORTRAIT.id]: LAST_GALLERY_PORTRAIT,
   [FIRST_VEIN_PORTRAIT.id]: FIRST_VEIN_PORTRAIT,
   [TWO_PATHS_PORTRAIT.id]: TWO_PATHS_PORTRAIT,
   [CHIMNEY_PORTRAIT.id]: CHIMNEY_PORTRAIT,

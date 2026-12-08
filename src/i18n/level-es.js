@@ -52,6 +52,21 @@ export const levelsEs = {
     "hint": "Usa Minar cerca de la trampilla para bajar por un túnel. También puedes esperar al borde y construir un puente hacia las repisas de arriba.",
     "boardLabel": "Un barranco separa la entrada de unas repisas escalonadas. La salida está en la galería inferior."
   },
+  "el-pozo-colgado": {
+    "title": "El pozo colgado",
+    "hint": "Equipa Paraguas a todos los topos. Cuando el primero aterrice, dale Tunelar antes de que llegue al muro de abajo.",
+    "boardLabel": "Una repisa alta da a una caída profunda. En el fondo, un muro de roca bloquea el paso a la derecha."
+  },
+  "contracorriente": {
+    "title": "Contracorriente",
+    "hint": "Bloquea al líder antes del precipicio de la derecha. Equipa Tunelar al siguiente para que abra paso cuando dé media vuelta.",
+    "boardLabel": "La entrada está entre un muro a la izquierda y una caída peligrosa a la derecha. La salida queda detrás del muro."
+  },
+  "la-ultima-galeria": {
+    "title": "La última galería",
+    "hint": "Arriba: construye al borde y usa Explosión al pie de la roca agrietada. Abajo: mina cerca de la trampilla y equipa Tunelar al llegar al fondo.",
+    "boardLabel": "Dos rutas llevan a la salida: un camino alto entre repisas y una galería inferior bajo el barranco."
+  },
   "veta-intacta": {
     "title": "La veta intacta",
     "hint": "El cristal turquesa no se puede romper. Empieza a construir aproximadamente dos anchos de topo antes de la veta, o equipa Escalar a cada topo.",

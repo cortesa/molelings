@@ -115,8 +115,10 @@ export function useGame() {
   }
 
   const levelNumber = LEVELS.findIndex(candidate => candidate.id === definition.id) + 1;
-  const hasNext = levelNumber < LEVELS.length;
-  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, confirmingNuke,
+  const nextLevel = LEVELS[levelNumber];
+  const hasNext = Boolean(nextLevel);
+  const nextWorld = hasNext && nextLevel.world !== definition.world;
+  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, nextWorld, confirmingNuke,
     selectLevel(id) {
       const selected = LEVELS.find(candidate => candidate.id === id);
       if (selected && selected.id !== definition.id) reset('ready', selectLayout(selected));
@@ -142,7 +144,7 @@ export function useGame() {
     choose(next) { setTool(next); setMessage(''); },
     toggle() {
       if (confirmingNuke) return;
-      if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', selectLayout(LEVELS[levelNumber]));
+      if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', selectLayout(nextLevel));
       else if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');
     },

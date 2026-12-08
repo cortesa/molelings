@@ -52,6 +52,21 @@ export const levelsEn = {
     hint: 'Use Mine near the hatch to cut a downhill tunnel. Or wait until the edge and build a bridge to the upper ledges.',
     boardLabel: 'A ravine separates the entrance from a series of upper ledges. The exit is in the lower passage.',
   },
+  'el-pozo-colgado': {
+    title: 'The Hanging Well',
+    hint: 'Equip every mole with an Umbrella. When the first one lands, give it Tunnel before it reaches the lower wall.',
+    boardLabel: 'A high shelf leads to a deep drop. At the bottom, a rock wall blocks the path to the right.',
+  },
+  contracorriente: {
+    title: 'Against the Flow',
+    hint: 'Block the leader before the cliff on the right. Equip the next mole with Tunnel so it can clear a path once it turns around.',
+    boardLabel: 'The entrance sits between a wall on the left and a dangerous drop on the right. The exit is behind the wall.',
+  },
+  'la-ultima-galeria': {
+    title: 'The Last Passage',
+    hint: 'Upper route: Build at the edge and Blast at the cracked rock. Lower route: Mine near the hatch and equip Tunnel once you reach the bottom.',
+    boardLabel: 'Two routes lead to the exit: an upper path across ledges and a lower passage beneath the ravine.',
+  },
   'veta-intacta': {
     title: 'The Unbroken Vein',
     hint: 'Turquoise crystal cannot be broken. Start building about two mole-widths before the vein, or give each mole Climb.',

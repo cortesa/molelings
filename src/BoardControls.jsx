@@ -14,7 +14,7 @@ export function BoardControls({ game, goal, total, world, t }) {
       modal.close();
     }
   }, [confirmingNuke]);
-  const label = view.result === 'win' && game.hasNext ? t.next
+  const label = view.result === 'win' && game.hasNext ? (game.nextWorld ? t.nextWorld : t.next)
     : view.result === 'nuke' ? t.restart : (status === 'ready' ? t.play : t.retry);
   const note = status === 'paused' ? t.paused
     : view.result === 'win' ? t.win(view.saved, total)

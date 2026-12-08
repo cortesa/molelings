@@ -4,13 +4,14 @@ import { FISSURE, DEEP_PASS } from './levels/blast.js';
 import { SHAFT, SHAFT_TURN, SHAFT_BRIDGE } from './levels/shaft.js';
 import { SOFT_LANDING, THROUGH_ROCK } from './levels/advanced.js';
 import { TWO_PATHS } from './levels/mine.js';
+import { AGAINST_FLOW, HANGING_WELL, LAST_GALLERY } from './levels/caveFinal.js';
 import { FIRST_VEIN } from './levels/crystal.js';
 import { CHIMNEY } from './levels/chimney.js';
 
-export { TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SHAFT_TURN, SHAFT_BRIDGE, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS, FIRST_VEIN };
+export { TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SHAFT_TURN, SHAFT_BRIDGE, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS, HANGING_WELL, AGAINST_FLOW, LAST_GALLERY, FIRST_VEIN };
 
 export const WORLD_LEVELS = [
-  { id: 'cave', levels: [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS] },
+  { id: 'cave', levels: [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS, HANGING_WELL, AGAINST_FLOW, LAST_GALLERY] },
   { id: 'crystal', levels: [FIRST_VEIN] },
 ];
 export const LEVELS = WORLD_LEVELS.flatMap(world => world.levels);
