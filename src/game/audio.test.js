@@ -1,10 +1,27 @@
 import { expect, it, vi } from 'vitest';
 import { createGameAudio } from './audio.js';
+import { SCORE, SCORE_STEPS, STEP_SECONDS } from './music/cavern.js';
 
-it('keeps the transport playing and crossfades both tracks without restarting the phrase', () => {
+it('arranges an original eight-bar loop with distinct waiting and playing layers', () => {
+  expect(SCORE).toHaveLength(8 * 16);
+  expect(SCORE_STEPS * STEP_SECONDS).toBeCloseTo(17.14, 2);
+  const notes = SCORE.flat();
+  expect(new Set(notes.map(note => note.layer))).toEqual(new Set(['theme', 'rest', 'action']));
+  expect(notes.filter(n => n.instrument === 'mallet').length).toBeGreaterThan(30);
+  expect(new Set(notes.filter(n => n.layer === 'action').map(n => n.instrument)))
+    .toEqual(new Set(['bass', 'kick', 'snare', 'hat', 'counter']));
+  for (const note of notes) {
+    expect(note.length).toBeGreaterThan(0);
+    expect(note.volume).toBeGreaterThan(0);
+    expect(note.delay).toBeGreaterThanOrEqual(0);
+  }
+  expect(SCORE.slice(0, 16)).not.toEqual(SCORE.slice(-16));
+});
+
+it('keeps the common theme audible and fades layers without restarting the phrase', () => {
   vi.useFakeTimers();
-  const oscillators = [], gains = [];
-  let now = 0;
+  const oscillators = [], noiseHits = [], gains = [];
+  let now = 0, starts = 0;
   const param = () => ({
     setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(),
     linearRampToValueAtTime: vi.fn(),
@@ -12,8 +29,10 @@ it('keeps the transport playing and crossfades both tracks without restarting th
   const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
   class Audio {
     state = 'running';
+    sampleRate = 44100;
     get currentTime() { return now; }
     destination = {};
+    constructor() { starts++; }
     createGain() {
       const gain = { ...node(), gain: param() };
       gains.push(gain);
@@ -24,42 +43,55 @@ it('keeps the transport playing and crossfades both tracks without restarting th
       oscillators.push(o);
       return o;
     }
+    createBuffer(channels, length) { return { getChannelData: () => new Float32Array(length) }; }
+    createBufferSource() {
+      const source = { ...node(), start: vi.fn(), stop: vi.fn() };
+      noiseHits.push(source);
+      return source;
+    }
+    createBiquadFilter() { return { ...node(), frequency: {}, Q: {} }; }
     close() { return Promise.resolve(); }
   }
   const audio = createGameAudio(Audio);
   try {
-    expect(oscillators).toHaveLength(0);
+    expect(starts).toBe(0);
     audio.unlock();
-    expect(oscillators).toHaveLength(5); // Both arrangements at the same opening beat.
-    const [out, action, wait] = gains;
+    expect(starts).toBe(1);
+    expect(oscillators.length).toBeGreaterThan(10);
+    expect(noiseHits).toHaveLength(1);
+    const [out, action, rest, theme] = gains;
     expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, .28);
-    expect(wait.gain.setTargetAtTime).toHaveBeenLastCalledWith(.28, 0, .28);
+    expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(.28, 0, .28);
+    expect(theme.gain.value).toBeGreaterThan(0);
     audio.setPlaying(true);
     expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(.29, 0, .28);
-    expect(wait.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, .28);
-    now = .10;
+    expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, .28);
+    expect(theme.gain.setTargetAtTime).not.toHaveBeenCalled();
+    const before = oscillators.length;
+    now = .1;
     vi.advanceTimersByTime(26);
+    expect(oscillators).toHaveLength(before); // Step 1 is silent; it did not replay the downbeat.
     now = .20;
     vi.advanceTimersByTime(26);
-    expect(oscillators).toHaveLength(6);
+    expect(oscillators).toHaveLength(before + 1);
+    expect(noiseHits).toHaveLength(2);
     audio.setPlaying(false);
     expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, .20, .28);
-    expect(wait.gain.setTargetAtTime).toHaveBeenLastCalledWith(.28, .20, .28);
-    now = .36;
-    vi.advanceTimersByTime(26);
-    now = .44;
-    vi.advanceTimersByTime(26);
-    expect(oscillators.length).toBeGreaterThan(6);
-    for (const [cue, voices] of [['spawn', 2], ['rescue', 3], ['fall', 1], ['lost', 2]]) {
-      const before = oscillators.length;
+    expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(.28, .20, .28);
+    audio.unlock();
+    expect(starts).toBe(1);
+    for (const [cue, voices] of [['spawn', 2], ['rescue', 3], ['fall', 1], ['lost', 2], ['blast', 2]]) {
+      const count = oscillators.length;
       audio.cue(cue);
-      expect(oscillators.length - before).toBe(voices);
+      expect(oscillators.length - count).toBe(voices);
     }
     audio.setEnabled(false);
-    const before = oscillators.length;
     expect(out.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, now, .02);
+    const mutedCount = oscillators.length;
     audio.cue('rescue');
-    expect(oscillators.length).toBe(before);
+    now = .5;
+    vi.advanceTimersByTime(26);
+    expect(oscillators.length).toBe(mutedCount);
   } finally {
     audio.dispose();
     vi.useRealTimers();

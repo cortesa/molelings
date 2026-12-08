@@ -1,18 +1,6 @@
-// Original cave loop: pulse lead, triangle bass, sparse second pulse.
-const LEAD = [
-  69, 0, 72, 0, 76, 0, 74, 72, 69, 0, 67, 0, 64, 0, 0, 0,
-  65, 0, 69, 0, 72, 0, 76, 77, 76, 0, 72, 0, 69, 0, 0, 0,
-  67, 0, 71, 0, 74, 0, 79, 0, 77, 0, 74, 0, 71, 0, 67, 0,
-  64, 0, 68, 0, 71, 0, 74, 72, 71, 0, 68, 0, 64, 0, 0, 0,
-];
-const BASS = [45, 41, 43, 40];
-const WAIT = [
-  69, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 64, 0, 0, 0,
-  69, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 65, 0, 0, 0,
-  71, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 67, 0, 0, 0,
-  68, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 64, 0, 0, 0,
-];
-const BEAT_SECONDS = 8 / 60;
+import { SCORE, STEP_SECONDS } from './music/cavern.js';
+import { createMusicVoices, synthTone } from './music/voices.js';
+
 const LOOKAHEAD_SECONDS = .12;
 const FADE = .28; // A gain time constant; the mix settles in roughly one second.
 const EVENTS = {
@@ -24,7 +12,6 @@ const EVENTS = {
   lost: [['triangle', 51, 42, 0, .14, .3], ['square', 43, 33, .09, .16, .15]],
 };
 
-const hz = note => 440 * 2 ** ((note - 69) / 12);
 const key = 'lemmings-sound';
 
 export function readSoundPreference() {
@@ -35,7 +22,7 @@ export function saveSoundPreference(enabled) {
 }
 
 export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext) {
-  let context, actionBus, waitBus, effects, output, timer, nextBeat;
+  let context, buses, playVoice, effects, output, timer, nextBeat;
   let beat = 0, enabled = true, playing = false, audible = true;
 
   function setVolume() {
@@ -45,24 +32,8 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
   function mixTracks() {
     if (!context) return;
     const at = context.currentTime;
-    actionBus.gain.setTargetAtTime(playing ? .29 : 0, at, FADE);
-    waitBus.gain.setTargetAtTime(playing ? 0 : .28, at, FADE);
-  }
-
-  function tone(bus, at, type, note, endNote, duration, amount) {
-    const oscillator = context.createOscillator();
-    const envelope = context.createGain();
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(hz(note), at);
-    if (note !== endNote) oscillator.frequency.exponentialRampToValueAtTime(hz(endNote), at + duration * .85);
-    envelope.gain.setValueAtTime(.001, at);
-    envelope.gain.linearRampToValueAtTime(amount, at + .009);
-    envelope.gain.exponentialRampToValueAtTime(.001, at + duration);
-    oscillator.connect(envelope);
-    envelope.connect(bus);
-    oscillator.start(at);
-    oscillator.stop(at + duration + .008);
-    oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
+    buses.action.gain.setTargetAtTime(playing ? .29 : 0, at, FADE);
+    buses.rest.gain.setTargetAtTime(playing ? 0 : .28, at, FADE);
   }
 
   function schedule() {
@@ -70,22 +41,11 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
     const now = context.currentTime;
     if (nextBeat == null || nextBeat < now) nextBeat = now + .012;
     while (nextBeat <= now + LOOKAHEAD_SECONDS) {
-      const t = nextBeat;
-      const root = BASS[Math.floor(beat / 16)];
-      const melody = LEAD[beat], echo = WAIT[beat];
-      if (melody) tone(actionBus, t, 'square', melody, melody, .1, .14);
-      if (beat % 4 === 0) {
-        const note = beat % 8 ? root + 7 : root;
-        tone(actionBus, t, 'triangle', note, note, .25, .27);
-        if (beat % 8 === 4) tone(actionBus, t, 'triangle', root + 24, root + 24, .12, .075);
+      if (enabled) {
+        for (const event of SCORE[beat]) playVoice(buses[event.layer], nextBeat, event);
       }
-      if (echo) tone(waitBus, t, 'triangle', echo, echo, .29, .21);
-      if (beat % 8 === 0) {
-        tone(waitBus, t, 'triangle', root, root, .72, .24);
-        tone(waitBus, t, 'square', root + 19, root + 19, .45, .05);
-      }
-      beat = (beat + 1) % LEAD.length;
-      nextBeat += BEAT_SECONDS;
+      beat = (beat + 1) % SCORE.length;
+      nextBeat += STEP_SECONDS;
     }
   }
 
@@ -97,15 +57,15 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
         if (!context) {
           context = new Audio();
           output = context.createGain();
-          actionBus = context.createGain();
-          waitBus = context.createGain();
+          buses = { action: context.createGain(), rest: context.createGain(), theme: context.createGain() };
           effects = context.createGain();
-          effects.gain.value = .55;
-          actionBus.gain.value = 0;
-          waitBus.gain.value = .28;
+          effects.gain.value = .57;
+          buses.action.gain.value = 0;
+          buses.rest.gain.value = .28;
+          buses.theme.gain.value = .62; // Melody and harmony never fade out during a change of state.
           output.gain.value = 0;
-          actionBus.connect(output);
-          waitBus.connect(output);
+          for (const bus of Object.values(buses)) bus.connect(output);
+          playVoice = createMusicVoices(context);
           effects.connect(output);
           output.connect(context.destination);
           setVolume();
@@ -131,7 +91,8 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       if (!enabled || !audible || context?.state !== 'running') return;
       const now = context.currentTime + .008;
       for (const [type, start, end, delay, duration, volume] of EVENTS[event] ?? []) {
-        tone(effects, now + delay, type, start, end, duration, volume);
+        synthTone(context, effects, now + delay, type, start, end, duration, volume,
+          { attack: .009 / duration, hold: 0, floor: .001 });
       }
     },
     dispose() {
@@ -139,6 +100,7 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       context?.close()?.catch(() => {});
       context = undefined;
       nextBeat = undefined;
+      buses = playVoice = effects = output = undefined;
       beat = 0;
     },
   };
