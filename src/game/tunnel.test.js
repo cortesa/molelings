@@ -3,7 +3,7 @@ import { assign, createLevel, firstEligible, step } from './engine.js';
 import { THROUGH_ROCK } from './levels.js';
 import { layoutForScreen } from './portrait.js';
 import { solidAt, surfaceAt } from './terrain.js';
-import { makeTunnel, paintTunnel, tunnelSwingProgress } from './tunnel.js';
+import { makeTunnel, cutTunnel, tunnelSwingProgress } from './tunnel.js';
 import { actionSpeed } from './effort.js';
 
 it.each([1, -1])('chips the wall in the facing direction %i and keeps its roof and floor', dir => {
@@ -30,8 +30,8 @@ it.each([1, -1])('chips the wall in the facing direction %i and keeps its roof a
   expect(surfaceAt(null, 105, land, [], [], 112, level.height, level.tunnels)).toBe(112);
   expect(surfaceAt(null, 105, land, [], [], 71, level.height, level.tunnels)).toBe(71);
   const drawn = [];
-  paintTunnel((...op) => drawn.push(op), cut, level.width, level.height);
-  expect(drawn).toEqual([['#080707', 100, cut.top, 10, cut.floor - cut.top]]);
+  cutTunnel((...op) => drawn.push(op), cut, level.width, level.height);
+  expect(drawn).toEqual([[100, cut.top, 10, cut.floor - cut.top]]);
 });
 
 it.each([[false, false], [false, true], [true, false], [true, true]])(

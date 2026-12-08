@@ -1,11 +1,11 @@
 import { firstEligible, hatchOpening, isExitClosed } from './engine.js';
 import { stairRects } from './terrain.js';
-import { paintBlast, paintCrater } from './blastArt.js';
+import { paintBlast, cutCrater } from './blastArt.js';
 import { HATCH_LIP_HEIGHT } from './geometry.js';
-import { paintDigChips, paintShaft } from './dig.js';
+import { paintDigChips, cutShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
-import { paintTunnel, paintTunnelChips } from './tunnel.js';
+import { cutTunnel, paintTunnelChips } from './tunnel.js';
 import { paintSkillEquipment, skillAnimationProgress } from './skills/appearance.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 
@@ -25,10 +25,10 @@ export function paint(ctx, level, tool) {
   };
   const { width, height } = level;
   const { platforms, seed, entrance, exit } = level.definition;
-  paintCave(ctx, width, height, platforms, seed);
-  for (const crater of level.craters) paintCrater(rect, crater, width, height);
-  for (const shaft of level.shafts) paintShaft(rect, shaft, width, height);
-  for (const tunnel of level.tunnels) paintTunnel(rect, tunnel, width, height);
+  const exposeBackdrop = paintCave(ctx, width, height, platforms, seed);
+  for (const crater of level.craters) cutCrater(exposeBackdrop, crater, width, height);
+  for (const shaft of level.shafts) cutShaft(exposeBackdrop, shaft, width, height);
+  for (const tunnel of level.tunnels) cutTunnel(exposeBackdrop, tunnel, width, height);
   paintPortals(rect, level.tick, entrance, exit, { exitClosed: isExitClosed(level), hatchOpen: hatchOpening(level) });
 
   for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts, height, level.tunnels)) rect('#aeb2b6', ...slab);

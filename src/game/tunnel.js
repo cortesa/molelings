@@ -25,10 +25,10 @@ export function tunnelFloorAt(tunnels, x, feet, step) {
   return tunnels.find(t => x >= t.left && x < t.right && Math.abs(feet - t.floor) <= step)?.floor;
 }
 
-export function paintTunnel(rect, tunnel, width, height) {
+export function cutTunnel(expose, tunnel, width, height) {
   const left = Math.max(0, tunnel.left), right = Math.min(width, tunnel.right);
   const top = Math.max(0, tunnel.top), bottom = Math.min(height, tunnel.floor);
-  if (right > left && bottom > top) rect('#080707', left, top, right - left, bottom - top);
+  if (right > left && bottom > top) expose(left, top, right - left, bottom - top);
 }
 
 export function paintTunnelChips(rect, tunnel, tick) {

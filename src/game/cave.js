@@ -55,7 +55,6 @@ function cliffFaces(land, seed) {
 }
 
 function createCaveRaster(width, height, land, seed) {
-  const backdrop = createBackdrop(width, height, seed);
   const columns = Array.from({ length: width }, () => []);
   for (const layer of land) for (let x = layer.start; x < layer.end; x++) columns[x].push(layer);
   for (const col of columns) col.sort((a, b) => a.y - b.y);
@@ -106,23 +105,28 @@ function createCaveRaster(width, height, land, seed) {
     }
     if (roofDepth < 0 && roofDepth > -3) return '#2b100b';
     if (side < 14 && noise(y, x, 8, seed + 10) > .67) return '#130b0a';
-    return backdrop(x, y);
+    return null;
   }
 
   return { roof, pixel, gaps };
 }
 
-function drawCave(rect, width, height, land, seed) {
-  const { roof, pixel, gaps } = createCaveRaster(width, height, land, seed);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width;) {
+function drawRaster(rect, pixel, left, top, width, height) {
+  const right = left + width;
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < right;) {
       const color = pixel(x, y);
       let end = x + 1;
-      while (end < width && pixel(end, y) === color) end++;
-      rect(color, x, y, end - x, 1);
+      while (end < right && pixel(end, y) === color) end++;
+      if (color) rect(color, x, y, end - x, 1);
       x = end;
     }
   }
+}
+
+function drawRock(rect, width, height, land, seed) {
+  const { roof, pixel, gaps } = createCaveRaster(width, height, land, seed);
+  drawRaster(rect, pixel, 0, 0, width, height);
 
   // Hanging tendrils emerge only from the decorative roof, never the walkable paths.
   for (let i = 0; i < Math.min(16, Math.floor((width - 10) / 18)); i++) {
@@ -141,28 +145,48 @@ function drawCave(rect, width, height, land, seed) {
   }
 }
 
+const painter = ctx => (color, x, y, w, h) => {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+};
+
+function rasterCanvas(doc, width, height, draw) {
+  const canvas = doc.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  draw(painter(ctx));
+  return canvas;
+}
+
+/**
+ * Draw the unchanged backdrop below the static rock. A cut exposes the same
+ * backdrop pixels at the same coordinates; it never mutates either raster.
+ * Return the rectangle callback used by the terrain masks.
+ */
 export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
   const doc = ctx.canvas?.ownerDocument;
-  const direct = (target, color, x, y, w, h) => {
-    target.fillStyle = color;
-    target.fillRect(x, y, w, h);
-  };
-  if (!doc || typeof ctx.drawImage !== 'function') {
-    drawCave((...args) => direct(ctx, ...args), width, height, land, seed);
-    return;
+  if (doc && typeof ctx.drawImage === 'function') {
+    let layer = cache.get(ctx);
+    if (!layer || layer.width !== width || layer.height !== height || layer.land !== land || layer.seed !== seed) {
+      const sample = createBackdrop(width, height, seed);
+      const backdrop = rasterCanvas(doc, width, height, rect => drawRaster(rect, sample, 0, 0, width, height));
+      const rock = rasterCanvas(doc, width, height, rect => drawRock(rect, width, height, land, seed));
+      layer = backdrop && rock ? { backdrop, rock, width, height, land, seed } : null;
+      if (layer) cache.set(ctx, layer);
+    }
+    if (layer) {
+      ctx.drawImage(layer.backdrop, 0, 0);
+      ctx.drawImage(layer.rock, 0, 0);
+      return (x, y, w, h) => ctx.drawImage(layer.backdrop, x, y, w, h, x, y, w, h);
+    }
   }
-  let layer = cache.get(ctx);
-  if (!layer || layer.width !== width || layer.height !== height || layer.land !== land || layer.seed !== seed) {
-    const canvas = doc.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const background = canvas.getContext('2d');
-    if (!background) return;
-    drawCave((...args) => direct(background, ...args), width, height, land, seed);
-    layer = { canvas, width, height, land, seed };
-    cache.set(ctx, layer);
-  }
-  ctx.drawImage(layer.canvas, 0, 0);
+  const rect = painter(ctx);
+  const sample = createBackdrop(width, height, seed);
+  drawRaster(rect, sample, 0, 0, width, height);
+  drawRock(rect, width, height, land, seed);
+  return (x, y, w, h) => drawRaster(rect, sample, x, y, w, h);
 }
 
 export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, { exitClosed = false, hatchOpen = 1 } = {}) {

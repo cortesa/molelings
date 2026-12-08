@@ -13,11 +13,11 @@ export function dugAt(shafts, x, y) {
   return shafts.some(s => s.left <= x && x < s.right && s.top <= y && y < s.bottom);
 }
 
-/** Draw the same row cuts that affect collision, then a short burst of chips. */
-export function paintShaft(rect, shaft, width, height) {
+/** Expose the same shaft bounds used by collision. */
+export function cutShaft(expose, shaft, width, height) {
   const left = Math.max(0, shaft.left), top = Math.max(0, shaft.top);
   const w = Math.min(width, shaft.right) - left, h = Math.min(height, shaft.bottom) - top;
-  if (w > 0 && h > 0) rect('#080707', left, top, w, h);
+  if (w > 0 && h > 0) expose(left, top, w, h);
 }
 
 export function paintDigChips(rect, shaft, tick) {

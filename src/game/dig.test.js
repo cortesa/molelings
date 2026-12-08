@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { DIG_WIDTH, dugAt, paintShaft } from './dig.js';
+import { DIG_WIDTH, dugAt, cutShaft } from './dig.js';
 import { assign, createLevel, firstEligible, HEIGHT, step, WIDTH } from './engine.js';
 import { currentEffort } from './effort.js';
 import { chooseLayout, defaultSkill, SHAFT, SHAFT_BRIDGE, SHAFT_TURN, TURN } from './levels.js';
@@ -36,8 +36,8 @@ it('digs one row at a time without horizontal motion and stops digging when it h
   expect(dugAt(level.shafts, shaft.left - 1, y)).toBe(false);
   expect(support(shaft.left - 1, y)).toBeLessThan(underside);
   const drawn = [];
-  paintShaft((...op) => drawn.push(op), shaft, WIDTH, HEIGHT);
-  expect(drawn).toEqual([['#080707', shaft.left, y, DIG_WIDTH, underside - y]]);
+  cutShaft((...op) => drawn.push(op), shaft, WIDTH, HEIGHT);
+  expect(drawn).toEqual([[shaft.left, y, DIG_WIDTH, underside - y]]);
   while (digger.role === 'fall') step(level);
   expect(digger).toMatchObject({ x, y: 100, role: 'walk' });
 });

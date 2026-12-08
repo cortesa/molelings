@@ -7,14 +7,14 @@ const COUNT = {
   3: ['###', '..#', '###', '..#', '###'],
 };
 
-export function paintCrater(rect, crater, width, height) {
+export function cutCrater(expose, crater, width, height) {
   const top = Math.max(0, Math.floor(crater.y - CRATER_RY));
   const bottom = Math.min(height, Math.ceil(crater.y + CRATER_RY));
   for (let y = top; y < bottom; y++) {
     const span = craterSpan(crater, y);
     if (!span) continue;
     const left = Math.max(0, span[0]), right = Math.min(width, span[1]);
-    if (right > left) rect('#080707', left, y, right - left, 1);
+    if (right > left) expose(left, y, right - left, 1);
   }
 }
 
