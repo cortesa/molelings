@@ -1,3 +1,6 @@
+import { paintDrowning } from './art/drowning.js';
+import { visibleDrownings } from './drowning.js';
+import { waterSurface } from './water.js';
 import { firstEligible, hatchOpening, isExitClosed } from './engine.js';
 import { stairRects } from './terrain.js';
 import { paintBlast, cutCrater } from './blastArt.js';
@@ -59,5 +62,10 @@ export function paint(ctx, level, tool, visualTick = level.tick) {
   for (const shaft of level.shafts) paintDigChips(rect, shaft, level.tick);
   for (const crater of level.craters) paintBlast(rect, crater, level.tick);
   paintWater(rect, level, visualTick);
-  if (level.definition.water) paintSplashes(rect, level);
+  if (level.definition.water) {
+    paintSplashes(rect, level);
+    for (const mark of visibleDrownings(level, visualTick)) {
+      paintDrowning(rect, mark, visualTick, waterSurface(level, mark.x) ?? mark.surface);
+    }
+  }
 }

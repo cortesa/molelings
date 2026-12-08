@@ -1,3 +1,4 @@
+import { recordDrowning } from './drowning.js';
 import { volumePond } from './pondVolume.js';
 import { SPRITE_HEIGHT } from './geometry.js';
 
@@ -47,6 +48,7 @@ export function resolveWater(level, agent, emit) {
     delete agent.workSite;
     return false;
   }
+  recordDrowning(level, agent, waterSurface(level, agent.x));
   agent.role = 'lost';
   level.lost++;
   emit?.('lost', agent.id, 'water');

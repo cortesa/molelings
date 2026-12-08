@@ -1,3 +1,4 @@
+import { visibleDrownings } from './drowning.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible } from './engine.js';
 import { defaultSkill, LEVELS } from './levels.js';
@@ -50,12 +51,12 @@ export function useGame() {
       if (last !== undefined && running) {
         const elapsed = Math.min(Math.max(0, now - last), 100);
         if (current.result) {
-          // The score and timer are final; only the last exit animation advances.
+          // The score and timer are final; only the last animation advances.
           afterFinishMs.current += elapsed;
         } else {
           const effects = new Map();
           const advanced = advanceFrame(current, carry + elapsed, (event, id, reason) => {
-            const cue = event === 'lost' && reason === 'impact' ? 'impact' : event;
+            const cue = event === 'lost' ? ({ impact: 'impact', water: 'drown' }[reason] ?? event) : event;
             if (!effects.has(cue)) effects.set(cue, id);
           });
           carry = advanced.carry;
@@ -69,10 +70,11 @@ export function useGame() {
       }
       last = now;
       const visualTick = current.tick + Math.floor(afterFinishMs.current / STEP_MS);
-      const waitingForRescue = current.result && visibleRescues(current, visualTick).length > 0;
+      const waitingForAnimation = current.result && (visibleRescues(current, visualTick).length > 0 ||
+        visibleDrownings(current, visualTick).length > 0);
       paintDisplay(ctx, current, tool, visualTick);
       if (status === 'running' && !confirmingNuke) {
-        if (current.result && !waitingForRescue) setStatus('finished');
+        if (current.result && !waitingForAnimation) setStatus('finished');
         else frame = requestAnimationFrame(draw);
       }
     }
