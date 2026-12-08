@@ -36,7 +36,17 @@
 .board-nuke:not(:disabled):active, .board-pause:not(:disabled):active { transform: translateY(2px); }
 .nuke-dialog {
   pointer-events: auto;
-  width: min(22rem, calc(100vw - 2rem));
+  /* showModal uses the browser's top layer. Anchor it to the game scene
+     rather than the viewport by using the measured frame center. */
+  position: fixed;
+  inset: auto;
+  left: var(--frame-x, 50vw);
+  top: var(--frame-y, 50vh);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  width: min(22rem, calc(var(--frame-width, 100vw) - 1rem));
+  max-height: calc(var(--frame-height, 100vh) - 1rem);
+  overflow: auto;
   box-sizing: border-box;
   color: var(--world-text);
   background: #281916;

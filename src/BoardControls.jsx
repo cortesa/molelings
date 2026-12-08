@@ -1,18 +1,39 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import './BoardControls.css';
 
 export function BoardControls({ game, goal, total, world, t }) {
   const { status, view, sound, confirmingNuke } = game;
+  const controls = useRef(null);
   const dialog = useRef(null);
   const cancel = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const modal = dialog.current;
-    if (confirmingNuke && !modal.open) {
-      modal.showModal();
-      cancel.current.focus();
-    } else if (!confirmingNuke && modal.open) {
-      modal.close();
+    if (!confirmingNuke) {
+      if (modal.open) modal.close();
+      return;
     }
+    const frame = controls.current;
+    const align = () => {
+      const { left, top, width, height } = frame.getBoundingClientRect();
+      modal.style.setProperty('--frame-x', `${left + width / 2}px`);
+      modal.style.setProperty('--frame-y', `${top + height / 2}px`);
+      modal.style.setProperty('--frame-width', `${width}px`);
+      modal.style.setProperty('--frame-height', `${height}px`);
+    };
+    align();
+    if (!modal.open) {
+      modal.showModal();
+      cancel.current.focus({ preventScroll: true });
+    }
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(align);
+    observer?.observe(frame);
+    window.addEventListener('resize', align);
+    window.addEventListener('scroll', align, true);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', align);
+      window.removeEventListener('scroll', align, true);
+    };
   }, [confirmingNuke]);
   const label = view.result === 'win' && game.hasNext ? (game.nextWorld ? t.nextWorld : t.next)
     : view.result === 'nuke' ? t.restart : (status === 'ready' ? t.play : t.retry);
@@ -23,7 +44,7 @@ export function BoardControls({ game, goal, total, world, t }) {
     : t.save(goal, total);
 
   return (
-    <div className="board-controls" data-world={world}>
+    <div ref={controls} className="board-controls" data-world={world}>
       <button type="button" className="board-pause" aria-label={status === 'paused' ? t.resume : t.pause}
         title={status === 'paused' ? t.resume : t.pause}
         disabled={status !== 'running' && status !== 'paused'} onClick={game.toggle}>

@@ -93,8 +93,18 @@ it('selects and applies a skill to the leader without touching the board', async
     // jsdom has HTMLDialogElement but doesn't implement the modal methods.
     dialog.showModal ??= () => { dialog.open = true; };
     dialog.close ??= () => { dialog.open = false; };
+    const frame = el.querySelector('.board-controls');
+    let bounds = { left: 80, top: 100, width: 600, height: 300 };
+    frame.getBoundingClientRect = () => bounds;
     await act(async () => nuke.click());
     expect(dialog.open).toBe(true);
+    expect(dialog.style.getPropertyValue('--frame-x')).toBe('380px');
+    expect(dialog.style.getPropertyValue('--frame-y')).toBe('250px');
+    bounds = { left: 12, top: 32, width: 320, height: 240 };
+    window.dispatchEvent(new Event('resize'));
+    expect(dialog.style.getPropertyValue('--frame-x')).toBe('172px');
+    expect(dialog.style.getPropertyValue('--frame-y')).toBe('152px');
+    expect(dialog.style.getPropertyValue('--frame-width')).toBe('320px');
     expect(document.activeElement).toBe(dialog.querySelector('button'));
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     await act(async () => dialog.querySelector('button').click());
