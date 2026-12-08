@@ -5,8 +5,16 @@ import { FUSE_AND_SHAFT, FUSE_AND_SHAFT_PORTRAIT, REVERSE_BRIDGE, REVERSE_BRIDGE
 
 const world = 'flooded';
 const release = [1, 150, 231, 312, 393, 474];
+const reservoir = (left, right, surface) => ({ left, right, surface, reservoir: true });
 const tidal = (left, right, surface, to, startTick, ticksPerPixel) =>
-  ({ left, right, surface, rise: { to, startTick, ticksPerPixel } });
+  ({ ...reservoir(left, right, surface), rise: { to, startTick, ticksPerPixel } });
+const bed = (left, right, y) => profile(left, right, y,
+  [[left + 2, left + 6, -2], [right - 6, right - 3, 1]]);
+const trimGround = (land, left, right) => land.flatMap(layer => {
+  if (layer.bottom !== undefined || layer.start >= right || layer.end <= left) return [layer];
+  return [{ ...layer, end: Math.min(layer.end, left) }, { ...layer, start: Math.max(layer.start, right) }]
+    .filter(part => part.start < part.end);
+});
 const rock = land => land.map(layer => ({ ...layer, material: BASALT }));
 const shelf = (from, to, y) => profile(from, to, y, [
   [from + 5, from + 10, -1], [to - 15, to - 8, 1],
@@ -75,7 +83,7 @@ function umbrellaCrossing(width, height, bank, y, seed) {
       ...profile(bank, lip, pool, [[bank + 4, bank + 9, -1], [bank + 13, bank + 16, -1]]),
       ...shelf(lip, width, arrival),
     ],
-    water: [{ left: bank, right: lip, surface: pool - 12 }],
+    water: [reservoir(bank, lip, pool - 12)],
     tools: { umbrella: 6, build: 1 },
     releaseTicks: [1, 200, 290, 380, 470, 560],
     goal: 6, seconds: 34,
@@ -84,12 +92,15 @@ function umbrellaCrossing(width, height, bank, y, seed) {
 
 function basaltGate(width, height, wall, y, seed) {
   const far = wall + 15;
+  const left = wall - 39;
+  const { basin, water } = basinAt(left, y,
+    [[3, 1], [4, 2], [5, 3], [9, 4], [7, 5], [6, 4], [5, 3]]);
   return {
     id: 'dientes-de-basalto', world, width, height, seed,
     entrance: { x: wall - 66, y, dir: 1 },
     exit: { x: width - 29, y },
-    platforms: [...shelf(0, wall, y), ...rock(shelf(wall, far, y - 21)), ...shelf(far, width, y)],
-    water: [{ left: 18, right: wall, surface: y - 2 }],
+    platforms: [...shelf(0, left, y), ...basin, ...rock(shelf(wall, far, y - 21)), ...shelf(far, width, y)],
+    water: [water],
     tools: { climb: 6 }, releaseTicks: release, goal: 6, seconds: 34,
   };
 }
@@ -97,9 +108,12 @@ function basaltGate(width, height, wall, y, seed) {
 function underBasalt(map) {
   const low = map.exit.y;
   const wall = map.platforms.find(p => p.material && p.start > map.entrance.x).start;
+  const { basin, water } = basinAt(29, low - 9, [[3, 6], [5, 14], [9, 22], [6, 20], [5, 10], [3, 4]]);
   return replace(map, {
     id: 'galeria-de-las-gotas', seconds: 34,
-    water: [tidal(28, wall + 14, low + 9, low - 9, 650, 16)],
+    platforms: [...trimGround(basaltLayers(map.platforms), 26, water.right),
+      ...rock(profile(26, 29, low - 13, [[26, 28, -1]])), ...basin],
+    water: [tidal(28, wall + 14, low + 9, low - 11, 650, 16)],
   });
 }
 
@@ -112,12 +126,14 @@ function turnaround(map) {
   const cliff = map.platforms.find(p => p.y === map.entrance.y + 42).start;
   return replace(map, {
     id: 'a-contramarea', seconds: 28,
-    platforms: [...basaltLayers(map.platforms),
+    platforms: [...trimGround(basaltLayers(map.platforms), map.width - 9, map.width),
+      ...bed(left, right, map.entrance.y + 38),
+      ...rock(profile(map.width - 9, map.width, map.entrance.y + 16, [[map.width - 6, map.width - 3, -2]])),
       ...profile(right + 15, right + 24, map.entrance.y - 12, [[right + 18, right + 21, -1]])
         .map(layer => ({ ...layer, bottom: map.entrance.y + 2 }))],
     tools: { ...map.tools, tunnel: 1 },
     water: [tidal(left, right, map.entrance.y + 32, map.entrance.y + 1, 290, 17),
-      { left: cliff, right: map.width, surface: map.entrance.y + 20 }],
+      reservoir(cliff, map.width - 9, map.entrance.y + 20)],
   });
 }
 
@@ -126,8 +142,11 @@ function submergedLock(map) {
   const x = map.platforms.find(p => p.fractured).start;
   return replace(map, {
     id: 'la-esclusa', seconds: 30,
+    platforms: [...trimGround(basaltLayers(map.platforms), map.width - 9, map.width),
+      ...bed(left, right, map.entrance.y + 41),
+      ...rock(profile(map.width - 9, map.width, map.exit.y - 12, [[map.width - 6, map.width - 3, -2]]))],
     water: [tidal(left, right, map.entrance.y + 34, map.entrance.y - 2, 195, 13),
-      tidal(x + 15, map.width, map.exit.y + 8, map.exit.y - 9, 835, 16)],
+      tidal(x + 13, map.width - 9, map.exit.y - 1, map.exit.y - 9, 940, 24)],
   });
 }
 

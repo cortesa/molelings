@@ -1,3 +1,4 @@
+import { floodVolume, wetRuns } from '../floodVolume.js';
 import { waterlineAt, waterSurface } from '../water.js';
 import { volumePond } from '../pondVolume.js';
 import { hash } from './noise.js';
@@ -58,31 +59,48 @@ function paintContainedPond(rect, level, zone, visualTick) {
   }
 }
 
+function paintReservoir(rect, level, zone, visualTick) {
+  const flood = floodVolume(level, zone, waterlineAt(zone, level.tick));
+  const phase = Math.floor(visualTick / 10);
+  const surfaceColumns = new Set();
+  for (let i = 0; i < zone.right - zone.left; i++) {
+    const x = zone.left + i;
+    for (const [top, bottom, openSurface] of wetRuns(flood, i)) {
+      const full = Math.ceil(top);
+      if (full < bottom) rect('rgba(17, 122, 147, .63)', x, full, 1, bottom - full);
+      if (bottom - full > 3) rect('rgba(11, 58, 93, .26)', x, full + 2, 1, bottom - full - 2);
+      if (openSurface) {
+        surfaceColumns.add(x);
+        const coverage = top === full ? 1 : full - top;
+        const tint = (x + phase) % 13 < 4 ? '111, 212, 203' : '65, 155, 157';
+        rect(`rgba(${tint}, ${coverage})`, x, Math.floor(top), 1, 1);
+      }
+    }
+  }
+  for (const x of surfaceColumns) {
+    if (!surfaceColumns.has(x - 1) || !surfaceColumns.has(x + 1)) rect('#99dbc1', x, Math.floor(flood.surface), 1, 1);
+  }
+  for (const ripple of level.waterRipples ?? []) {
+    if (!surfaceColumns.has(ripple.x)) continue;
+    const age = level.tick - ripple.tick;
+    const n = Math.floor(age / 3), color = age < 15 ? '#c1f7e3' : '#81d3c3';
+    for (const x of [ripple.x + n, ripple.x + n + 1, ripple.x - n, ripple.x - n - 1]) {
+      if (surfaceColumns.has(x)) rect(color, x, Math.floor(flood.surface), 1, 1);
+    }
+  }
+}
+
 export function paintWater(rect, level, visualTick) {
   for (const zone of level.definition.water ?? []) {
-    const y = waterlineAt(zone, level.tick);
-    if (zone.volume !== undefined) {
-      paintContainedPond(rect, level, zone, visualTick);
-      continue;
-    }
-    const width = zone.right - zone.left;
-    rect('rgba(17, 119, 142, .46)', zone.left, y, width, level.height - y);
-    rect('rgba(84, 224, 214, .51)', zone.left, y, width, 1);
-    const phase = Math.floor(visualTick / 12);
-    for (let x = zone.left + 2, i = 0; x < zone.right - 2; x += 11, i++) {
-      const offset = (phase + i * 3) % 7;
-      const at = x + offset;
-      if (at < zone.right) rect(i % 2 ? '#a7f1df' : '#50afa9', at, y, Math.min(3, zone.right - at), 1);
-      const depth = 4 + (i * 13 + phase) % 23;
-      if (at < zone.right && y + depth < level.height) rect('rgba(98, 188, 184, .44)', at, y + depth, 1, 1);
-    }
+    if (zone.volume !== undefined) paintContainedPond(rect, level, zone, visualTick);
+    else paintReservoir(rect, level, zone, visualTick);
   }
 }
 
 export function paintSplashes(rect, level) {
   for (const agent of level.crew) {
     if (agent.role !== 'walk' && agent.role !== 'swim') continue;
-    const edge = waterSurface(level, agent.x);
+    const edge = waterSurface(level, agent.x, agent.y);
     if (edge === null || agent.y <= edge) continue;
     const swim = agent.role === 'swim';
     const beat = (level.tick + agent.id * 3) % (swim ? 13 : 11);

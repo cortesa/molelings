@@ -26,6 +26,14 @@ export function suppliedWater(zone, tick) {
   return zone.volume + incoming;
 }
 
+export function terrainRevision({ craters, shafts, tunnels }) {
+  return [
+    craters.length,
+    ...shafts.flatMap(s => [s.left, s.right, s.bottom]),
+    ...tunnels.flatMap(t => [t.left, t.right, t.lastCut]),
+  ].join(':');
+}
+
 export function volumePond(level, zone) {
   const volume = suppliedWater(zone, level.tick);
   const { craters, shafts, height, tunnels } = level;
@@ -33,11 +41,7 @@ export function volumePond(level, zone) {
   let ponds = cache.get(level);
   if (!ponds) cache.set(level, ponds = new Map());
   const old = ponds.get(zone);
-  const revision = [
-    craters.length,
-    ...shafts.flatMap(s => [s.left, s.right, s.bottom]),
-    ...tunnels.flatMap(t => [t.left, t.right, t.lastCut]),
-  ].join(':');
+  const revision = terrainRevision(level);
   if (old?.volume === volume && old.revision === revision) return old;
   const floors = old?.revision === revision ? old.floors : Array.from({ length: zone.right - zone.left }, (_, dx) => {
     return surfaceAt(null, zone.left + dx, platforms, craters, shafts, zone.surface, height, tunnels) ?? height;
