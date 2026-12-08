@@ -15,7 +15,7 @@ function selectLayout(level) {
   return layoutForScreen(level, globalThis.matchMedia?.(PORTRAIT_MEDIA)?.matches ?? false);
 }
 
-export function useGame(initialId) {
+export function useGame(initialId, sharedAudio) {
   const initialLevel = LEVELS.find(candidate => candidate.id === initialId) ?? LEVELS[0];
   const level = useRef(null);
   if (!level.current) level.current = createLevel(selectLayout(initialLevel), { intro: true });
@@ -29,12 +29,12 @@ export function useGame(initialId) {
   const [confirmingNuke, setConfirmingNuke] = useState(false);
   const [sound, setSound] = useState(readSoundPreference);
   const audio = useRef(null);
-  if (!audio.current) audio.current = createGameAudio();
+  if (!audio.current) audio.current = sharedAudio ?? createGameAudio();
 
   useEffect(() => {
     const controller = audio.current;
-    return () => controller.dispose();
-  }, []);
+    return sharedAudio ? undefined : () => controller.dispose();
+  }, [sharedAudio]);
   useEffect(() => {
     audio.current.setWorld(definition.world);
     audio.current.setEnabled(sound);

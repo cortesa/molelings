@@ -11,7 +11,7 @@ function Pad({ icon, children, className = '', illustrated = false, ...props }) 
   );
 }
 
-export function ControlPanel({ skills, game, t }) {
+export function ControlPanel({ skills, game, t, children }) {
   const panel = useRef(null);
   const surface = useRef(null);
   const { status, tool, view: { tools, available, definition } } = game;
@@ -42,6 +42,7 @@ export function ControlPanel({ skills, game, t }) {
       <Pad icon="apply" className="apply" disabled={!canApply} onClick={game.applyToLeader}>
         {t.apply}
       </Pad>
+      {children}
     </div>
   );
 }

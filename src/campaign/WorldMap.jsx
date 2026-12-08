@@ -27,8 +27,8 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
   useEffect(() => { title.current.focus({ preventScroll: true }); }, []);
   return <main className="world-map" lang={locale} data-embedded={embed || undefined}>
     <header className="map-heading">
-      <p>{GAME_NAME}</p>
-      <h1 ref={title} tabIndex={-1}>{t.title}</h1>
+      <p>{t.title}</p>
+      <h1 ref={title} tabIndex={-1}>{GAME_NAME}</h1>
       <span>{t.tagline}</span>
     </header>
     <div className="map-islands">

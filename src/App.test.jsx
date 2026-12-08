@@ -16,17 +16,17 @@ it('selects and applies a skill to the leader without touching the board', async
   const root = createRoot(el);
   try {
     await act(async () => root.render(<App initialLocale="es" />));
-    expect(el.querySelector('h1')?.textContent).toBe('Molelings');
+    expect(el.querySelector('main').getAttribute('aria-label')).toBe('Molelings');
+    expect(el.querySelector('h1')).toBeNull();
     expect(el.querySelector('canvas')?.width).toBe(640);
     expect(el.querySelector('canvas')?.height).toBe(312);
     const panel = el.querySelector('.control-panel');
     expect(panel.querySelector('canvas').getAttribute('aria-hidden')).toBe('true');
     const build = panel.querySelector('button[data-icon="build"]');
     const block = panel.querySelector('button[data-icon="block"]');
-    const levelPicker = el.querySelector('select');
-    expect(levelPicker.value).toBe('media-vuelta');
+    expect(el.querySelector('select[aria-label=Nivel]')).toBeNull();
     expect(block.getAttribute('aria-pressed')).toBe('true');
-    expect(build.disabled).toBe(true);
+    expect(build).toBeNull();
     expect(panel.querySelector('.apply').disabled).toBe(true);
     const speaker = el.querySelector('.screen .board-sound');
     const pause = el.querySelector('.screen .board-pause');
@@ -69,10 +69,10 @@ it('selects and applies a skill to the leader without touching the board', async
       });
       expect(document.documentElement.lang).toBe('en');
       expect(new URL(window.location.href).searchParams.get('lang')).toBe('en');
-      expect(el.querySelector('h1').textContent).toBe('Molelings');
+      expect(el.querySelector('main').getAttribute('aria-label')).toBe('Molelings');
       expect(el.querySelector('.paused').textContent).toBe('PAUSED');
       expect(el.querySelector('.hint').textContent).toBe('Blocker assigned.');
-      expect(levelPicker.value).toBe('media-vuelta');
+      expect(el.querySelector('.round-name').textContent).toContain('Turn Around');
       expect(block.disabled).toBe(true);
       expect(apply.textContent).toBe('Apply to leader');
       expect(el.querySelector('dialog h2').textContent).toBe('Activate Nuke?');
@@ -123,42 +123,26 @@ it('selects and applies a skill to the leader without touching the board', async
       for (let time = 0; time <= 4100; time += 50) nextFrame(time);
     });
     expect(el.querySelector('.board-cta').textContent).toBe('Reiniciar');
-    await act(async () => {
-      levelPicker.value = 'barranco';
-      levelPicker.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    expect(build.getAttribute('aria-pressed')).toBe('true');
-    expect(build.disabled).toBe(false);
-    expect(block.disabled).toBe(true);
+    await act(async () => root.render(<App key="barranco" initialLocale="es" campaign={{ initialLevel: 'barranco' }} />));
+    const buildInRavine = el.querySelector('button[data-icon="build"]');
+    expect(buildInRavine.getAttribute('aria-pressed')).toBe('true');
+    expect(buildInRavine.disabled).toBe(false);
+    expect(el.querySelector('button[data-icon="block"]')).toBeNull();
     expect(el.querySelector('.board-cta').textContent).toBe('Jugar');
-    await act(async () => {
-      levelPicker.value = 'grieta';
-      levelPicker.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    const blast = panel.querySelector('button[data-icon="blast"]');
-    expect(blast.getAttribute('aria-pressed')).toBe('true');
-    await act(async () => el.querySelector('.board-cta').click());
-    await act(async () => {
-      for (let time = 0; time <= 1500; time += 50) nextFrame(time);
-    });
-    await act(async () => apply.click());
-    expect(blast.disabled).toBe(true);
-    expect(el.querySelector('.hint').textContent).toContain('Mecha encendida');
-    expect(nuke.disabled).toBe(false);
-    await act(async () => pause.click());
-    await act(async () => {
-      levelPicker.value = 'bajo-la-roca';
-      levelPicker.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    const dig = panel.querySelector('button[data-icon="dig"]');
-    expect(dig.getAttribute('aria-pressed')).toBe('true');
-    await act(async () => el.querySelector('.board-cta').click());
-    await act(async () => {
-      for (let time = 0; time <= 1500; time += 50) nextFrame(time);
-    });
-    await act(async () => apply.click());
-    expect(dig.disabled).toBe(true);
-    expect(el.querySelector('.hint').textContent).toContain('Excavación iniciada');
+
+    for (const [id, skill, feedback] of [['grieta', 'blast', 'Mecha encendida'],
+      ['bajo-la-roca', 'dig', 'Excavación iniciada']]) {
+      await act(async () => root.render(<App key={id} initialLocale="es" campaign={{ initialLevel: id }} />));
+      const skillButton = el.querySelector(`button[data-icon="${skill}"]`);
+      expect(skillButton.getAttribute('aria-pressed')).toBe('true');
+      await act(async () => el.querySelector('.board-cta').click());
+      await act(async () => {
+        for (let time = 0; time <= 1500; time += 50) nextFrame(time);
+      });
+      await act(async () => el.querySelector('.apply').click());
+      expect(skillButton.disabled).toBe(true);
+      expect(el.querySelector('.hint').textContent).toContain(feedback);
+    }
 
   } finally {
     await act(async () => root.unmount());
@@ -177,8 +161,10 @@ it('opts into a chrome-free lobby view without removing game controls', () => {
   const standalone = renderToStaticMarkup(<App embed={false} initialLocale="es" />);
   expect(lobby).toContain('data-embed="true"');
   expect(lobby).not.toContain('PROTOTIPO TÁCTIL');
+  expect(lobby).not.toContain('level-picker');
+  expect(lobby).toContain('board-language');
   expect(standalone).not.toContain('data-embed');
-  expect(standalone).toContain('PROTOTIPO TÁCTIL');
+  expect(standalone).not.toContain('PROTOTIPO TÁCTIL');
   for (const label of ['Jugar', 'Nivel', 'Aplicar al líder', 'Sonido', 'Pausar', 'Nuke']) {
     expect(lobby).toContain(label);
   }
@@ -187,10 +173,10 @@ it('opts into a chrome-free lobby view without removing game controls', () => {
 it('renders a fully English lobby view when launched with lang=en', () => {
   const params = '?embed=1&lang=en';
   const markup = renderToStaticMarkup(<App embed={embedFromSearch(params)} initialLocale={localeFromSettings(params)} />);
-  for (const text of ['lang="en"', 'aria-label="Molelings"', 'Turn Around', 'The Chimney', 'Apply to leader', 'Pause', 'Sound', 'Play', 'Walking', 'Activate Nuke?']) {
+  for (const text of ['lang="en"', 'aria-label="Molelings"', 'Turn Around', 'Apply to leader', 'Pause', 'Sound', 'Play', 'Walking', 'Activate Nuke?']) {
     expect(markup).toContain(text);
   }
-  for (const spanish of ['Jugar', 'Pausar', 'Aplicar al líder', 'La chimenea', 'language-picker']) {
+  for (const spanish of ['Jugar', 'Pausar', 'Aplicar al líder', 'La chimenea', 'The Chimney']) {
     expect(markup).not.toContain(spanish);
   }
 });

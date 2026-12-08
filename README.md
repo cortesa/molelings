@@ -56,6 +56,13 @@ Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to 
 
 The example URL is a placeholder for your deployment. Give the iframe a real height; about 520–640 CSS pixels works well in portrait and around 380 or more in landscape. Very short frames can scroll so controls are never clipped. Audio starts after the player interacts with the game. The iframe can be hosted on the lobby's origin, or the game host must allow the lobby's origin in its `Content-Security-Policy: frame-ancestors` setting and must not send a conflicting `X-Frame-Options` header. The app does not change hosting headers, expose messaging to the parent, or require access to the parent document.
 
+### Player frame and preview tools
+
+The cover, world map and level share one centered frame. The player's build
+contains no level selector. For an internal QA preview only, build with
+`VITE_MOLELINGS_TEST_TOOLS=1 npm run build` to enable the collapsible side panel.
+Its level jumps and world transitions never update campaign progress.
+
 ### Optional private sound pack
 
 For a private build, keep the cleared sample at `.private-sfx/hatch-door.wav` (ignored by Git). Build with `VITE_MOLELINGS_DOOR_EFFECT=1 npm run build` and copy the sample to `build/audio/hatch-door.wav` for that deployment only. It starts as the hatch moves; the greeting follows shortly before the first mole drops. A normal build contains no private audio: its hatch, rescue, stair and impact effects are synthesized from scratch in `src/game/gameEffects.js`.

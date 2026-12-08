@@ -10,7 +10,7 @@ vi.mock('../App.jsx', () => ({
   embedFromSearch: () => false,
   default: function Game({ campaign }) {
     return <><output>{campaign.initialLevel}</output>
-      <button onClick={() => campaign.onWin(campaign.initialLevel)}>Finish</button>
+      <button onClick={() => campaign.onWin?.(campaign.initialLevel)}>Finish</button>
       <button onClick={campaign.goToMap}>Map</button></>;
   },
 }));
@@ -49,6 +49,51 @@ it('opens and persists a new portal with one skippable transition', async () => 
     await act(async () => root.unmount());
     el.remove();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('starts the chosen music on the portal click, and keeps preview jumps out of the save', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const el = document.createElement('div');
+  document.body.append(el);
+  const root = createRoot(el);
+  const [cave, crystal, flooded] = WORLD_LEVELS;
+  const data = new Map([[SAVE_KEY, JSON.stringify(cave.levels.map(l => l.id))]]);
+  const storage = { getItem: k => data.get(k), setItem: vi.fn((k,v) => data.set(k,v)) };
+  const audio = Object.fromEntries(['setAudible', 'setWorld', 'setPlaying', 'setEnabled', 'unlock', 'dispose']
+    .map(name => [name, vi.fn()]));
+  const tool = ({ onLevel, onTransition }) => <div data-preview>
+    <button onClick={() => onLevel(flooded.levels[3].id)}>Test level</button>
+    <button onClick={() => onTransition('crystal','flooded')}>Test transition</button>
+  </div>;
+  const click = async target => { await act(async () => target.click()); };
+  try {
+    await act(async () => root.render(<Campaign initialLocale="es" storage={storage} audioController={audio} />));
+    expect(el.querySelector('[data-preview]')).toBeNull();
+    expect(audio.unlock).not.toHaveBeenCalled();
+    await click(el.querySelector('[data-world=crystal].map-island'));
+    expect(el.querySelector('output').textContent).toBe(crystal.levels[0].id);
+    expect(audio.setWorld).toHaveBeenLastCalledWith('crystal');
+    expect(audio.setPlaying).toHaveBeenLastCalledWith(false);
+    expect(audio.unlock).toHaveBeenCalledOnce();
+    await click(el.querySelectorAll('button')[1]);
+    expect(audio.setEnabled).toHaveBeenLastCalledWith(false);
+
+    await act(async () => root.render(<Campaign initialLocale="es" storage={storage} audioController={audio}
+      PreviewTools={tool} />));
+    await click(el.querySelector('[data-preview] button'));
+    expect(el.querySelector('output').textContent).toBe(flooded.levels[3].id);
+    expect(audio.setWorld).toHaveBeenLastCalledWith('flooded');
+    await click(el.querySelector('button'));
+    expect(storage.setItem).not.toHaveBeenCalled();
+    await click(el.querySelector('[data-preview] button:nth-child(2)'));
+    expect(el.querySelector('.world-transition h1').textContent).toBe('Cavernas inundadas');
+    await click(el.querySelector('.transition-skip'));
+    expect(el.querySelector('[data-world=flooded].map-island').disabled).toBe(true);
+  } finally {
+    await act(async () => root.unmount());
+    el.remove();
     vi.unstubAllGlobals();
   }
 });

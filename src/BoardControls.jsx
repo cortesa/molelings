@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import './BoardControls.css';
 
-export function BoardControls({ game, goal, total, world, t }) {
+export function BoardControls({ game, goal, total, world, t, children }) {
   const { status, view, sound, confirmingNuke } = game;
   const controls = useRef(null);
   const dialog = useRef(null);
@@ -54,6 +54,15 @@ export function BoardControls({ game, goal, total, world, t }) {
             : <path fill="currentColor" d="M4 3h3v10H4zm5 0h3v10H9z" />}
         </svg>
       </button>
+      <div className="board-toolbar">
+      <button type="button" className="board-nuke" title={t.abandon}
+        aria-label={t.abandon} aria-haspopup="dialog"
+        disabled={!view.canNuke || !['running', 'paused'].includes(status)} onClick={game.requestNuke}>
+        <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+          <path fill="currentColor" d="M7 1h2v4h2V3h2v4h2v2h-4v2h2v2h-2v-2H9v4H7v-4H5v2H3v-2h2V9H1V7h4V5H3V3h2v2h2z" />
+        </svg>
+      </button>
+      {children}
       <button type="button" className="board-sound" aria-label={t.sound} aria-pressed={sound}
         title={sound ? t.mute : t.unmute} onClick={game.toggleSound}>
         <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
@@ -63,13 +72,7 @@ export function BoardControls({ game, goal, total, world, t }) {
             : <path fill="currentColor" d="M10 5h1v1h1v1h1V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-1v1h-1v1h-1V9h1V7h-1z" />}
         </svg>
       </button>
-      <button type="button" className="board-nuke" title={t.abandon}
-        aria-label={t.abandon} aria-haspopup="dialog"
-        disabled={!view.canNuke || !['running', 'paused'].includes(status)} onClick={game.requestNuke}>
-        <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
-          <path fill="currentColor" d="M7 1h2v4h2V3h2v4h2v2h-4v2h2v2h-2v-2H9v4H7v-4H5v2H3v-2h2V9H1V7h4V5H3V3h2v2h2z" />
-        </svg>
-      </button>
+      </div>
       <dialog ref={dialog} className="nuke-dialog" aria-labelledby="nuke-title" aria-describedby="nuke-description"
         onCancel={event => { event.preventDefault(); game.cancelNuke(); }}>
         <h2 id="nuke-title">{t.nukeTitle}</h2>
