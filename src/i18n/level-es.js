@@ -77,6 +77,21 @@ export const levelsEs = {
     "hint": "Excava un pozo en la repisa morada. Ya abajo, usa Tunelar para pasar por la roca blanda que sostiene el cristal.",
     "boardLabel": "Una veta turquesa corta el paso de arriba. Hay una repisa excavable y una ruta por la roca debajo de la veta."
   },
+  "sin-red": {
+    "title": "Sin red",
+    "hint": "No hay suelo bajo la trampilla. Abre un paraguas a cada topo nada más salir; la salida queda al otro lado de una pared de cristal.",
+    "boardLabel": "Trampilla a gran altura. Tras la caída, una pared de cristal lleva a unas cornisas elevadas y a la salida. Hay que salvar a todos."
+  },
+  "la-aguja-hueca": {
+    "title": "La aguja hueca",
+    "hint": "Busca la repisa intermedia antes de excavar. Abajo, el precipicio está a la derecha y la salida, al otro lado de la roca, a la izquierda.",
+    "boardLabel": "Dos repisas permiten bajar hasta una galería que acaba en un precipicio a la derecha. Un muro bloquea la salida de la izquierda."
+  },
+  "la-camara-sellada": {
+    "title": "La cámara sellada",
+    "hint": "La salida está detrás de la roca agrietada. Mira primero cómo bajar sin despeñarte y por dónde recuperar altura antes de que llegue la fila.",
+    "boardLabel": "Un túnel bajo el cristal, un barranco y una cámara cerrada separan la entrada de la salida."
+  },
   "turn-portrait": {
     "boardLabel": "Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda."
   }

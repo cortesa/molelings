@@ -77,6 +77,21 @@ export const levelsEn = {
     hint: 'Dig a shaft through the purple shelf. At the bottom, use Tunnel to cut through the soft rock beneath the crystal.',
     boardLabel: 'A turquoise vein blocks the upper route. A diggable shelf gives access to the soft rock below it.',
   },
+  'sin-red': {
+    title: 'No Safety Net',
+    hint: 'There is no floor beneath the hatch. Give each mole an Umbrella as soon as it drops; the exit is beyond a crystal wall.',
+    boardLabel: 'A hatch high above the floor. After the drop, a crystal wall leads to raised ledges and the exit. Every mole must survive.',
+  },
+  'la-aguja-hueca': {
+    title: 'The Hollow Spire',
+    hint: 'Find the middle shelf before you dig. Below it, the cliff is on the right and the exit is behind the rock wall on the left.',
+    boardLabel: 'Two shelves lead down to a passage with a cliff to the right. A wall blocks the exit on the left.',
+  },
+  'la-camara-sellada': {
+    title: 'The Sealed Chamber',
+    hint: 'The exit is behind the cracked rock. Work out how to descend safely and regain height before the crew catches up.',
+    boardLabel: 'A tunnel below the crystal, a ravine, and a sealed chamber separate the entrance from the exit.',
+  },
   'turn-portrait': {
     boardLabel: 'Tall cave: the exit is on the left and there is a deep drop on the right.',
   },
