@@ -8,13 +8,13 @@ import './WorldMap.css';
 
 const labels = {
   es: {
-    title: 'Mapa de mundos', tagline: 'Elige un portal', cleared: 'niveles superados',
+    cleared: 'niveles superados',
     enter: 'Entrar', requires: world => `Completa ${world} para abrirlo`,
     unlocked: 'Nuevo mundo desbloqueado', map: 'Mapa de mundos', skip: 'Saltar transición',
     story: { crystal: 'La roca se abre paso entre vetas de cuarzo.', flooded: 'Se oye el agua al otro lado del portal.' },
   },
   en: {
-    title: 'World map', tagline: 'Choose a portal', cleared: 'levels cleared',
+    cleared: 'levels cleared',
     enter: 'Enter', requires: world => `Complete ${world} to unlock`,
     unlocked: 'New world unlocked', map: 'World map', skip: 'Skip transition',
     story: { crystal: 'The rock gives way to veins of quartz.', flooded: 'Water echoes on the far side of the portal.' },
@@ -34,7 +34,6 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
     </div>
     <header className="map-heading">
       <h1 ref={title} tabIndex={-1}><span className="map-wordmark-name">{GAME_NAME}</span><MapWordmark /></h1>
-      <span>{t.tagline}</span>
     </header>
     <div className="map-islands">
       {worlds.map((world, i) => <button key={world.id} type="button" className="map-island" data-world={world.id}

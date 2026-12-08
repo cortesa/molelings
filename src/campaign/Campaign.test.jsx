@@ -118,6 +118,7 @@ it('offers the compact language control on the embedded map and carries the choi
     expect(el.querySelector('.map-heading h1').textContent).toBe('Molelings');
     expect(el.querySelector('.map-wordmark')).not.toBeNull();
     expect(el.querySelector('.map-heading p')).toBeNull();
+    expect(el.querySelector('.map-heading').textContent).toBe('Molelings');
     expect(el.querySelector('[data-world=flooded] .island-title').textContent).toBe('Flooded');
     expect(el.querySelector('.map-island[data-world="cave"]').getAttribute('aria-label')).toMatch(/^Cave:/);
     await act(async () => el.querySelector('.map-island[data-world="cave"]').click());
