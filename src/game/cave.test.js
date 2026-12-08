@@ -82,3 +82,20 @@ it.each([[320, 156], [216, 192]])('renders fully opaque, muted background artwor
   expect(different).toBeGreaterThan(300);
   expect(pixel(width - 1, height - 1)).toMatch(/^#[a-f0-9]{6}$/);
 });
+
+it.each([[320, 156, 306], [216, 192, 795]])('carries the same uninterrupted backdrop to the side edges (%i×%i)', (width, height, seed) => {
+  const values = Array.from({ length: height }, () => Array(width));
+  paintCave({ fillRect(x, y, w, h) {
+    for (let dy = y; dy < y + h; dy++) for (let dx = x; dx < x + w; dx++) values[dy][dx] = this.fillStyle;
+  } }, width, height, [{ start: 0, end: width, y: height - 20 }], seed);
+  const backdrop = createBackdrop(width, height, seed);
+  for (let y = 42; y < height - 20; y++) {
+    for (let x = 0; x < 14; x++) {
+      if (values[y][x] !== backdrop(x, y) || values[y][width - 1 - x] !== backdrop(width - 1 - x, y)) {
+        throw Error(`The backdrop was covered at a side edge on row ${y}`);
+      }
+    }
+  }
+  expect(BACKDROP_PALETTE).not.toContain(values[1][0]);
+  expect(BACKDROP_PALETTE).not.toContain(values[height - 1][width - 1]);
+});

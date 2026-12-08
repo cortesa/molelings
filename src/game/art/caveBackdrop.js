@@ -48,7 +48,8 @@ export function createBackdrop(width, height, seed) {
       const vault = Math.abs(v - (.43 + wobble * .095)) * (1.25 + .8 * Math.abs(u - .5));
       const silhouettes = shapes.reduce((shade, shape) => {
         const d = shape.top ? v : 1 - v;
-        return d + wobble * .08 < shape.reach ? Math.max(shade, shape.shade) : shade;
+        const edge = clamp((shape.reach - d - wobble * .08 + .052) / .12, 0, 1);
+        return Math.max(shade, shape.shade * edge * edge * (3 - 2 * edge));
       }, 0);
       // Soft diagonal rock bands show depth instead of reading as walkable ledges.
       const strata = Math.sin(v * 26 + u * 4 + wobble * 1.8) * .53;

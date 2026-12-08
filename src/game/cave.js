@@ -78,9 +78,7 @@ function createCaveRaster(width, height, land, seed) {
     const cliff = ground && edgeFor(ground);
     const floorDepth = ground ? y - ground.y : -Infinity;
     const roofDepth = roof[x] - y;
-    const side = Math.min(x, width - 1 - x);
-    const wall = side < 2 + Math.floor(noise(y, x, 12, seed + 1) * 7);
-    if (floorDepth >= 0 || roofDepth >= 0 || wall) {
+    if (floorDepth >= 0 || roofDepth >= 0) {
       // Color is sampled on a coarser grid, but the mask still uses the exact level contour.
       const lx = x - x % ROCK_PIXEL, ly = y - y % ROCK_PIXEL;
       const lighting = floorDepth >= 0
@@ -104,7 +102,6 @@ function createCaveRaster(width, height, land, seed) {
       return ROCK[Math.max(0, Math.min(ROCK.length - 1, Math.floor(light)))];
     }
     if (roofDepth < 0 && roofDepth > -3) return '#2b100b';
-    if (side < 14 && noise(y, x, 8, seed + 10) > .67) return '#130b0a';
     return null;
   }
 
