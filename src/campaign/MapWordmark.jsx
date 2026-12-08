@@ -36,7 +36,10 @@ for (const [index, ch] of [...GAME_NAME.toUpperCase()].entries()) {
   const offset = (arch[index] ?? 0) + grassHeadroom;
   if (!starts.has(ch)) starts.set(ch, cursor);
   const [width, outlines, cutout] = shapes[ch];
-  const outline = parse(outlines), hole = cutout ? parse(cutout) : null;
+  const firstL = ch === 'L' && index === GAME_NAME.toUpperCase().indexOf('L');
+  const stairs = '13,36 20,36 20,35 21,35 21,34 22,34 22,33 23,33 23,32 24,32 24,31 30,31';
+  const outline = parse(firstL ? outlines.replace('13,36 22,36 22,31 30,31', stairs) : outlines);
+  const hole = cutout ? parse(cutout) : null;
   const fills = (x, y) => contains(outline, x + .5, y + .5) && (!hole || !contains(hole, x + .5, y + .5));
   for (let y = 0; y < 45; y++) {
     for (let x = 0; x < width;) {
@@ -55,7 +58,9 @@ const perch = (ch, column) => {
   const x = starts.get(ch) + column;
   return { x, y: tops[x] };
 };
-const blockerPerch = perch('S', 15), walkerPerch = perch('L', 26);
+const blockerPerch = perch('S', 15);
+// Walk the contour itself so each foot position meets the stair underneath.
+export const WALKER_ROUTE = Array.from({ length: 12 }, (_, i) => perch('L', 28 - i));
 const glyphPath = (dy = 0) => runs.map(([x, y, w]) => rect(x, y + dy, w, 1)).join('');
 const cave = WORLD_LEVELS.find(({id}) => id === 'cave').levels[0];
 const floor = cave.platforms[0];
@@ -121,6 +126,6 @@ export function MapWordmark() {
     <path d={glyphPath(shadowDepth)} fill="#784c38" />
     <path d={glyphPath()} fill={`url(#${textureId})`} />
     {[...mossLayers].map(([color, d]) => <path key={color} fill={color} d={d} />)}
-    <WordmarkMoles blocker={blockerPerch} walker={walkerPerch} />
+    <WordmarkMoles blocker={blockerPerch} walkerRoute={WALKER_ROUTE} />
   </svg>;
 }
