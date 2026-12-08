@@ -150,4 +150,9 @@ export const levelsEn = {
     hint: "Build the upper route or give every mole Climb and wade through before the flood.",
     boardLabel: "Two routes to the goal: a high bridge or a flooding basin below a basalt wall.",
   },
+  'abre-el-desague': {
+    title: "Drain the Lake",
+    hint: "Give the first mole Swim and Tunnel. Once it cuts through the dam, the lake drains into the lower gallery on the left and the others can walk across.",
+    boardLabel: "A deep lake behind a soft rock dam, with a lower drainage gallery to the left.",
+  },
 };

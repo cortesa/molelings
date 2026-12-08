@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { MAX_WADING_DEPTH, isUnderwater, waterlineAt, wadingFactor } from '../water.js';
 import { BASALT, isProtected, preserveMaterials } from '../materials.js';
 import { FLOODED_LEVELS, FLOODED_PORTRAITS } from './flooded.js';
+import { pixelWater, waterRuns } from '../pixelWater.js';
 import { assign, createLevel, firstEligible, step } from '../engine.js';
 export function plan(def, index, mode) {
   const { x, y } = def.entrance, g = def.crossing?.gap[0], bank = def.crossing?.gap[1], right = a => a.dir === 1;
@@ -29,9 +30,9 @@ export function run(def, moves) {
   }
   return {level,used,lost,last};
 }
-it.each([[FLOODED_LEVELS], [FLOODED_PORTRAITS]])('solves all eight layouts in each format, including both finales', defs => {
-  expect(defs).toHaveLength(8);
-  for (const [i, def] of defs.entries()) {
+it.each([[FLOODED_LEVELS], [FLOODED_PORTRAITS]])('solves all nine layouts in each format, including both finale routes', defs => {
+  expect(defs).toHaveLength(9);
+  for (const [i, def] of defs.slice(0, 8).entries()) {
     for (const mode of i === 7 ? ['high', 'low'] : ['high']) {
       const { level, last } = run(def, plan(def, i, mode));
       expect(level.result, `${def.id}: ${mode}`).toBe('win');
@@ -69,4 +70,23 @@ it('protects basalt from the same excavation masks as crystal', () => {
   const patches = [];
   preserveMaterials((...rect) => patches.push(rect), [layer], 12)(4, 4, 6, 6);
   expect(patches.reduce((area, [, , width, height]) => area + width * height, 0)).toBe(24);
+});
+
+it.each([FLOODED_LEVELS.at(-1), FLOODED_PORTRAITS.at(-1)])('drains the dam for the non-swimmers ($width px)', def => {
+  const opening = { swim: a => a.id === 1, tunnel: a => a.id === 1 };
+  const { level, used, lost } = run(def, opening);
+  expect(level.result).toBe('win');
+  expect(level.saved).toBe(6);
+  expect(used).toEqual(['swim', 'tunnel']);
+  expect(lost).toEqual([]);
+  const water = pixelWater(level);
+  const runs = waterRuns(water);
+  const drainBank = def.platforms.find(p => p.fractured).start - 49;
+  expect(runs.slice(20, drainBank).flat().length).toBeGreaterThan(0);
+  expect(runs.flat().reduce((sum, [a, b]) => sum + b - a, 0)).toBe(water.initial);
+  const noSwim = run(def, { tunnel: opening.tunnel });
+  expect(noSwim.lost).toEqual([[1, expect.any(Number), 'water']]);
+  expect(noSwim.level.saved).toBe(5);
+  expect(noSwim.level.result).toBe('lose');
+  expect(run(def, { swim: opening.swim }).level.saved).toBe(0);
 });

@@ -150,4 +150,9 @@ export const levelsEs = {
     hint: "Puedes construir por arriba o dar Escalar a todo el grupo y vadear antes de que el agua les cubra.",
     boardLabel: "Dos rutas hacia el portal: un puente alto o una cubeta que se inunda bajo una pared de basalto.",
   },
+  'abre-el-desague': {
+    title: "Abre el desagüe",
+    hint: "Dale Nadar y Tunelar al primer topo. Al perforar la presa, el agua cae a la galería de la izquierda y el resto puede cruzar el lago a pie.",
+    boardLabel: "Un lago profundo tras una presa de roca blanda, con una galería de desagüe más baja a la izquierda.",
+  },
 };

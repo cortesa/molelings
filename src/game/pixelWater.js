@@ -157,7 +157,8 @@ export function pixelWater(level) {
     for (const plan of state.sources) feed(state, plan, level.tick);
     // 30 fluid steps/s while the game remains at 60 Hz. Static pools cost
     // nothing per frame; a real opening or an inlet wakes the grid.
-    if (state.active && level.tick % 2 === 0) {
+    const steps = level.definition.liquidSteps ?? (level.tick % 2 === 0 ? 1 : 0);
+    for (let i = 0; state.active && i < steps; i++) {
       let moved = 0;
       if (!state.settling) {
         const key = liquidFingerprint(state);

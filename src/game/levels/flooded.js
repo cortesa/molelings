@@ -176,6 +176,27 @@ function twinRoutes(width, height, bank, y, seed) {
   };
 }
 
+function lakeOutlet(width, height, y, portrait) {
+  const lip = portrait ? 93 : 127, dam = lip + 8, lakeEdge = dam + 26;
+  const shore = Array.from({ length: 14 }, (_, i) =>
+    ({ start: lakeEdge + i, end: lakeEdge + i + 1, y: y + 1 - i }));
+  return {
+    id: 'abre-el-desague', world, width, height, seed: 2590, liquidSteps: 3,
+    entrance: { x: lip - 26, y, dir: 1 }, exit: { x: width - 29, y: y - 12 },
+    platforms: [
+      ...rock(profile(0, 20, y - 7, [[10, 15, 1]])),
+      ...profile(20, lip - 49, y + 26, [[24, 28, -1]]),
+      ...profile(lip - 49, lip, y, [[lip - 49, lip - 43, 1]]),
+      { start: lip, end: dam, y: y - 21, fractured: true },
+      ...profile(dam, lakeEdge, y + 2, [[dam + 7, dam + 15, 1]]),
+      ...shore, ...shelf(lakeEdge + 14, width, y - 12),
+    ],
+    water: [reservoir(dam, lakeEdge + 14, y - 12)],
+    tools: { swim: 1, tunnel: 1 }, initialSkill: 'swim',
+    releaseTicks: [1, 245, 329, 413, 497, 581], goal: 6, seconds: 34,
+  };
+}
+
 function levels(width, height, y, portrait) {
   const bank = portrait ? 95 : 137;
   return [
@@ -187,6 +208,7 @@ function levels(width, height, y, portrait) {
     turnaround(portrait ? REVERSE_BRIDGE_PORTRAIT : REVERSE_BRIDGE),
     submergedLock(portrait ? FUSE_AND_SHAFT_PORTRAIT : FUSE_AND_SHAFT),
     twinRoutes(width, height, bank + 10, y + 1, 2539),
+    lakeOutlet(width, height, y, portrait),
   ];
 }
 
