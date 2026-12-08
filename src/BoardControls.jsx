@@ -24,12 +24,16 @@ export function BoardControls({ game, goal, total, world, locale, onLanguage, t 
     <div ref={controls} className="board-controls" data-world={world}>
       <button type="button" className="board-settings" aria-label={t.settings} title={t.settings}
         aria-haspopup="dialog" disabled={confirmingNuke} onClick={game.openSettings}>
-        <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+        <svg viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
           <path fill="currentColor" fillRule="evenodd"
-            d="M6 1h4v2h2v1h2v2h1v4h-1v2h-2v1h-2v2H6v-2H4v-1H2v-2H1V6h1V4h2V3h2zM6 6v4h4V6z" />
+            d="M10 1h4v4l2 1 3-3 3 3-3 3 1 1h3v4h-3l-1 2 3 3-3 3-3-3-2 1v3h-4v-3l-2-1-3 3-3-3 3-3-1-2H1v-4h3l1-2-3-3 3-3 3 3 2-1zM10 8h4l2 2v4l-2 2h-4l-2-2v-4z" />
         </svg>
       </button>
       <div className="board-toolbar">
+        <div className="board-hud" aria-label={t.score}>
+          <span>{t.safe} <strong>{view.saved}/{total}</strong></span>
+          <span>{t.time} <strong>{view.seconds}s</strong></span>
+        </div>
         <button type="button" className="board-nuke" title={t.abandon}
           aria-label={t.abandon} aria-haspopup="dialog"
           disabled={!view.canNuke || settingsOpen || !['running', 'paused'].includes(status)} onClick={game.requestNuke}>
@@ -37,10 +41,6 @@ export function BoardControls({ game, goal, total, world, locale, onLanguage, t 
             <path fill="currentColor" d="M7 1h2v4h2V3h2v4h2v2h-4v2h2v2h-2v-2H9v4H7v-4H5v2H3v-2h2V9H1V7h4V5H3V3h2v2h2z" />
           </svg>
         </button>
-        <div className="board-hud" aria-label={t.score}>
-          <span>{t.safe} <strong>{view.saved}/{total}</strong></span>
-          <span>{t.time} <strong>{view.seconds}s</strong></span>
-        </div>
       </div>
       <dialog ref={settingsDialog} className="board-dialog settings-dialog" aria-labelledby={id + '-settings'}
         onCancel={event => { event.preventDefault(); game.closeSettings(); }}>

@@ -80,8 +80,6 @@ export function paintSkillArt(rect, skill, x, y, muted) {
   const pixels = (muted ? mutedSprites : sprites)[skill];
   if (!pixels) return false;
   const draw = (color, dx, dy, w = 1, h = 1) => rect(color, x + dx, y + dy, w, h);
-  draw(muted ? '#20191a' : '#1f2624', 0, 0, SKILL_ART_WIDTH, SKILL_ART_HEIGHT);
-  draw(muted ? '#493d3b' : '#5a756b', 1, SKILL_ART_HEIGHT - 2, SKILL_ART_WIDTH - 2, 1);
   for (const { color, x: sx, y: sy } of pixels) draw(color, 2 + sx, 1 + sy);
   decorations[skill]?.(draw, muted);
   return true;

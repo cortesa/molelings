@@ -27,6 +27,8 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(el.querySelector('select[aria-label=Nivel]')).toBeNull();
     expect(block.getAttribute('aria-pressed')).toBe('true');
     expect(build).toBeNull();
+    expect(block.getAttribute('aria-label')).toContain(block.title);
+    expect(block.textContent).toBe('1');
     expect(panel.querySelector('.apply').disabled).toBe(true);
     for (const dialog of el.querySelectorAll('dialog')) {
       dialog.showModal ??= () => { dialog.open = true; };
@@ -94,6 +96,7 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(apply.disabled).toBe(true);
     const nuke = el.querySelector('.screen .board-nuke');
     expect(nuke.disabled).toBe(false);
+    expect(hud.nextElementSibling).toBe(nuke);
     expect(panel.querySelector('[data-icon="nuke"]')).toBeNull();
     const dialog = el.querySelector('.nuke-dialog');
     // jsdom has HTMLDialogElement but doesn't implement the modal methods.

@@ -2,10 +2,13 @@ import React, { useLayoutEffect, useRef } from 'react';
 import { drawControlPanel } from './game/panelLayout.js';
 import './ControlPanel.css';
 
-function Pad({ icon, children, className = '', illustrated = false, ...props }) {
+function Pad({ icon, children, className = '', count, ...props }) {
+  const illustrated = count !== undefined;
   return (
     <button className={'pad ' + (illustrated ? 'skill-tile ' : '') + className} data-icon={icon} type="button" {...props}>
-      <span className="pad-icon" data-skill-art={illustrated || undefined} aria-hidden="true" />
+      <span className="pad-icon" data-skill-art={illustrated || undefined} aria-hidden="true">
+        {illustrated && <span className="skill-count">{count}</span>}
+      </span>
       {children}
     </button>
   );
@@ -34,9 +37,9 @@ export function ControlPanel({ skills, game, t, children }) {
       <canvas ref={surface} className="panel-art" aria-hidden="true" />
       <div className="panel-row skill-tray" role="group" aria-label={t.skills}>
         {skills.map(({ id, name }) => (
-          <Pad key={id} icon={id} illustrated data-allowed={Boolean(definition.tools[id])} aria-pressed={id === tool} disabled={!tools[id]} onClick={() => game.choose(id)}>
-            <span className="skill-name">{name}</span><span className="count" aria-label={t.available(tools[id] ?? 0)}>{tools[id] ?? 0}</span>
-          </Pad>
+          <Pad key={id} icon={id} count={tools[id] ?? 0} title={name}
+            aria-label={name + ', ' + t.available(tools[id] ?? 0)} aria-pressed={id === tool}
+            disabled={!tools[id]} onClick={() => game.choose(id)} />
         ))}
       </div>
       <Pad icon="apply" className="apply" disabled={!canApply} onClick={game.applyToLeader}>

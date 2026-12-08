@@ -1,15 +1,16 @@
 import { expect, it } from 'vitest';
 import { paintPanel } from './panelArt.js';
 
-it('paints active and inactive controls in their supplied positions', () => {
+it('keeps skill art transparent while painting active and inactive icons in place', () => {
   const calls = [];
   const ctx = { fillRect(...rect) { calls.push([this.fillStyle, ...rect]); } };
   paintPanel(ctx, 150, 70, [
     { x: 4, y: 4, w: 60, h: 36, icon: 'build', iconX: 9, iconY: 10, variant: 'active' },
     { x: 69, y: 4, w: 65, h: 36, icon: 'block', iconX: 74, iconY: 10, variant: 'inactive' },
   ]);
-  expect(calls).toContainEqual(['#325347', 5, 5, 58, 32]);
-  expect(calls).toContainEqual(['#332829', 70, 5, 63, 32]);
+  expect(calls).not.toContainEqual(['#325347', 5, 5, 58, 32]);
+  expect(calls).not.toContainEqual(['#332829', 70, 5, 63, 32]);
+  expect(calls.some(([color]) => color === '#1f2624' || color === '#20191a')).toBe(false);
   expect(calls).toContainEqual(['#c4cbd0', 24, 24, 5, 1]);
   expect(calls).toContainEqual(['#776445', 96, 15, 1, 1]);
 });
