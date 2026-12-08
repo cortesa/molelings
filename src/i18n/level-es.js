@@ -11,12 +11,12 @@ export const levelsEs = {
   },
   "grieta": {
     "title": "La grieta",
-    "hint": "Aplica Explosión cuando el líder llegue a la roca agrietada. Ese topo se queda ahí y abre paso al resto.",
+    "hint": "Aplica Explosión justo antes de que el líder toque la roca agrietada. Ese topo se queda ahí y abre paso al resto.",
     "boardLabel": "Túnel de cueva. Una cresta de roca agrietada corta el paso antes de la salida."
   },
   "al-otro-lado": {
     "title": "Al otro lado",
-    "hint": "Primero construye un puente en el borde del barranco. Luego espera a que el líder llegue a la roca agrietada y aplica Explosión.",
+    "hint": "Primero construye un puente en el borde del barranco. Luego aplica Explosión justo antes de que el líder toque la roca agrietada.",
     "boardLabel": "Un barranco separa la entrada de una plataforma elevada. Más allá, una roca agrietada bloquea el paso a la salida."
   },
   "bajo-la-roca": {

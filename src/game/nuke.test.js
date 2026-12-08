@@ -3,6 +3,7 @@ import { createLevel, step } from './engine.js';
 import { TURN } from './levels.js';
 import { BLAST_TICKS, CRATER_RX, CRATER_RY, FUSE_TICKS, armNuke, craterSpan, detonate, makeCrater, removedAt } from './nuke.js';
 import { SPRITE_HEIGHT, SPRITE_WIDTH } from './sprites.js';
+import { cutCrater } from './blastArt.js';
 import { surfaceAt } from './terrain.js';
 
 it('cuts a 4-by-2 topillo ellipse centered in the active sprite', () => {
@@ -17,6 +18,22 @@ it('cuts a 4-by-2 topillo ellipse centered in the active sprite', () => {
   expect(Math.max(...rows.map(([lo, hi]) => hi - lo))).toBe(52);
   expect(removedAt([crater], agent.x, agent.y)).toBe(true);
   expect(removedAt([crater], agent.x + 27, agent.y)).toBe(false);
+});
+
+it('cuts only a 1.5-by-1.5 topillo ellipse when the blast is individual', () => {
+  const agent = { x: 120, y: 106, id: 1 };
+  const crater = makeCrater(agent, 20, { individual: true });
+  expect(crater.rx * 2).toBe(SPRITE_WIDTH * 1.5);
+  expect(crater.ry * 2).toBe(SPRITE_HEIGHT * 1.5);
+  expect(removedAt([crater], agent.x, agent.y)).toBe(true);
+  expect(removedAt([crater], agent.x + 10, crater.y)).toBe(false);
+  expect(removedAt([crater], agent.x, crater.y + 11)).toBe(false);
+
+  const exposed = new Set();
+  cutCrater((x, y, w) => { for (let i = 0; i < w; i++) exposed.add(`${x + i},${y}`); }, crater, 320, 156);
+  for (let y = 80; y < 120; y++) for (let x = 90; x < 150; x++) {
+    expect(exposed.has(`${x},${y}`)).toBe(Boolean(removedAt([crater], x, y)));
+  }
 });
 
 it('changes support but does not directly injure characters inside the ellipse', () => {
@@ -50,6 +67,7 @@ it('counts down independently, staggers the blasts, then lets the particles fini
   expect(level.crew.map(a => a.id)).toEqual([2]);
   for (let i = 0; i < 9; i++) step(level);
   expect(level.craters).toHaveLength(2);
+  for (const crater of level.craters) expect([crater.rx, crater.ry]).toEqual([CRATER_RX, CRATER_RY]);
   expect(level.crew).toHaveLength(0);
   expect(level.result).toBeNull();
   for (let i = 0; i < BLAST_TICKS; i++) step(level);

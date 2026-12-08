@@ -1,14 +1,15 @@
 import { expect, it } from 'vitest';
 import { assign, createLevel, firstEligible, step } from './engine.js';
 import { DEEP_PASS, FISSURE, TURN } from './levels.js';
-import { armNuke, FUSE_TICKS } from './nuke.js';
+import { layoutForScreen } from './portrait.js';
+import { armNuke, CRATER_RX, CRATER_RY, FUSE_TICKS } from './nuke.js';
 
-function play(definition, build, blast, rockDistance = 8) {
+function play(definition, build, blast, rockDistance = 5) {
   const level = createLevel(definition);
   const rock = definition.platforms.find(p => p.fractured).start;
   while (!level.result) {
     const builder = firstEligible(level, 'build');
-    if (build && builder?.x >= 128 && builder.x < 132) assign(level, builder.id, 'build');
+    if (build && builder?.x >= definition.crossing?.gap[0] - 4 && builder.x < definition.crossing?.gap[0]) assign(level, builder.id, 'build');
     const leader = firstEligible(level, 'blast');
     if (blast && leader?.x >= rock - rockDistance && leader.x < rock && leader.dir === 1) assign(level, leader.id, 'blast');
     step(level);
@@ -16,8 +17,9 @@ function play(definition, build, blast, rockDistance = 8) {
   return level;
 }
 
-it.each([3, 5, 8])('opens the fissure with one charge placed %ipx before the wall', distance => {
-  const result = play(FISSURE, false, true, distance);
+const fissures = [false, true].flatMap(portrait => [1, 3, 5, 6].map(distance => [portrait, distance]));
+it.each(fissures)('opens the fissure (portrait=%s) with one charge %ipx before the wall', (portrait, distance) => {
+  const result = play(layoutForScreen(FISSURE, portrait), false, true, distance);
   expect(result.result).toBe('win');
   expect(result.saved).toBe(7);
   expect(result.lost).toBe(1);
@@ -25,11 +27,12 @@ it.each([3, 5, 8])('opens the fissure with one charge placed %ipx before the wal
   expect(result.nuke).toBe(false);
 });
 
-it('needs both skills for the fourth route, not one or the other', () => {
-  expect(play(DEEP_PASS, true, true).result).toBe('win');
-  expect(play(DEEP_PASS, true, false).result).toBe('lose');
-  expect(play(DEEP_PASS, false, true).result).toBe('lose');
-  expect(play(FISSURE, false, false).saved).toBe(0);
+it.each([false, true])('needs both skills for the fourth route (portrait=%s)', portrait => {
+  const stage = layoutForScreen(DEEP_PASS, portrait);
+  expect(play(stage, true, true).saved).toBe(7);
+  expect(play(stage, true, false).result).toBe('lose');
+  expect(play(stage, false, true).result).toBe('lose');
+  expect(play(layoutForScreen(FISSURE, portrait), false, false).saved).toBe(0);
 });
 
 it('counts down only on the assigned topo, leaving the level and releases active', () => {
@@ -61,6 +64,9 @@ it.each([{ useNuke: false, height: 5 }, { useNuke: false, height: 34 }, { useNuk
     const events = [];
     while (!level.craters.length && level.tick < FUSE_TICKS) step(level, (...event) => events.push(event));
     expect(level.tick).toBeLessThan(FUSE_TICKS);
+    const [crater] = level.craters;
+    expect(crater.rx * 2).toBe(useNuke ? CRATER_RX * 2 : 19.5);
+    expect(crater.ry * 2).toBe(useNuke ? CRATER_RY * 2 : 22.5);
     expect(topo.y).toBe(ground);
     expect(events).toEqual([['fall', 1], ['blast', 1]]);
     expect(level.lost).toBe(1);

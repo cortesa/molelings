@@ -1,5 +1,5 @@
 import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SOFT_LANDING, THROUGH_ROCK, SHAFT_TURN, SHAFT_BRIDGE } from './levels.js';
-import { crackedRock, suspended } from './levels/formations.js';
+import { crackedRock, CRACKED_ROCK_WIDTH, suspended } from './levels/formations.js';
 import { profile } from './terrain.js';
 import { TWO_PATHS_PORTRAIT } from './levels/mine.js';
 import { CHIMNEY_PORTRAIT } from './levels/chimney.js';
@@ -42,7 +42,7 @@ const levels = {
     entrance: { x: 45, y: 125, dir: 1 }, exit: { x: 178, y: 146 },
     platforms: [
       ...profile(0, 100, 125, [[18, 26, 1], [57, 64, -1], [80, 84, 1]]),
-      ...crackedRock(100, 125), ...shelves(110, 150, 135, 1), ...profile(150, WIDTH, 146, [[159, 167, 1], [190, 197, -1]]),
+      ...crackedRock(100, 125), ...shelves(100 + CRACKED_ROCK_WIDTH, 150, 135, 1), ...profile(150, WIDTH, 146, [[159, 167, 1], [190, 197, -1]]),
     ],
     seed: 795,
   }),
@@ -51,7 +51,7 @@ const levels = {
     crossing: { gap: [65, 89], rise: 13, groundY: 134 },
     platforms: [...profile(0, 65, 134, [[10, 18, 1], [38, 46, -1], [50, 54, 1]]),
       ...shelves(89, 134, 121, 2), ...crackedRock(134, 121),
-      ...profile(144, 164, 130, []), ...profile(164, WIDTH, 150, [[173, 180, 1], [200, 206, -1]])],
+      ...profile(134 + CRACKED_ROCK_WIDTH, 164, 130, []), ...profile(164, WIDTH, 150, [[173, 180, 1], [200, 206, -1]])],
     seed: 803,
   }),
   [SOFT_LANDING.id]: narrow(SOFT_LANDING, {

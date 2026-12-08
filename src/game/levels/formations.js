@@ -1,10 +1,10 @@
 // A narrow shelf of fractured rock plugs a downhill passage. Opening it does
 // not require climbing out of both sides of the blast crater.
-export const crackedRock = (x, y) => [
-  { start: x, end: x + 3, y: y - 5 },
-  { start: x + 3, end: x + 8, y: y - 6 },
-  { start: x + 8, end: x + 10, y: y - 4 },
-].map(segment => ({ ...segment, fractured: true }));
+const CRACKED_ROCK_PROFILE = [-5, -6, -6];
+export const CRACKED_ROCK_WIDTH = CRACKED_ROCK_PROFILE.length;
+export const crackedRock = (x, y) => CRACKED_ROCK_PROFILE.map((offset, i) => ({
+  start: x + i, end: x + i + 1, y: y + offset, fractured: true,
+}));
 
 // Chipped overhangs share their underside data with the excavation engine.
 export function suspended(segments, bottom, salt) {

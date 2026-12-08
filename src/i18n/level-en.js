@@ -11,12 +11,12 @@ export const levelsEn = {
   },
   grieta: {
     title: 'The Fissure',
-    hint: 'Use Blast when the leader reaches the cracked rock. That mole stays put and clears the way for the others.',
+    hint: 'Use Blast just before the leader touches the cracked rock. That mole stays put and clears the way for the others.',
     boardLabel: 'A ridge of cracked rock blocks the cave tunnel just before the exit.',
   },
   'al-otro-lado': {
     title: 'Across the Gap',
-    hint: 'Build a bridge from the edge of the ravine. Then wait for the leader to reach the cracked rock and use Blast.',
+    hint: 'Build a bridge from the edge of the ravine. Then use Blast just before the leader touches the cracked rock.',
     boardLabel: 'A ravine separates the entrance from a raised platform. Farther on, cracked rock blocks the way to the exit.',
   },
   'bajo-la-roca': {

@@ -19,7 +19,7 @@ it.each([
   [0, .01, [['block', 115, 112]]],
   [1, .01, [['build', 82, 142]]],
   [2, .01, [['blast', 94, 125]]],
-  [3, .01, [['build', 61, 134], ['blast', 127, 121]]],
+  [3, .01, [['build', 61, 134], ['blast', 129, 121]]],
   [4, .01, [['dig', 89, 74], ['block', 151, 103]]],
   [4, .99, [['dig', 87, 72], ['build', 108, 101]]],
 ])('plays through mobile level %i with viewport-specific terrain (roll %s)', (index, roll, actions) => {
