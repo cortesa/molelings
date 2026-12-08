@@ -65,7 +65,9 @@ const glyphPath = (dy = 0) => runs.map(([x, y, w]) => rect(x, y + dy, w, 1)).joi
 const cave = WORLD_LEVELS.find(({id}) => id === 'cave').levels[0];
 const floor = cave.platforms[0];
 // A strip below the walkable surface of the first Cave level, without moss.
-const patchWidth = 180, patchHeight = artHeight;
+// Sample more source rock across the same title, keeping hard pixel edges.
+const grainScale = .8;
+const patchWidth = 200, patchHeight = Math.ceil(artHeight / grainScale);
 const patchTop = floor.y + 9;
 const rock = sampleLevelTerrain(cave, patchTop + patchHeight);
 const sample = (x, y) => rock(floor.start + 26 + x, patchTop + y) ?? '#9c6247';
@@ -119,7 +121,8 @@ export function MapWordmark() {
     shapeRendering="crispEdges"
     viewBox={`0 0 ${cursor} ${artHeight}`}>
     <defs>
-      <pattern id={textureId} patternUnits="userSpaceOnUse" width={patchWidth} height={patchHeight}>
+      <pattern id={textureId} patternUnits="userSpaceOnUse" width={patchWidth} height={patchHeight}
+        patternTransform={`scale(${grainScale})`}>
         {[...rockLayers].map(([tone, d]) => <path key={tone} fill={litRock(tone)} d={d} />)}
       </pattern>
     </defs>

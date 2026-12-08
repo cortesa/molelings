@@ -45,9 +45,12 @@ function layerFor(world) {
   return terrain;
 }
 
-export function paintWorldIsland(rect, world, locked, tick = 0) {
-  const { source, fragments, pond, lake } = layerFor(world);
-  for (const fragment of fragments) rect(...fragment);
+export function paintWorldIslandTerrain(rect, world) {
+  for (const fragment of layerFor(world).fragments) rect(...fragment);
+}
+
+export function paintWorldIslandFeatures(rect, world, locked, tick = 0) {
+  const { source, pond, lake } = layerFor(world);
   if (pond) {
     // A real piece of Vado de musgo, drawn with the same liquid painter.
     paintWater((color, x, y, w, h) => {
@@ -60,4 +63,9 @@ export function paintWorldIsland(rect, world, locked, tick = 0) {
     }, lake, tick);
   }
   paintExitPortal(rect, tick, { ...source.exit, ...ISLAND_PORTAL }, { world, exitClosed: locked });
+}
+
+export function paintWorldIsland(rect, world, locked, tick = 0) {
+  paintWorldIslandTerrain(rect, world);
+  paintWorldIslandFeatures(rect, world, locked, tick);
 }

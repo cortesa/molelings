@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { ISLAND_WIDTH, ISLAND_HEIGHT, paintWorldIsland } from './islandArt.js';
+import { ISLAND_WIDTH, ISLAND_HEIGHT, paintWorldIslandTerrain, paintWorldIslandFeatures } from './islandArt.js';
+import { MAP_ISLAND_TAIL, paintMapIslandAmbience } from './mapIslandAmbience.js';
 import { paintIslandTrails, paintStarfield } from './mapSceneArt.js';
 
 export function MapScene({ worldTiles = false }) {
@@ -12,6 +13,16 @@ export function MapScene({ worldTiles = false }) {
     if (!ctx) return;
     const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const cache = new Map();
+    const frame = surface.ownerDocument.createElement('canvas');
+    frame.width = ISLAND_WIDTH;
+    frame.height = ISLAND_HEIGHT + MAP_ISLAND_TAIL;
+    const frameCtx = frame.getContext('2d');
+    if (!frameCtx) return;
+    const paintRect = target => (color, ...bounds) => {
+      target.fillStyle = color;
+      target.fillRect(...bounds);
+    };
+    const effectRect = paintRect(frameCtx);
     const tiles = () => worldTiles ? [...host.querySelectorAll('[data-map-tile]')] : [];
     let islands = [], animation, previous = -Infinity;
 
@@ -19,20 +30,25 @@ export function MapScene({ worldTiles = false }) {
       ctx.clearRect(0, 0, surface.width, surface.height);
       paintStarfield(ctx, surface.width, surface.height, time, media?.matches);
       paintIslandTrails(ctx, islands);
+      const tick = media?.matches ? 0 : Math.floor(time * .06);
       for (const island of islands) {
         const { id, locked, x, y, w, h } = island;
-        const key = `${id}:${locked}`;
+        const key = id;
         if (!cache.has(key)) {
           const tile = surface.ownerDocument.createElement('canvas');
           tile.width = ISLAND_WIDTH;
           tile.height = ISLAND_HEIGHT;
           const tileCtx = tile.getContext('2d');
           if (!tileCtx) continue;
-          paintWorldIsland((color, ...bounds) => { tileCtx.fillStyle = color; tileCtx.fillRect(...bounds); }, id, locked, 21);
+          paintWorldIslandTerrain(paintRect(tileCtx), id);
           cache.set(key, tile);
         }
         ctx.globalAlpha = locked ? .74 : 1;
-        ctx.drawImage(cache.get(key), x, y, w, h);
+        frameCtx.clearRect(0, 0, frame.width, frame.height);
+        frameCtx.drawImage(cache.get(key), 0, 0);
+        paintWorldIslandFeatures(effectRect, id, locked, tick);
+        paintMapIslandAmbience(effectRect, id, tick);
+        ctx.drawImage(frame, x, y, w, h * frame.height / ISLAND_HEIGHT);
       }
       ctx.globalAlpha = 1;
     };
