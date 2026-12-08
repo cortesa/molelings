@@ -7,10 +7,6 @@ const looseShelf = (segments, bottom, salt) =>
 export const CHIMNEY = {
   id: 'la-chimenea',
   world: 'cave',
-  title: 'La chimenea',
-  lesson: 'Escalar + Excavar',
-  hint: 'Equipa Escalar a cada topo. Ya arriba, usa Excavar en la repisa agrietada para bajar por el pozo a la galería. El borde derecho queda demasiado alto.',
-  boardLabel: 'Un muro lleva a una repisa. Debajo hay una galería intermedia por la que se puede bajar hasta la salida.',
   entrance: { x: 69, y: 112, dir: 1 },
   exit: { x: 277, y: 115 },
   platforms: [

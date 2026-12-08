@@ -3,6 +3,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import App, { embedFromSearch } from './App';
+import { localeFromSettings } from './i18n/index.js';
 
 it('selects and applies a skill to the leader without touching the board', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -14,8 +15,8 @@ it('selects and applies a skill to the leader without touching the board', async
   document.body.append(el);
   const root = createRoot(el);
   try {
-    await act(async () => root.render(<App />));
-    expect(el.querySelector('h1')?.textContent).toBe('React Lemmings');
+    await act(async () => root.render(<App initialLocale="es" />));
+    expect(el.querySelector('h1')?.textContent).toBe('Molelings');
     expect(el.querySelector('canvas')?.width).toBe(640);
     expect(el.querySelector('canvas')?.height).toBe(312);
     const panel = el.querySelector('.control-panel');
@@ -59,6 +60,30 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(apply.textContent).toBe('Aplicar al líder');
     await act(async () => apply.click());
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
+    const originalUrl = window.location.href;
+    const language = el.querySelector('.language-picker');
+    try {
+      await act(async () => {
+        language.value = 'en';
+        language.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      expect(document.documentElement.lang).toBe('en');
+      expect(new URL(window.location.href).searchParams.get('lang')).toBe('en');
+      expect(el.querySelector('h1').textContent).toBe('Molelings');
+      expect(el.querySelector('.paused').textContent).toBe('PAUSED');
+      expect(el.querySelector('.hint').textContent).toBe('Blocker assigned.');
+      expect(levelPicker.value).toBe('media-vuelta');
+      expect(block.disabled).toBe(true);
+      expect(apply.textContent).toBe('Apply to leader');
+      expect(el.querySelector('dialog h2').textContent).toBe('Activate Nuke?');
+      await act(async () => {
+        language.value = 'es';
+        language.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
+    } finally {
+      window.history.replaceState(window.history.state, '', originalUrl);
+    }
     expect(block.disabled).toBe(true);
     expect(apply.disabled).toBe(true);
     const nuke = el.querySelector('.screen .board-nuke');
@@ -138,13 +163,24 @@ it('selects and applies a skill to the leader without touching the board', async
 it('opts into a chrome-free lobby view without removing game controls', () => {
   expect(embedFromSearch('?embed=1&foo=anything')).toBe(true);
   for (const search of ['', '?embed=0', '?embed=true', '?mode=iframe']) expect(embedFromSearch(search)).toBe(false);
-  const lobby = renderToStaticMarkup(<App embed />);
-  const standalone = renderToStaticMarkup(<App embed={false} />);
+  const lobby = renderToStaticMarkup(<App embed initialLocale="es" />);
+  const standalone = renderToStaticMarkup(<App embed={false} initialLocale="es" />);
   expect(lobby).toContain('data-embed="true"');
   expect(lobby).not.toContain('PROTOTIPO TÁCTIL');
   expect(standalone).not.toContain('data-embed');
   expect(standalone).toContain('PROTOTIPO TÁCTIL');
   for (const label of ['Jugar', 'Nivel', 'Aplicar al líder', 'Sonido', 'Pausar', 'Nuke']) {
     expect(lobby).toContain(label);
+  }
+});
+
+it('renders a fully English lobby view when launched with lang=en', () => {
+  const params = '?embed=1&lang=en';
+  const markup = renderToStaticMarkup(<App embed={embedFromSearch(params)} initialLocale={localeFromSettings(params)} />);
+  for (const text of ['lang="en"', 'aria-label="Molelings"', 'Turn Around', 'The Chimney', 'Apply to leader', 'Pause', 'Sound', 'Play', 'Walking', 'Activate Nuke?']) {
+    expect(markup).toContain(text);
+  }
+  for (const spanish of ['Jugar', 'Pausar', 'Aplicar al líder', 'La chimenea', 'language-picker']) {
+    expect(markup).not.toContain(spanish);
   }
 });

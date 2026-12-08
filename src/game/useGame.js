@@ -7,7 +7,6 @@ import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
 import { availability, snapshot } from './roundView.js';
 import { advanceFrame } from './frame.js';
-import { skillMessage } from './skills/catalog.js';
 
 function selectLayout(level) {
   return layoutForScreen(level, globalThis.matchMedia?.(PORTRAIT_MEDIA)?.matches ?? false);
@@ -95,7 +94,7 @@ export function useGame() {
     const ctx = canvas.current?.getContext('2d');
     if (ctx) paintDisplay(ctx, current, tool);
     setView(snapshot(current));
-    setMessage(skillMessage(tool, leader));
+    setMessage({ key: tool, active: tool === 'tunnel' && leader.role === 'tunnel' });
   }
 
   const levelNumber = LEVELS.findIndex(candidate => candidate.id === definition.id) + 1;
@@ -112,7 +111,7 @@ export function useGame() {
       setConfirmingNuke(false);
       if (!canInteract || !armNuke(level.current)) return;
       setView(snapshot(level.current));
-      setMessage('Nuke activado. Mira la cuenta atrás sobre los topos.');
+      setMessage({ key: 'nukeActive' });
       if (status === 'paused') setStatus('running');
     },
     unlockAudio() { if (sound) audio.current.unlock(); },

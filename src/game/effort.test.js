@@ -14,9 +14,9 @@ it('applies the factor immediately on assignment and reports the same factor to 
   const level = createLevel();
   step(level);
   const agent = level.crew[0];
-  expect(currentEffort(level)).toEqual({ action: 'Marcha', factor: 1 });
+  expect(currentEffort(level)).toEqual({ action: 'walk', factor: 1 });
   expect(assign(level, agent.id, 'build')).toBe(true);
-  expect(currentEffort(level)).toEqual({ action: 'Construcción', factor: 0.8 });
+  expect(currentEffort(level)).toEqual({ action: 'build', factor: 0.8 });
   const x = agent.x;
   step(level);
   expect(agent.x - x).toBeCloseTo(BASE_SPEED * 0.8);

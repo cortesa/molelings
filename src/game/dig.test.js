@@ -21,7 +21,7 @@ it('digs one row at a time without horizontal motion and stops digging when it h
   const underside = SHAFT.platforms.find(p => p.bottom && x >= p.start && x < p.end).bottom;
   const support = (px, height) => surfaceAt(null, px, SHAFT.platforms, [], level.shafts, height);
   expect(shaft.right - shaft.left).toBe(DIG_WIDTH);
-  expect(currentEffort(level).action).toBe('Excavación');
+  expect(currentEffort(level).action).toBe('dig');
   expect(firstEligible(level, 'dig')).toBeNull();
   while (digger.role === 'dig') {
     const before = digger.y;

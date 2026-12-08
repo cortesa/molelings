@@ -4,10 +4,6 @@ import { suspended } from './formations.js';
 export const SOFT_LANDING = {
   id: 'vuelo-de-lona',
   world: 'cave',
-  title: 'Vuelo de lona',
-  lesson: 'Paraguas',
-  hint: 'Equipa un Paraguas a cada topo antes de que aterrice. Se abre solo en las caídas largas y se vuelve a plegar al llegar al suelo.',
-  boardLabel: 'Un balcón alto da a una caída muy profunda. La salida está abajo a la derecha.',
   entrance: { x: 65, y: 76, dir: 1 },
   exit: { x: 264, y: 137 },
   platforms: [
@@ -24,10 +20,6 @@ export const SOFT_LANDING = {
 export const THROUGH_ROCK = {
   id: 'muro-de-piedra',
   world: 'cave',
-  title: 'El muro de piedra',
-  lesson: 'Tunelar',
-  hint: 'Equipa Tunelar antes del muro. Se activa al llegar a la pared. Para abrir el túnel por abajo, usa Excavar primero.',
-  boardLabel: 'Hay una repisa y una galería inferior. Ambas dan a un muro, con la salida al otro lado.',
   entrance: { x: 65, y: 106, dir: 1 },
   exit: { x: 266, y: 136 },
   platforms: [

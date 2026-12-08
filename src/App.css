@@ -75,3 +75,7 @@
   .hint { margin: .35rem .15rem .1rem; min-height: 0; font-size: .84rem; line-height: 1.25; }
   .foot { margin: .4rem .25rem 0; font-size: .73rem; line-height: 1.25; }
 }
+
+.foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.language-picker { min-height: 44px; flex: none; padding: 0 .45rem; color: #f9e1a2; background: #2b2034;
+  border: 1px solid #735b80; font: inherit; }

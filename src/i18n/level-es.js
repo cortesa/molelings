@@ -1,0 +1,53 @@
+export const levelsEs = {
+  "media-vuelta": {
+    "title": "Media vuelta",
+    "hint": "La salida está detrás. Aplica Bloquear al líder antes del precipicio para que los demás den media vuelta.",
+    "boardLabel": "Cueva: la entrada está en el centro y la salida a su izquierda. Hay un precipicio a la derecha."
+  },
+  "barranco": {
+    "title": "El barranco",
+    "hint": "Aplica Construir cuando el líder esté cerca del borde y mirando hacia el barranco.",
+    "boardLabel": "Cueva: entrada abajo a la izquierda y salida en la plataforma elevada a la derecha."
+  },
+  "grieta": {
+    "title": "La grieta",
+    "hint": "Aplica Explosión cuando el líder llegue a la roca agrietada. Ese topo se queda ahí y abre paso al resto.",
+    "boardLabel": "Túnel de cueva. Una cresta de roca agrietada corta el paso antes de la salida."
+  },
+  "al-otro-lado": {
+    "title": "Al otro lado",
+    "hint": "Primero construye un puente en el borde del barranco. Luego espera a que el líder llegue a la roca agrietada y aplica Explosión.",
+    "boardLabel": "Un barranco separa la entrada de una plataforma elevada. Más allá, una roca agrietada bloquea el paso a la salida."
+  },
+  "bajo-la-roca": {
+    "title": "Bajo la roca",
+    "hint": "Aplica Excavar sobre la repisa, encima de la plataforma inferior. El topo abrirá un pozo para que todos bajen hacia la salida.",
+    "boardLabel": "La entrada está arriba. Bajo una repisa suspendida hay un suelo elevado y una salida a la derecha."
+  },
+  "shaft-turn": {
+    "hint": "Excava cerca de la entrada. Cuando el líder esté abajo y vaya a la derecha, bloquéalo antes del borde: la salida está a la izquierda.",
+    "boardLabel": "Repisa alta sobre un pasillo inferior. La salida está a la izquierda del pasillo, con un precipicio a la derecha."
+  },
+  "shaft-bridge": {
+    "hint": "Excava cerca de la entrada. Cuando el líder esté abajo, construye en el borde del barranco que lo separa de la salida.",
+    "boardLabel": "Repisa alta sobre la orilla izquierda de un barranco. La salida está al otro lado, a la derecha."
+  },
+  "vuelo-de-lona": {
+    "title": "Vuelo de lona",
+    "hint": "Equipa un Paraguas a cada topo antes de que aterrice. Se abre solo en las caídas largas y se vuelve a plegar al llegar al suelo.",
+    "boardLabel": "Un balcón alto da a una caída muy profunda. La salida está abajo a la derecha."
+  },
+  "muro-de-piedra": {
+    "title": "El muro de piedra",
+    "hint": "Equipa Tunelar antes del muro. Se activa al llegar a la pared. Para abrir el túnel por abajo, usa Excavar primero.",
+    "boardLabel": "Hay una repisa y una galería inferior. Ambas dan a un muro, con la salida al otro lado."
+  },
+  "la-chimenea": {
+    "title": "La chimenea",
+    "hint": "Equipa Escalar a cada topo. Ya arriba, usa Excavar en la repisa agrietada para bajar por el pozo a la galería. El borde derecho queda demasiado alto.",
+    "boardLabel": "Un muro lleva a una repisa. Debajo hay una galería intermedia por la que se puede bajar hasta la salida."
+  },
+  "turn-portrait": {
+    "boardLabel": "Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda."
+  }
+};

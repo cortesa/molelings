@@ -5,10 +5,6 @@ import { crackedRock } from './formations.js';
 export const FISSURE = {
   id: 'grieta',
   world: 'cave',
-  title: 'La grieta',
-  lesson: 'Explosión',
-  hint: 'Aplica Explosión cuando el líder llegue a la roca agrietada. Ese topo se queda ahí y abre paso al resto.',
-  boardLabel: 'Túnel de cueva. Una cresta de roca agrietada corta el paso antes de la salida.',
   entrance: { x: 118, y: 106, dir: 1 },
   exit: { x: 267, y: 115 },
   platforms: [
@@ -26,10 +22,6 @@ export const FISSURE = {
 export const DEEP_PASS = {
   id: 'al-otro-lado',
   world: 'cave',
-  title: 'Al otro lado',
-  lesson: 'Construir + Explosión',
-  hint: 'Primero construye un puente en el borde del barranco. Luego espera a que el líder llegue a la roca agrietada y aplica Explosión.',
-  boardLabel: 'Un barranco separa la entrada de una plataforma elevada. Más allá, una roca agrietada bloquea el paso a la salida.',
   entrance: RAVINE.entrance,
   exit: { x: 287, y: 112 },
   crossing: RAVINE.crossing,

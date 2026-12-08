@@ -1,4 +1,4 @@
-# React Lemmings
+# Molelings
 
 Use Node.js 26 LTS and npm (`nvm use` if you use nvm). Node.js 24 LTS is also supported.
 
@@ -16,10 +16,10 @@ The app uses React 19, Vite for development and production builds, and Vitest wi
 
 The cave-styled start button and speaker sit on the game board. During play, Nuke arms the active crew with staggered countdowns, then carves ellipse-shaped holes in the terrain using the same mask for graphics and support checks. Each explosion is four topillo widths by two topillo heights and produces an original pixel burst. Nearby explorers are not directly hurt by someone else's explosion, though they can fall if their footing disappears.
 
-The first underground lesson, Media vuelta, teaches blocking: turn the line back toward the exit before the drop. The second, El barranco, teaches building. Both use original procedural pixel art. Choose a skill and press Aplicar al líder. The game highlights the eligible walker furthest toward the exit, so the challenge is timing rather than tapping a moving sprite. The first brick appears immediately and the staircase rises in the direction the leader faces. Rising stair steps let the crew reach the upper exit. Builders place bricks more slowly than walkers move, so a walker reaching an unfinished edge falls. Pause to assign a skill without time pressure. Save at least six of eight. Reaching six does not stop the level: the remaining lemmings keep moving until everyone is accounted for or time runs out.
+The first underground lesson, Turn Around, teaches blocking: turn the line back toward the exit before the drop. The second, The Ravine, teaches building. Both use original procedural pixel art. Choose a skill and press Apply to leader. The game highlights the eligible walker furthest toward the exit, so the challenge is timing rather than tapping a moving sprite. The first brick appears immediately and the staircase rises in the direction the leader faces. Rising stair steps let the crew reach the upper exit. Builders place bricks more slowly than walkers move, so a walker reaching an unfinished edge falls. Pause to assign a skill without time pressure. Save at least six of eight. Reaching six does not stop the level: the remaining lemmings keep moving until everyone is accounted for or time runs out.
 
 - `src/game/engine.js` schedules each simulation tick. `world.js` owns round and terrain queries; `movement.js` owns walking, falling and landing.
-- `src/game/skills/` holds one rule module per ability. The registry checks stock and eligibility once and dispatches role, tick, wall-contact and landing hooks. `catalog.js` provides the labels, assignment messages and effort factors used in the UI and simulation.
+- `src/game/skills/` holds one rule module per ability. The registry checks stock and eligibility once and dispatches role, tick, wall-contact and landing hooks. `catalog.js` defines effort factors and gameplay rules independently of the UI language.
 - `src/game/levels/` holds the cave lessons by family; `portrait.js` provides the alternate phone layouts. A level supplies terrain, objectives and charges, not copies of the game rules.
 - `src/game/terrain.js` shares platform and 1:2 stair geometry between the simulation and the canvas. One-pixel horizontal plates overlap, with one pixel of rise and two of horizontal run per plate. Support is sampled in a single pixel column directly below the lemming. Walkers climb a one-pixel rise, turn at walls two pixels or higher, and fall vertically on descents greater than one pixel. Landing after a drop greater than 32 logical pixels is fatal.
 - `src/game/cave.js` rasterizes and caches the reusable cave palette, terrain textures and portal artwork. Rock interiors use larger texels without changing the exact floor contour.
@@ -34,16 +34,22 @@ To add a skill, give it a catalog entry and register its rule in `skills/index.j
 
 The cave explorers use bespoke pixel art with amber hard hats, turquoise headlamps and plum overalls. Their walking, building, blocking, digging, tunnelling and falling use original frames; no extracted reference art is bundled.
 
-The exported [cave explorer sheet](public/sprites/cave-explorers.png) has one row per action, in order: walking, building, blocking, digging, tunnelling, falling, impact. Each row has right-facing frames followed by left-facing frames. Regenerate it with `python3 scripts/export-cave-explorers.py`.
+The exported [cave explorer sheet](public/sprites/cave-explorers.png) has one row per action, in order: walking, building, blocking, digging, tunnelling, falling, impact, climbing. Each row has right-facing frames followed by left-facing frames. Regenerate it with `python3 scripts/export-cave-explorers.py`.
+
+## Language
+
+Molelings uses the same title in both languages. The standalone game has an Español / English selector that changes the text without restarting the current level. A URL with `?lang=en` or `?lang=es` selects the language explicitly. Otherwise Molelings uses the first supported browser language and falls back to Spanish.
+
+Keep level and skill IDs stable and add visible text in both languages in `src/i18n/`. A level layout can override its hint or accessible board description with a `copyKey`.
 
 ## Embed in a lobby
 
-Use the game’s deployed URL with `?embed=1`. It removes the prototype header and outer frame, fits the board to the iframe viewport, and retains the level selector, game controls, hints and scores. The ordinary URL is unchanged. Mobile portrait uses the narrower maps; landscape and desktop use the wider maps.
+Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to match the lobby. It removes the prototype header and outer frame, fits the board to the iframe viewport, and retains the level selector, game controls, hints and scores. The ordinary URL is unchanged. Mobile portrait uses the narrower maps; landscape and desktop use the wider maps.
 
 ```html
 <iframe
-  src="https://games.example/react-lemmings/?embed=1"
-  title="React Lemmings"
+  src="https://games.example/react-lemmings/?embed=1&amp;lang=en"
+  title="Molelings"
   style="display:block; width:100%; height:min(80dvh, 40rem); border:0"
 ></iframe>
 ```

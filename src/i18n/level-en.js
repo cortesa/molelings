@@ -1,0 +1,53 @@
+export const levelsEn = {
+  'media-vuelta': {
+    title: 'Turn Around',
+    hint: 'The exit is behind you. Have the leader block before the cliff so the others turn around.',
+    boardLabel: 'Cave: the entrance is in the middle, the exit is to the left, and there is a cliff to the right.',
+  },
+  barranco: {
+    title: 'The Ravine',
+    hint: 'Use Build when the leader is near the edge and facing the ravine.',
+    boardLabel: 'Cave: the entrance is at the lower left and the exit is on a raised platform to the right.',
+  },
+  grieta: {
+    title: 'The Fissure',
+    hint: 'Use Blast when the leader reaches the cracked rock. That mole stays put and clears the way for the others.',
+    boardLabel: 'A ridge of cracked rock blocks the cave tunnel just before the exit.',
+  },
+  'al-otro-lado': {
+    title: 'Across the Gap',
+    hint: 'Build a bridge from the edge of the ravine. Then wait for the leader to reach the cracked rock and use Blast.',
+    boardLabel: 'A ravine separates the entrance from a raised platform. Farther on, cracked rock blocks the way to the exit.',
+  },
+  'bajo-la-roca': {
+    title: 'Beneath the Rock',
+    hint: 'Use Dig on the ledge above the lower platform. The mole will dig a shaft so the whole crew can drop toward the exit.',
+    boardLabel: 'The entrance is up high. Under a hanging ledge there is a raised floor, with the exit to the right.',
+  },
+  'shaft-turn': {
+    hint: 'Dig near the entrance. Once the leader is below and heading right, use Block before the edge. The exit is on the left.',
+    boardLabel: 'A high ledge overlooks a lower passage. The exit is at the left end, with a cliff to the right.',
+  },
+  'shaft-bridge': {
+    hint: 'Dig near the entrance. Once the leader is below, build from the edge of the ravine to reach the exit.',
+    boardLabel: 'A high ledge overlooks the left side of a ravine. The exit is across the gap to the right.',
+  },
+  'vuelo-de-lona': {
+    title: 'Soft Landing',
+    hint: 'Give each mole an Umbrella before it lands. It opens automatically on long falls and folds away on landing.',
+    boardLabel: 'A high ledge leads to a deep drop. The exit is below, on the right.',
+  },
+  'muro-de-piedra': {
+    title: 'The Stone Wall',
+    hint: 'Equip Tunnel before reaching the wall. It starts automatically on contact. To tunnel through at the lower level, use Dig first.',
+    boardLabel: 'A ledge and a lower passage both lead to a wall, with the exit on the other side.',
+  },
+  'la-chimenea': {
+    title: 'The Chimney',
+    hint: 'Equip each mole with Climb. Once the leader is up top, use Dig on the cracked ledge to reach the passage below. The drop at the far right is too high.',
+    boardLabel: 'A wall leads to a ledge. An intermediate passage below it offers a way down to the exit.',
+  },
+  'turn-portrait': {
+    boardLabel: 'Tall cave: the exit is on the left and there is a deep drop on the right.',
+  },
+};

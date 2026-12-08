@@ -6,10 +6,6 @@ const DROP_X = 229;
 export const TURN = {
   id: 'media-vuelta',
   world: 'cave',
-  title: 'Media vuelta',
-  lesson: 'Bloquear',
-  hint: 'La salida está detrás. Aplica Bloquear al líder antes del precipicio para que los demás den media vuelta.',
-  boardLabel: 'Cueva: la entrada está en el centro y la salida a su izquierda. Hay un precipicio a la derecha.',
   entrance: { x: 118, y: TURN_Y, dir: 1 },
   exit: { x: 46, y: TURN_Y },
   platforms: [
@@ -30,10 +26,6 @@ export const TURN = {
 export const RAVINE = {
   id: 'barranco',
   world: 'cave',
-  title: 'El barranco',
-  lesson: 'Construir',
-  hint: 'Aplica Construir cuando el líder esté cerca del borde y mirando hacia el barranco.',
-  boardLabel: 'Cueva: entrada abajo a la izquierda y salida en la plataforma elevada a la derecha.',
   entrance: { x: 27, y: GROUND_Y, dir: 1 },
   exit: EXIT,
   platforms: PLATFORMS,

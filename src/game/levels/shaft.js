@@ -4,10 +4,6 @@ import { suspended } from './formations.js';
 export const SHAFT = {
   id: 'bajo-la-roca',
   world: 'cave',
-  title: 'Bajo la roca',
-  lesson: 'Excavar',
-  hint: 'Aplica Excavar sobre la repisa, encima de la plataforma inferior. El topo abrirá un pozo para que todos bajen hacia la salida.',
-  boardLabel: 'La entrada está arriba. Bajo una repisa suspendida hay un suelo elevado y una salida a la derecha.',
   entrance: { x: 85, y: 70, dir: 1 },
   exit: { x: 186, y: 99, compact: true },
   platforms: [
@@ -33,9 +29,7 @@ const shaftCommon = {
 
 export const SHAFT_TURN = {
   ...shaftCommon,
-  lesson: 'Excavar + Bloquear',
-  hint: 'Excava cerca de la entrada. Cuando el líder esté abajo y vaya a la derecha, bloquéalo antes del borde: la salida está a la izquierda.',
-  boardLabel: 'Repisa alta sobre un pasillo inferior. La salida está a la izquierda del pasillo, con un precipicio a la derecha.',
+  copyKey: 'shaft-turn',
   exit: { x: 69, y: 100, compact: true },
   tools: { build: 0, block: 1, blast: 0, dig: 1 },
   seconds: 21,
@@ -46,9 +40,7 @@ const SECOND_GAP = [146, 170];
 
 export const SHAFT_BRIDGE = {
   ...shaftCommon,
-  lesson: 'Excavar + Construir',
-  hint: 'Excava cerca de la entrada. Cuando el líder esté abajo, construye en el borde del barranco que lo separa de la salida.',
-  boardLabel: 'Repisa alta sobre la orilla izquierda de un barranco. La salida está al otro lado, a la derecha.',
+  copyKey: 'shaft-bridge',
   exit: { x: 246, y: 86 },
   platforms: [
     ...suspended(profile(43, 67, 66, [[47, 57, 1]]), 82, 38),

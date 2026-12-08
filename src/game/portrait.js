@@ -22,7 +22,7 @@ const levels = {
     entrance: { x: 78, y: 112, dir: 1 }, exit: { x: 30, y: 140 },
     platforms: [...profile(0, 50, 140, [[14, 23, 1], [38, 44, -1]]),
       ...shelves(50, 153, 112, 1), ...shelves(153, WIDTH, 168, 4)],
-    boardLabel: 'Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda.',
+    copyKey: 'turn-portrait',
     seed: 782,
   }),
   [RAVINE.id]: narrow(RAVINE, {

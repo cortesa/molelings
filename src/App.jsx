@@ -1,19 +1,20 @@
-import React from 'react';
-import { SKILL_TILES } from './game/skills/catalog.js';
+import React, { useEffect, useState } from 'react';
+import { SKILL_IDS } from './game/skills/catalog.js';
 import { LEVELS } from './game/levels.js';
 import { useGame } from './game/useGame.js';
 import { DISPLAY_SCALE } from './game/paint.js';
 import { ControlPanel } from './ControlPanel.jsx';
 import { BoardControls } from './BoardControls.jsx';
+import { copy, GAME_NAME, levelCopy, localeFromSettings, messageCopy } from './i18n/index.js';
 import './App.css';
 import './Embed.css';
 
-function EffortMeter({ activity, compact }) {
+function EffortMeter({ activity, compact, locale }) {
   const { action, factor } = activity;
-  const speed = factor.toLocaleString('es-ES', { maximumFractionDigits: 2 });
+  const speed = factor.toLocaleString(locale, { maximumFractionDigits: 2 });
   return (
     <div className="effort">
-      <label htmlFor="effort">{!compact && 'Ritmo · '}{action}</label>
+      <label htmlFor="effort">{!compact && copy[locale].ui.pace + ' · '}{copy[locale].effort[action]}</label>
       <meter id="effort" min={0} max={100} value={factor * 100} />
       <span className="effort-value">{Math.round(factor * 100)}%<span className="effort-factor"> · ×{speed}</span></span>
     </div>
@@ -24,48 +25,68 @@ export function embedFromSearch(search = globalThis.location?.search) {
   return new URLSearchParams(search).get('embed') === '1';
 }
 
-export default function App({ embed = embedFromSearch() } = {}) {
+export default function App({ embed = embedFromSearch(), initialLocale = localeFromSettings() } = {}) {
   const game = useGame();
+  const [locale, setLocale] = useState(initialLocale);
+  const t = copy[locale].ui;
   const { status, view, levelNumber } = game;
   const level = view.definition;
+  const { title, hint, boardLabel } = levelCopy(level, locale);
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
   const guardRemains = left === 1 && view.guardRemains;
+  const skills = (embed ? SKILL_IDS.filter(id => level.tools[id] > 0) : SKILL_IDS)
+    .map(id => ({ id, name: copy[locale].skills[id][0] }));
+
+  useEffect(() => { document.documentElement.lang = locale; }, [locale]);
+
+  function changeLanguage(event) {
+    const next = event.target.value;
+    setLocale(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', next);
+    window.history.replaceState(window.history.state, '', url);
+  }
+
   const board = (
     <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
       <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
-        aria-label={view.exitClosed ? level.boardLabel + ' La salida está cerrada.' : level.boardLabel} />
-      <BoardControls game={game} goal={goal} total={total} world={level.world} />
+        aria-label={view.exitClosed ? boardLabel + ' ' + t.exitClosed : boardLabel} />
+      <BoardControls game={game} goal={goal} total={total} world={level.world} t={t} />
     </div>
   );
   return (
-    <main className="game" data-embed={embed || undefined} aria-label={embed ? 'React Lemmings' : undefined}
+    <main className="game" lang={locale} data-embed={embed || undefined} aria-label={embed ? GAME_NAME : undefined}
       style={embed ? { '--board-aspect': view.width / view.height } : undefined}
       onClickCapture={game.unlockAudio} onKeyDownCapture={game.unlockAudio}>
       {!embed && <header className="heading">
-        <p>PUZLE RETRO · PROTOTIPO TÁCTIL</p>
-        <h1>React Lemmings</h1>
+        <p>{t.strapline}</p>
+        <h1>{GAME_NAME}</h1>
       </header>}
-      <section className="cabinet" aria-label={`Nivel ${levelNumber}: ${level.title}`}>
+      <section className="cabinet" aria-label={`${t.level} ${levelNumber}: ${title}`}>
         <div className="stats">
-          <label className="level-picker"><span className="level-caption">NIVEL</span>
-            <select aria-label="Nivel" value={level.id} onChange={event => game.selectLevel(event.target.value)} disabled={status === 'running'}>
-              {LEVELS.map((item, i) => <option key={item.id} value={item.id}>{i + 1}. {item.title}</option>)}
+          <label className="level-picker"><span className="level-caption">{t.level.toLocaleUpperCase(locale)}</span>
+            <select aria-label={t.level} value={level.id} onChange={event => game.selectLevel(event.target.value)} disabled={status === 'running'}>
+              {LEVELS.map((item, i) => <option key={item.id} value={item.id}>{i + 1}. {levelCopy(item, locale).title}</option>)}
             </select>
           </label>
-          <span className="stat">A SALVO <strong>{view.saved}/{total}</strong></span>
-          <span className="stat">TIEMPO <strong>{view.seconds}s</strong></span>
+          <span className="stat">{t.safe} <strong>{view.saved}/{total}</strong></span>
+          <span className="stat">{t.time} <strong>{view.seconds}s</strong></span>
         </div>
-        <EffortMeter activity={view.activity} compact={embed} />
+        <EffortMeter activity={view.activity} compact={embed} locale={locale} />
         {embed ? <div className="board-space">{board}</div> : board}
-        <ControlPanel skills={embed ? SKILL_TILES.filter(({ id }) => level.tools[id] > 0) : SKILL_TILES} game={game} />
-        {status !== 'finished' && <p className="hint" aria-live="polite">{game.message || level.hint}</p>}
+        <ControlPanel skills={skills} game={game} t={t} />
+        {status !== 'finished' && <p className="hint" aria-live="polite">{messageCopy(game.message, locale) || hint}</p>}
       </section>
-      <p className="foot">
+      <footer className="foot">
         {view.saved >= goal && status !== 'finished'
-          ? <span role="status">{guardRemains ? 'Meta cumplida. El bloqueador sigue en su puesto.' : `Meta cumplida. Quedan ${left} por rescatar.`}</span>
-          : <>Objetivo: {goal} a salvo · {view.lost} perdidos{view.leftBehind > 0 && ` · ${view.leftBehind} sin rescatar`}</>}
-      </p>
+          ? <span role="status">{guardRemains ? t.guardRemains : t.goalMet(left)}</span>
+          : <span>{t.goal(goal, view.lost)}{view.leftBehind > 0 && ' · ' + t.leftBehind(view.leftBehind)}</span>}
+        {!embed && <select className="language-picker" aria-label={t.language} value={locale} onChange={changeLanguage}>
+          <option value="es" lang="es">Español</option>
+          <option value="en" lang="en">English</option>
+        </select>}
+      </footer>
     </main>
   );
 }

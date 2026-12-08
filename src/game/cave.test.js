@@ -43,7 +43,7 @@ it('draws the portal details on the integer pixel grid', () => {
   expect(calls.every(bounds => bounds.length === 4 && bounds.every(Number.isInteger))).toBe(true);
 });
 
-it.each([SHAFT_TURN, SHAFT_BRIDGE])('breaks long straight faces in the layered cave ($lesson)', level => {
+it.each([SHAFT_TURN, SHAFT_BRIDGE])('breaks long straight faces in the layered cave ($copyKey)', level => {
   const values = Array.from({ length: HEIGHT }, () => Array(WIDTH));
   const ctx = { fillRect(x, y, w, h) {
     for (let dy = y; dy < y + h; dy++) for (let dx = x; dx < x + w; dx++) values[dy][dx] = this.fillStyle;
