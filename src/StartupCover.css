@@ -12,22 +12,7 @@
 }
 
 .startup-art { display: grid; place-items: center; min-height: 0; min-width: 0; }
-/* Contain the art within the same cabinet as the game, scaling both axes together. */
-.startup-art { container-type: size; }
-.startup-desktop {
-  position: relative; width: min(100cqw, calc(100cqh * var(--art-ratio)));
-  aspect-ratio: var(--art-ratio);
-}
-.startup-desktop canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
-.startup-wordmark {
-  position: absolute; top: 12%; left: 13%; width: 74%; height: auto;
-  filter: drop-shadow(0 3px #1e1023);
-}
-.startup-portrait { display: none; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-@media (orientation: portrait) {
-  .startup-desktop { display: none; }
-  .startup-portrait { display: block; }
-}
+.startup-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .startup-indicator { display: grid; justify-items: center; gap: 5px; font: 600 .8rem/1.2 ui-monospace, monospace; }
 .startup-track { width: min(45vw, 180px); height: 5px; background: #392649; border-radius: 2px; overflow: hidden; }
 .startup-track span {

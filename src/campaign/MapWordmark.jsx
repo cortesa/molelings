@@ -114,10 +114,10 @@ for (let start = 0; start < tops.length;) {
   start = end;
 }
 
-export function MapWordmark({ className = "map-wordmark", animate = true } = {}) {
+export function MapWordmark() {
   // Include just enough headroom for the tallest blades at the heading inset.
   const textureId = React.useId();
-  return <svg className={className} aria-hidden="true" focusable="false"
+  return <svg className="map-wordmark" aria-hidden="true" focusable="false"
     shapeRendering="crispEdges"
     viewBox={`0 0 ${cursor} ${artHeight}`}>
     <defs>
@@ -129,6 +129,6 @@ export function MapWordmark({ className = "map-wordmark", animate = true } = {})
     <path d={glyphPath(shadowDepth)} fill="#784c38" />
     <path d={glyphPath()} fill={`url(#${textureId})`} />
     {[...mossLayers].map(([color, d]) => <path key={color} fill={color} d={d} />)}
-    {animate && <WordmarkMoles blocker={blockerPerch} walkerRoute={WALKER_ROUTE} />}
+    <WordmarkMoles blocker={blockerPerch} walkerRoute={WALKER_ROUTE} />
   </svg>;
 }

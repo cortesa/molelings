@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { DesktopCover } from './DesktopCover.jsx';
+import coverWide from './art/cover-wide.webp';
 import coverTall from './art/cover-tall.webp';
 import './StartupCover.css';
 
@@ -29,10 +29,10 @@ export function StartupCover({ locale, onStart, children }) {
   return (
     <main className="startup-cover" aria-label="Molelings" lang={locale}
       style={{ '--startup-duration': `${STARTUP_COVER_MS}ms` }}>
-      <div className="startup-art">
-        <DesktopCover />
-        <img className="startup-portrait" src={coverTall} alt="Molelings" fetchPriority="high" />
-      </div>
+      <picture className="startup-art">
+        <source media="(orientation: portrait)" srcSet={coverTall} />
+        <img src={coverWide} alt="Molelings" fetchPriority="high" />
+      </picture>
       <div className="startup-indicator">
         {stage === 'loading' ? <>
           <span role="status">{es ? 'Cargando…' : 'Loading…'}</span>
