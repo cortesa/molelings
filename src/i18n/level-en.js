@@ -92,6 +92,21 @@ export const levelsEn = {
     hint: 'The exit is behind the cracked rock. Work out how to descend safely and regain height before the crew catches up.',
     boardLabel: 'A tunnel below the crystal, a ravine, and a sealed chamber separate the entrance from the exit.',
   },
+  'puente-al-reves': {
+    title: 'The Backwards Bridge',
+    hint: 'The gap you need to bridge is on the left. Save Build for a mole at the edge facing the exit.',
+    boardLabel: 'The moles start facing the cliff on the right, but the exit is across a second ravine on the left.',
+  },
+  'el-relevo-de-la-mecha': {
+    title: 'The Fuse Relay',
+    hint: 'Cracked rock lies past the bridge. The exit is below the shelf, not at the far end of it.',
+    boardLabel: 'A ravine separates the entrance from a shelf with cracked rock. The exit is in a lower passage.',
+  },
+  'el-corazon-de-cuarzo': {
+    title: 'The Quartz Heart',
+    hint: 'Look for the purple rock between the crystals above. Below, there is a cliff to the right and a wall between you and the exit to the left.',
+    boardLabel: 'A quartz wall leads to a high shelf. Below it are two terraces, a cliff on the right, and an exit behind a wall on the left.',
+  },
   'turn-portrait': {
     boardLabel: 'Tall cave: the exit is on the left and there is a deep drop on the right.',
   },

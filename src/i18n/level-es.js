@@ -92,6 +92,21 @@ export const levelsEs = {
     "hint": "La salida está detrás de la roca agrietada. Mira primero cómo bajar sin despeñarte y por dónde recuperar altura antes de que llegue la fila.",
     "boardLabel": "Un túnel bajo el cristal, un barranco y una cámara cerrada separan la entrada de la salida."
   },
+  "puente-al-reves": {
+    "title": "Un puente al revés",
+    "hint": "El barranco que hay que cruzar está a la izquierda. Reserva el puente para cuando el primer topo llegue al borde mirando hacia la salida.",
+    "boardLabel": "Los topos salen mirando hacia el precipicio derecho, pero la salida está al otro lado de un segundo barranco a la izquierda."
+  },
+  "el-relevo-de-la-mecha": {
+    "title": "El relevo de la mecha",
+    "hint": "Tras el puente hay roca agrietada. La salida queda debajo de la repisa, no al final de ella.",
+    "boardLabel": "Un barranco separa la entrada de una repisa con roca agrietada. La salida está en una galería inferior."
+  },
+  "el-corazon-de-cuarzo": {
+    "title": "El corazón de cuarzo",
+    "hint": "Fíjate en la franja de roca morada entre los cristales de arriba. Abajo, el precipicio queda a la derecha y el portal al otro lado de un muro a la izquierda.",
+    "boardLabel": "Una pared de cuarzo lleva a una repisa alta. Debajo hay dos terrazas, un precipicio a la derecha y una salida a la izquierda tras un muro."
+  },
   "turn-portrait": {
     "boardLabel": "Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda."
   }

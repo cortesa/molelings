@@ -33,8 +33,8 @@ function check(definition, moves, saved, lost, leftBehind, omitChecks = true) {
 
 it('keeps Crystal tutorials first and ramps up from two to four skills', () => {
   const crystal = WORLD_LEVELS.find(world => world.id === 'crystal');
-  expect(crystal.levels.slice(2)).toEqual([OPEN_AIR, HOLLOW_NEEDLE, SEALED_VAULT]);
-  expect(crystal.levels.slice(2).map(def => Object.keys(def.tools).length)).toEqual([2, 3, 4]);
+  expect(crystal.levels.slice(2, 5)).toEqual([OPEN_AIR, HOLLOW_NEEDLE, SEALED_VAULT]);
+  expect(crystal.levels.slice(2, 5).map(def => Object.keys(def.tools).length)).toEqual([2, 3, 4]);
 });
 
 it.each([false, true])('No Safety Net requires all moles but allows time to react to the hatch (portrait=%s)', portrait => {

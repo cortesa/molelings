@@ -3,6 +3,7 @@ import { crackedRock, CRACKED_ROCK_WIDTH, suspended } from './levels/formations.
 import { profile } from './terrain.js';
 import { TWO_PATHS_PORTRAIT } from './levels/mine.js';
 import { AGAINST_FLOW_PORTRAIT, HANGING_WELL_PORTRAIT, LAST_GALLERY_PORTRAIT } from './levels/caveFinal.js';
+import { REVERSE_BRIDGE_PORTRAIT, FUSE_AND_SHAFT_PORTRAIT, QUARTZ_HEART_PORTRAIT } from './levels/crystalFinal.js';
 import { OPEN_AIR_PORTRAIT, HOLLOW_NEEDLE_PORTRAIT, SEALED_VAULT_PORTRAIT } from './levels/crystalRuns.js';
 import { FIRST_VEIN_PORTRAIT, UNDER_VEIN_PORTRAIT } from './levels/crystal.js';
 import { CHIMNEY_PORTRAIT } from './levels/chimney.js';
@@ -29,6 +30,9 @@ const levels = {
   [OPEN_AIR_PORTRAIT.id]: OPEN_AIR_PORTRAIT,
   [HOLLOW_NEEDLE_PORTRAIT.id]: HOLLOW_NEEDLE_PORTRAIT,
   [SEALED_VAULT_PORTRAIT.id]: SEALED_VAULT_PORTRAIT,
+  [REVERSE_BRIDGE_PORTRAIT.id]: REVERSE_BRIDGE_PORTRAIT,
+  [FUSE_AND_SHAFT_PORTRAIT.id]: FUSE_AND_SHAFT_PORTRAIT,
+  [QUARTZ_HEART_PORTRAIT.id]: QUARTZ_HEART_PORTRAIT,
   [TWO_PATHS_PORTRAIT.id]: TWO_PATHS_PORTRAIT,
   [CHIMNEY_PORTRAIT.id]: CHIMNEY_PORTRAIT,
   [TURN.id]: narrow(TURN, {
