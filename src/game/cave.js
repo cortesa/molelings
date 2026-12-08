@@ -1,24 +1,11 @@
 import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 import { paintSpawnHatch } from './hatchArt.js';
+import { createBackdrop } from './art/caveBackdrop.js';
+import { hash, noise } from './art/noise.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
 const cache = new WeakMap();
 const ROCK_PIXEL = 2;
-
-function hash(x, y, seed) {
-  let n = Math.imul(x + 739, 374761393) ^ Math.imul(y + 911, 668265263) ^ Math.imul(seed, 1274126177);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-}
-
-function noise(x, y, size, seed) {
-  const x0 = Math.floor(x / size), y0 = Math.floor(y / size);
-  const a = x / size - x0, b = y / size - y0;
-  const u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b);
-  const upper = hash(x0, y0, seed) * (1 - u) + hash(x0 + 1, y0, seed) * u;
-  const lower = hash(x0, y0 + 1, seed) * (1 - u) + hash(x0 + 1, y0 + 1, seed) * u;
-  return upper * (1 - v) + lower * v;
-}
 
 function gapsIn(land) {
   return land.slice(1).flatMap((right, i) => {
@@ -68,6 +55,7 @@ function cliffFaces(land, seed) {
 }
 
 function createCaveRaster(width, height, land, seed) {
+  const backdrop = createBackdrop(width, height, seed);
   const columns = Array.from({ length: width }, () => []);
   for (const layer of land) for (let x = layer.start; x < layer.end; x++) columns[x].push(layer);
   for (const col of columns) col.sort((a, b) => a.y - b.y);
@@ -118,7 +106,7 @@ function createCaveRaster(width, height, land, seed) {
     }
     if (roofDepth < 0 && roofDepth > -3) return '#2b100b';
     if (side < 14 && noise(y, x, 8, seed + 10) > .67) return '#130b0a';
-    return '#080707';
+    return backdrop(x, y);
   }
 
   return { roof, pixel, gaps };
