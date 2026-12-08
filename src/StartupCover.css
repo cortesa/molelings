@@ -1,0 +1,64 @@
+.startup-cover {
+  --startup-pad: clamp(8px, 2vmin, 24px);
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--startup-pad);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(8px, 2vmin, 18px);
+  background: #100a1b;
+  color: #ffe0aa;
+}
+
+.startup-art {
+  display: block;
+  line-height: 0;
+}
+
+.startup-art img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(calc(100vw - 2 * var(--startup-pad)), 1280px);
+  max-height: max(80px, calc(100vh - 2 * var(--startup-pad) - 48px));
+  max-height: max(80px, calc(100dvh - 2 * var(--startup-pad) - 48px));
+  object-fit: contain;
+}
+
+.startup-indicator {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font: 600 0.875rem/1.2 system-ui, sans-serif;
+}
+
+.startup-track {
+  width: min(45vw, 180px);
+  height: 5px;
+  background: #392649;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.startup-track span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #f9bf4f;
+  transform-origin: left center;
+  animation: startup-fill var(--startup-duration, 2s) linear both;
+}
+
+@keyframes startup-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startup-track span {
+    animation: none;
+    transform: scaleX(0.65);
+  }
+}
