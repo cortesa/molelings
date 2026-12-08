@@ -200,9 +200,18 @@ canvas.island-art { width: auto; height: auto; max-width: 100%; aspect-ratio: 10
 .map-toolbar { position: absolute; z-index: 2; top: .5rem; right: .5rem; display: flex; gap: .28rem; }
 @media (max-width: 440px) {
   .world-map .map-heading { padding-top: 2rem; }
-  .map-island:is([data-world="crystal"], [data-world="flooded"]) .island-title {
-    min-height: 2.2em;
-    display: grid;
-    align-content: center;
-  }
 }
+@font-face {
+  font-family: "Molelings Open Glyphs";
+  src: url("../art/fonts/molelings-open-glyphs.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  unicode-range: U+0043,U+0045,U+0065;
+  font-display: swap;
+}
+.island-title { font-family: "Molelings Open Glyphs", var(--map-font); }
+.map-wordmark { display: block; width: min(100%, 32.5rem); height: auto; margin: 0 auto; overflow: visible; }
+@media (max-height: 460px) and (orientation: landscape) {
+  .map-wordmark { width: min(100%, 25rem); }
+}
+.map-wordmark-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -3,6 +3,7 @@ import { copy, GAME_NAME } from '../i18n/index.js';
 import { Island } from './Island.jsx';
 import { MapScene } from './MapScene.jsx';
 import { LanguageSelect, SoundButton } from '../GameSettings.jsx';
+import { MapWordmark } from './MapWordmark.jsx';
 import './WorldMap.css';
 
 const labels = {
@@ -32,8 +33,7 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
       <SoundButton className="map-sound" enabled={sound} onToggle={onToggleSound} t={copy[locale].ui} />
     </div>
     <header className="map-heading">
-      <p>{t.title}</p>
-      <h1 ref={title} tabIndex={-1}>{GAME_NAME}</h1>
+      <h1 ref={title} tabIndex={-1}><span className="map-wordmark-name">{GAME_NAME}</span><MapWordmark /></h1>
       <span>{t.tagline}</span>
     </header>
     <div className="map-islands">

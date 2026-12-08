@@ -74,7 +74,7 @@ For a private build, keep the cleared sample at `.private-sfx/hatch-door.wav` (i
 
 To enable all four private effects, build with `VITE_MOLELINGS_PRIVATE_SFX=1 npm run build` and copy the approved files to the otherwise empty `build/audio/`: `hatch-door.wav`, `yippee.wav` (rescue), `ting.wav` (the last three slabs), and `splat.wav` (a fatal landing). Keep these samples out of version control and public builds. Missing files leave the normal sounds in place.
 
-### Flooded Caverns / Cavernas inundadas
+### Flooded / Inundadas
 
 The third world has eight original layouts for desktop and portrait play.
 Moles can wade to half their height, walking normally at depths of three
@@ -86,3 +86,5 @@ bridge route and a timed lower route.
 
 The world map uses [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans).
 Its SIL Open Font License is included at `public/licenses/PixelifySans-OFL.txt`.
+
+The world map supplements Pixelify Sans with **Molelings Open Glyphs**, an SIL OFL derivative limited to C, E and e with wider openings. The original license is in `public/licenses/PixelifySans-OFL.txt`.

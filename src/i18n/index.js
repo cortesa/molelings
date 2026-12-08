@@ -67,9 +67,9 @@ const skillsEn = {
 };
 
 export const copy = {
-  es: { ui: es, levels: levelsEs, skills: skillsEs, worlds: { cave: 'Cueva', crystal: 'Cristal', flooded: 'Cavernas inundadas' },
+  es: { ui: es, levels: levelsEs, skills: skillsEs, worlds: { cave: 'Cueva', crystal: 'Cristal', flooded: 'Inundadas' },
     effort: { swim: 'Natación', walk: 'Marcha', build: 'Construcción', dig: 'Excavación', tunnel: 'Túnel', climb: 'Escalada', mine: 'Minería' } },
-  en: { ui: en, levels: levelsEn, skills: skillsEn, worlds: { cave: 'Cave', crystal: 'Crystal', flooded: 'Flooded Caverns' },
+  en: { ui: en, levels: levelsEn, skills: skillsEn, worlds: { cave: 'Cave', crystal: 'Crystal', flooded: 'Flooded' },
     effort: { swim: 'Swimming', walk: 'Walking', build: 'Building', dig: 'Digging', tunnel: 'Tunnelling', climb: 'Climbing', mine: 'Mining' } },
 };
 

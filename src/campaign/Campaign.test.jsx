@@ -92,7 +92,7 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
     await click(el.querySelector('button'));
     expect(storage.setItem).not.toHaveBeenCalled();
     await click(el.querySelector('[data-preview] button:nth-child(2)'));
-    expect(el.querySelector('.world-transition h1').textContent).toBe('Cavernas inundadas');
+    expect(el.querySelector('.world-transition h1').textContent).toBe('Inundadas');
     await click(el.querySelector('.transition-skip'));
     expect(el.querySelector('[data-world=flooded].map-island').disabled).toBe(true);
   } finally {
@@ -115,6 +115,10 @@ it('offers the compact language control on the embedded map and carries the choi
       locale.dispatchEvent(new Event('change', { bubbles: true }));
     });
     expect(locale.getAttribute('aria-label')).toBe('Language');
+    expect(el.querySelector('.map-heading h1').textContent).toBe('Molelings');
+    expect(el.querySelector('.map-wordmark')).not.toBeNull();
+    expect(el.querySelector('.map-heading p')).toBeNull();
+    expect(el.querySelector('[data-world=flooded] .island-title').textContent).toBe('Flooded');
     expect(el.querySelector('.map-island[data-world="cave"]').getAttribute('aria-label')).toMatch(/^Cave:/);
     await act(async () => el.querySelector('.map-island[data-world="cave"]').click());
     expect(el.querySelector('.map-toolbar')).toBeNull();
