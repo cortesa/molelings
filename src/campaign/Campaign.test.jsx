@@ -92,7 +92,7 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
     await click(el.querySelector('button'));
     expect(storage.setItem).not.toHaveBeenCalled();
     await click(el.querySelector('[data-preview] button:nth-child(2)'));
-    expect(el.querySelector('.world-transition h1').textContent).toBe('Inundadas');
+    expect(el.querySelector('.world-transition h1').textContent).toBe('Inundado');
     await click(el.querySelector('.transition-skip'));
     expect(el.querySelector('[data-world=flooded].map-island').disabled).toBe(true);
   } finally {

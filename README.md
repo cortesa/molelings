@@ -74,7 +74,7 @@ For a private build, keep the cleared sample at `.private-sfx/hatch-door.wav` (i
 
 To enable all four private effects, build with `VITE_MOLELINGS_PRIVATE_SFX=1 npm run build` and copy the approved files to the otherwise empty `build/audio/`: `hatch-door.wav`, `yippee.wav` (rescue), `ting.wav` (the last three slabs), and `splat.wav` (a fatal landing). Keep these samples out of version control and public builds. Missing files leave the normal sounds in place.
 
-### Flooded / Inundadas
+### Flooded / Inundado
 
 The third world has eight original layouts for desktop and portrait play.
 Moles can wade to half their height, walking normally at depths of three
