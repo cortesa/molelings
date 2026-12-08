@@ -29,7 +29,7 @@ it('keeps the common theme audible and fades layers without restarting the phras
   const oscillators = [], noiseHits = [], gains = [];
   let now = 0, starts = 0;
   const param = () => ({
-    setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(),
+    setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(),
     linearRampToValueAtTime: vi.fn(),
   });
   const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
@@ -66,7 +66,9 @@ it('keeps the common theme audible and fades layers without restarting the phras
     expect(starts).toBe(1);
     expect(oscillators.length).toBeGreaterThan(10);
     expect(noiseHits).toHaveLength(1);
-    const [out, action, rest, theme] = gains;
+    const [out, action, rest, theme, effects, music] = gains;
+    expect(theme.connect).toHaveBeenCalledWith(music);
+    expect(effects.connect).toHaveBeenCalledWith(out);
     expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, .28);
     expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(CAVE_MIX.rest, 0, CAVE_MIX.fade);
     expect(theme.gain.value).toBeGreaterThan(0);
@@ -101,6 +103,12 @@ it('keeps the common theme audible and fades layers without restarting the phras
     expect(following.buffer).toBe(greeting);
     expect(opening.start.mock.calls[0][0]).toBeCloseTo(now + .008);
     expect(following.start.mock.calls[0][0]).toBeCloseTo(now + .188);
+    expect(music.gain.cancelScheduledValues.mock.calls[0][0]).toBeCloseTo(now + .143);
+    const [[low, duckAt], [restored, releaseAt]] = music.gain.setTargetAtTime.mock.calls;
+    expect(low).toBe(.42);
+    expect(duckAt).toBeCloseTo(now + .143);
+    expect(restored).toBe(1);
+    expect(releaseAt).toBeCloseTo(now + .188 + greeting.duration);
     for (const [cue, time] of [['rescue', 1], ['buildTick', 2], ['impact', 3]]) {
       const sample = { duration: .14 };
       clips.set(cue, sample);

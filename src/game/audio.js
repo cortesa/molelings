@@ -17,7 +17,7 @@ export function saveSoundPreference(enabled) {
 }
 
 export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.webkitAudioContext, loadVoices = loadMoleVoices) {
-  let context, buses, playVoice, playMole, effects, output, timer, nextBeat;
+  let context, buses, music, playVoice, playMole, clips, effects, output, timer, nextBeat;
   let beat = 0, enabled = true, playing = false, audible = true;
 
   function setVolume() {
@@ -29,6 +29,15 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
     const at = context.currentTime;
     buses.action.gain.setTargetAtTime(playing ? CAVE_MIX.action : 0, at, CAVE_MIX.fade);
     buses.rest.gain.setTargetAtTime(playing ? 0 : CAVE_MIX.rest, at, CAVE_MIX.fade);
+  }
+
+  function clearSpaceForGreeting(at, duration) {
+    if (!Number.isFinite(duration) || duration <= 0) return;
+    const gain = music.gain;
+    const start = Math.max(context.currentTime, at - .045);
+    gain.cancelScheduledValues(start);
+    gain.setTargetAtTime(.42, start, .021);
+    gain.setTargetAtTime(1, at + duration, .092);
   }
 
   function schedule() {
@@ -54,14 +63,17 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
           output = context.createGain();
           buses = { action: context.createGain(), rest: context.createGain(), theme: context.createGain() };
           effects = context.createGain();
+          music = context.createGain();
           effects.gain.value = .57;
           buses.action.gain.value = 0;
           buses.rest.gain.value = CAVE_MIX.rest;
           buses.theme.gain.value = CAVE_MIX.lead; // Melody and harmony never fade out during a change of state.
           output.gain.value = 0;
-          for (const bus of Object.values(buses)) bus.connect(output);
+          for (const bus of Object.values(buses)) bus.connect(music);
+          music.connect(output);
           playVoice = createMusicVoices(context);
-          playMole = createMoleVoicePlayer(context, effects, loadVoices(context));
+          clips = loadVoices(context);
+          playMole = createMoleVoicePlayer(context, effects, clips);
           effects.connect(output);
           output.connect(context.destination);
           setVolume();
@@ -88,7 +100,9 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       const now = context.currentTime + .008;
       if (event === 'hatch') {
         if (!playMole?.('hatchDoor', now)) playGameEffect(context, effects, 'hatchDoor', now);
-        playMole?.('hatch', now + HATCH_GREETING_DELAY, id);
+        const greetingAt = now + HATCH_GREETING_DELAY;
+        // The hatch greeting has no per-character pitch variation.
+        if (playMole?.('hatch', greetingAt)) clearSpaceForGreeting(greetingAt, clips.get('hatch').duration);
         return;
       }
       if (!playMole?.(event, now, id)) playGameEffect(context, effects, event, now);
@@ -98,7 +112,7 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
       context?.close()?.catch(() => {});
       context = undefined;
       nextBeat = undefined;
-      buses = playVoice = playMole = effects = output = undefined;
+      buses = music = playVoice = playMole = clips = effects = output = undefined;
       beat = 0;
     },
   };

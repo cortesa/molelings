@@ -1,21 +1,18 @@
 import { expect, it, vi } from 'vitest';
 import { createMoleVoicePlayer, loadMoleVoices } from './moleVoices.js';
 
-it('loads only the two local recordings and falls back on a failed clip', async () => {
-  const hiBytes = new ArrayBuffer(16);
-  const buffer = { duration: .176 };
+it('decodes the opening voice from the bundle even when a clip fails to download', async () => {
+  const buffer = { duration: .956 };
   const decodeAudioData = vi.fn().mockResolvedValue(buffer);
-  const fetch = vi.fn()
-    .mockResolvedValueOnce({ ok: true, arrayBuffer: async () => hiBytes })
-    .mockResolvedValueOnce({ ok: false });
+  const fetch = vi.fn().mockResolvedValue({ ok: false });
   const clips = loadMoleVoices({ decodeAudioData }, fetch);
   expect(clips.size).toBe(0);
   await vi.waitFor(() => expect(clips.get('hatch')).toBe(buffer));
   expect(clips.has('fuseWarning')).toBe(false);
-  expect(decodeAudioData).toHaveBeenCalledExactlyOnceWith(hiBytes);
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-    expect.stringMatching(/\/lets-go\.wav/), expect.stringMatching(/\/oh-no\.wav/),
-  ]);
+  expect(decodeAudioData).toHaveBeenCalledOnce();
+  const wav = decodeAudioData.mock.calls[0][0];
+  expect(String.fromCharCode(...new Uint8Array(wav, 0, 4))).toBe('RIFF');
+  expect(fetch.mock.calls.map(([url]) => url)).toEqual([expect.stringMatching(/\/oh-no\.wav/)]);
 });
 
 it('links the hatch and fuses to voices without stacking warnings', () => {
@@ -44,6 +41,7 @@ it('links the hatch and fuses to voices without stacking warnings', () => {
   expect(first.playbackRate.value).toBeGreaterThan(second.playbackRate.value);
   const gain = createGain.mock.results[0].value;
   expect(gain.connect).toHaveBeenCalledWith(effects);
+  expect(gain.gain.value).toBeGreaterThan(1);
   first.onended();
   expect(first.disconnect).toHaveBeenCalledOnce();
   expect(gain.disconnect).toHaveBeenCalledOnce();

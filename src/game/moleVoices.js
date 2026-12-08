@@ -1,4 +1,4 @@
-import letsGo from './samples/lets-go.wav?url';
+import letsGo from './samples/lets-go.wav?inline';
 import ohNo from './samples/oh-no.wav?url';
 
 const clips = { hatch: letsGo, fuseWarning: ohNo };
@@ -14,17 +14,25 @@ if (privatePack) Object.assign(clips, {
 });
 
 const SPEECH = new Set(['hatch', 'fuseWarning']);
-const gains = { hatchDoor: .43, hatch: .59, fuseWarning: .45, rescue: .50, buildTick: .44, impact: .55 };
+const gains = { hatchDoor: .43, hatch: 1.30, fuseWarning: .45, rescue: .50, buildTick: .44, impact: .55 };
 const pitchVariation = [1, 1.065, .962, 1.1];
 const FUSE_VOICE_SPACING = .14;
 
 export function loadMoleVoices(context, request = globalThis.fetch) {
   const buffers = new Map();
-  if (typeof request === 'function' && typeof context.decodeAudioData === 'function') {
+  if (typeof context.decodeAudioData === 'function') {
     for (const [event, clip] of Object.entries(clips)) {
       Promise.resolve()
-        .then(() => request(clip))
-        .then(response => response.ok ? response.arrayBuffer() : Promise.reject())
+        .then(async () => {
+          // The greeting starts on the first level even on a slow connection.
+          if (clip.startsWith('data:')) {
+            return Uint8Array.from(atob(clip.slice(clip.indexOf(',') + 1)), char => char.charCodeAt(0)).buffer;
+          }
+          if (typeof request !== 'function') throw new Error('No audio fetch');
+          const response = await request(clip);
+          if (!response.ok) throw new Error('Audio clip unavailable');
+          return response.arrayBuffer();
+        })
         .then(bytes => context.decodeAudioData(bytes))
         .then(buffer => buffers.set(event, buffer))
         .catch(() => { /* An unavailable clip keeps its original synth cue. */ });
