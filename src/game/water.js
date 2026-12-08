@@ -49,3 +49,17 @@ export function resolveWater(level, agent, emit) {
   emit?.('lost', agent.id, 'water');
   return true;
 }
+
+export function recordWaterSteps(level, agent, previousX, previousY) {
+  if (agent.role !== 'walk' || (previousX === agent.x && previousY === agent.y)) return;
+  const surface = waterSurface(level, agent.x);
+  if (surface === null || agent.y <= surface) return;
+  const before = waterSurface(level, previousX);
+  const entering = before === null || previousY <= before;
+  if (!entering && (level.tick + agent.id * 3) % 12 !== 0) return;
+  level.waterRipples.push({ x: Math.floor(agent.x), tick: level.tick, entering });
+}
+
+export function advanceWaterRipples(level) {
+  level.waterRipples = level.waterRipples.filter(({ tick }) => level.tick - tick < 38);
+}

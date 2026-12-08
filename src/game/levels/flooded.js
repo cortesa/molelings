@@ -17,26 +17,46 @@ const replace = (map, changes) => ({
   ...changes,
 });
 
+function mossyFord(width, height, bank, y, seed) {
+  // Irregular one-pixel terraces make a real hollow that can be walked both ways.
+  const contour = [[3, 1], [4, 2], [3, 3], [4, 4], [4, 5], [7, 6],
+    [5, 7], [6, 6], [3, 5], [5, 4], [4, 3], [3, 2], [4, 1]];
+  const start = bank - 17;
+  let left = start;
+  const basin = contour.map(([span, depth]) => {
+    const layer = { start: left, end: left + span, y: y + depth };
+    left = layer.end;
+    return layer;
+  });
+  const right = left;
+  return {
+    id: 'vado', world, seed, width, height,
+    entrance: { x: start - 38, y, dir: 1 }, exit: { x: width - 29, y },
+    platforms: [...shelf(0, start, y), ...basin, ...shelf(right, width, y)],
+    water: [{ left: start, right, surface: y, contained: true }],
+    tools: { build: 1 }, releaseTicks: release, goal: 6, seconds: 34,
+  };
+}
+
 function crossing(width, height, bank, y, seed, variant) {
   const lip = bank + 20;
-  const wade = variant === 'vado';
   const umbrella = variant === 'lluvia-bajo-tierra';
   const swim = variant === 'a-nado';
   const arrival = swim ? y : y - 10;
-  const pool = y + (wade ? 0 : 20);
+  const pool = y + 20;
   const x = bank - (umbrella ? 37 : 47);
   const entrance = { x, y: y - (umbrella ? 57 : 0), dir: 1 };
   return {
     id: variant, world, seed, width, height, entrance,
-    exit: { x: width - 29, y: wade ? y : arrival },
-    crossing: wade ? undefined : { gap: [bank, lip], rise: 10, groundY: y },
+    exit: { x: width - 29, y: arrival },
+    crossing: { gap: [bank, lip], rise: 10, groundY: y },
     platforms: [
       ...profile(0, bank, y, [[15, 22, 1], [bank - 26, bank - 19, -1]]),
       ...profile(bank, lip, pool, [[bank + 4, bank + 9, -1], [bank + 13, bank + 16, -1]]),
-      ...shelf(lip, width, wade ? y : arrival),
+      ...shelf(lip, width, arrival),
     ],
-    water: [{ left: bank, right: lip, surface: pool - (wade ? 7 : swim ? 20 : 12) }],
-    tools: wade ? { build: 1 } : swim ? { swim: 6 } : { ...(umbrella && { umbrella: 6 }), build: 1 },
+    water: [{ left: bank, right: lip, surface: pool - (swim ? 20 : 12) }],
+    tools: swim ? { swim: 6 } : { ...(umbrella && { umbrella: 6 }), build: 1 },
     releaseTicks: umbrella ? [1, 200, 290, 380, 470, 560] : release,
     goal: 6, seconds: 34,
   };
@@ -113,7 +133,7 @@ function twinRoutes(width, height, bank, y, seed) {
 function levels(width, height, y, portrait) {
   const bank = portrait ? 95 : 137;
   return [
-    crossing(width, height, bank, y, 2501, 'vado'),
+    mossyFord(width, height, bank, y, 2501),
     crossing(width, height, bank + 15, y - 7, 2507, 'a-nado'),
     basaltGate(width, height, bank - 4, y - 6, 2512),
     underBasalt(portrait ? UNDER_VEIN_PORTRAIT : UNDER_VEIN),

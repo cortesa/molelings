@@ -1,0 +1,47 @@
+import { expect, it } from 'vitest';
+import { paintWater } from './flooded.js';
+import { createLevel } from '../engine.js';
+import { FLOODED_LEVELS, FLOODED_PORTRAITS } from '../levels/flooded.js';
+import { advanceWaterRipples, recordWaterSteps } from '../water.js';
+import { support } from '../world.js';
+
+it.each([FLOODED_LEVELS[0], FLOODED_PORTRAITS[0]])('confines the ford to the sculpted depression on a $width px board', definition => {
+  const level = createLevel(definition);
+  const { surface, left, right } = definition.water[0];
+  const floor = x => support(level, x, surface);
+  expect(floor(left - 1)).toBe(surface);
+  expect(floor(right)).toBe(surface);
+  expect(floor(left)).toBe(surface + 1);
+  expect(floor(right - 1)).toBe(surface + 1);
+  expect(floor(left + 20)).toBe(surface + 6);
+  expect(Math.max(...Array.from({ length: right - left }, (_, i) => floor(left + i)))).toBe(surface + 7);
+  let drew = 0;
+  paintWater((_, x, y, w, h) => {
+    for (let col = x; col < x + w; col++) {
+      expect(col).toBeGreaterThanOrEqual(left);
+      expect(col).toBeLessThan(right);
+      expect(y + h).toBeLessThanOrEqual(floor(col));
+    }
+    drew++;
+  }, level, 0);
+  expect(drew).toBeGreaterThan(right - left);
+});
+
+it('propagates and fades ripples from footfalls, but never from dry ground', () => {
+  const level = createLevel(FLOODED_LEVELS[0]);
+  const { surface, left } = level.definition.water[0];
+  recordWaterSteps(level, { role: 'walk', x: left - 1, y: surface, id: 1 }, left - 2, surface);
+  expect(level.waterRipples).toHaveLength(0);
+  recordWaterSteps(level, { role: 'walk', x: left, y: surface + 1, id: 1 }, left - 1, surface);
+  expect(level.waterRipples).toEqual([{ x: left, tick: 0, entering: true }]);
+  const wave = tick => {
+    level.tick = tick;
+    const points = [];
+    paintWater((c, x, y) => { if (c === '#c1f7e3' && y === surface) points.push(x); }, level, tick);
+    return points;
+  };
+  expect(Math.min(...wave(9))).toBeGreaterThan(Math.min(...wave(0)));
+  level.tick = 38;
+  advanceWaterRipples(level);
+  expect(level.waterRipples).toHaveLength(0);
+});

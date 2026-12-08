@@ -17,6 +17,7 @@ export function createWorld(definition, intro) {
     introTick: intro ? 0 : HATCH_RELEASE_TICKS, enterViaHatch: intro,
     tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
     tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], tunnels: [],
+    waterRipples: definition.water?.some(zone => zone.contained) ? [] : null,
     nuke: false, exitSealedByRescue: false, rescueAnimations: [],
   };
 }
