@@ -1,5 +1,6 @@
 import { solidAt, surfaceAt, WORLD_HEIGHT } from './terrain.js';
 import { ENTRY_DROP } from './geometry.js';
+import { recordRescue } from './rescue.js';
 
 export const WIDTH = 320;
 export const HEIGHT = WORLD_HEIGHT;
@@ -15,7 +16,7 @@ export function createWorld(definition, intro) {
     introTick: intro ? 0 : HATCH_READY_TICK, enterViaHatch: intro,
     tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
     tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], tunnels: [],
-    nuke: false, exitSealedByRescue: false,
+    nuke: false, exitSealedByRescue: false, rescueAnimations: [],
   };
 }
 
@@ -60,6 +61,7 @@ export function startFall(agent) {
 export function tryRescue(level, agent, emit) {
   const exit = level.definition.exit;
   if (isExitClosed(level) || Math.abs(agent.x - exit.x) >= 1 || agent.y !== exit.y) return;
+  recordRescue(level, agent);
   agent.role = 'saved';
   level.saved++;
   emit?.('rescue', agent.id);

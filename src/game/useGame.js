@@ -7,6 +7,8 @@ import { paintDisplay } from './paint.js';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from './audio.js';
 import { availability, snapshot } from './roundView.js';
 import { advanceFrame } from './frame.js';
+import { STEP_MS } from './world.js';
+import { visibleRescues } from './rescue.js';
 
 function selectLayout(level) {
   return layoutForScreen(level, globalThis.matchMedia?.(PORTRAIT_MEDIA)?.matches ?? false);
@@ -16,6 +18,7 @@ export function useGame() {
   const level = useRef(null);
   if (!level.current) level.current = createLevel(selectLayout(LEVELS[0]), { intro: true });
   const canvas = useRef(null);
+  const afterFinishMs = useRef(0);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
   const [tool, setTool] = useState(() => defaultSkill(LEVELS[0]));
@@ -42,22 +45,34 @@ export function useGame() {
     let lastAvailable = availability(level.current);
     function draw(now) {
       const current = level.current;
-      if (last !== undefined && status === 'running' && !confirmingNuke && !document.hidden) {
-        carry += Math.min(Math.max(0, now - last), 100);
-        const effects = new Map();
-        const advanced = advanceFrame(current, carry, (event, id) => { if (!effects.has(event)) effects.set(event, id); });
-        carry = advanced.carry;
-        if (current.result) setStatus('finished');
-        for (const [effect, id] of effects) audio.current.cue(effect, id);
-        const available = availability(current);
-        if (advanced.changed || Object.keys(available).some(skill => available[skill] !== lastAvailable[skill])) {
-          setView(snapshot(current));
-          lastAvailable = available;
+      const running = status === 'running' && !confirmingNuke && !document.hidden;
+      if (last !== undefined && running) {
+        const elapsed = Math.min(Math.max(0, now - last), 100);
+        if (current.result) {
+          // The score and timer are final; only the last exit animation advances.
+          afterFinishMs.current += elapsed;
+        } else {
+          const effects = new Map();
+          const advanced = advanceFrame(current, carry + elapsed, (event, id) => {
+            if (!effects.has(event)) effects.set(event, id);
+          });
+          carry = advanced.carry;
+          for (const [effect, id] of effects) audio.current.cue(effect, id);
+          const available = availability(current);
+          if (advanced.changed || Object.keys(available).some(skill => available[skill] !== lastAvailable[skill])) {
+            setView(snapshot(current));
+            lastAvailable = available;
+          }
         }
       }
       last = now;
-      paintDisplay(ctx, current, tool);
-      if (status === 'running' && !confirmingNuke && !current.result) frame = requestAnimationFrame(draw);
+      const visualTick = current.tick + Math.floor(afterFinishMs.current / STEP_MS);
+      const waitingForRescue = current.result && visibleRescues(current, visualTick).length > 0;
+      paintDisplay(ctx, current, tool, visualTick);
+      if (status === 'running' && !confirmingNuke) {
+        if (current.result && !waitingForRescue) setStatus('finished');
+        else frame = requestAnimationFrame(draw);
+      }
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
@@ -77,6 +92,7 @@ export function useGame() {
 
   const reset = useCallback((next = 'ready', nextLevel = level.current.definition) => {
     level.current = createLevel(nextLevel, { intro: true });
+    afterFinishMs.current = 0;
     setView(snapshot(level.current));
     setTool(defaultSkill(nextLevel));
     setMessage('');

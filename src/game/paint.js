@@ -8,17 +8,19 @@ import { paintCave, paintPortals } from './cave.js';
 import { cutTunnel, paintTunnelChips } from './tunnel.js';
 import { paintSkillEquipment, skillAnimationProgress } from './skills/appearance.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
+import { visibleRescues } from './rescue.js';
+import { paintRescue } from './rescueArt.js';
 
 export const DISPLAY_SCALE = 2;
 
 /** Keep all coordinates logical; scale only the canvas backing pixels. */
-export function paintDisplay(ctx, level, tool) {
+export function paintDisplay(ctx, level, tool, visualTick = level.tick) {
   ctx.setTransform(DISPLAY_SCALE, 0, 0, DISPLAY_SCALE, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  paint(ctx, level, tool);
+  paint(ctx, level, tool, visualTick);
 }
 
-export function paint(ctx, level, tool) {
+export function paint(ctx, level, tool, visualTick = level.tick) {
   const rect = (color, x, y, w, h) => {
     ctx.fillStyle = color;
     ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
@@ -29,9 +31,13 @@ export function paint(ctx, level, tool) {
   for (const crater of level.craters) cutCrater(exposeBackdrop, crater, width, height);
   for (const shaft of level.shafts) cutShaft(exposeBackdrop, shaft, width, height);
   for (const tunnel of level.tunnels) cutTunnel(exposeBackdrop, tunnel, width, height);
-  paintPortals(rect, level.tick, entrance, exit, { exitClosed: isExitClosed(level), hatchOpen: hatchOpening(level) });
+  const rescues = visibleRescues(level, visualTick);
+  paintPortals(rect, level.tick, entrance, exit, {
+    exitClosed: isExitClosed(level) && rescues.length === 0, hatchOpen: hatchOpening(level),
+  });
 
   for (const slab of stairRects(level.stairs, platforms, level.craters, level.shafts, height, level.tunnels)) rect('#aeb2b6', ...slab);
+  for (const rescue of rescues) paintRescue(rect, rescue, exit, visualTick);
   const target = firstEligible(level, tool);
   for (const a of level.crew) {
     if (a === target) {

@@ -2,6 +2,7 @@ import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 import { paintSpawnHatch } from './hatchArt.js';
 import { createBackdrop } from './art/caveBackdrop.js';
 import { hash, noise } from './art/noise.js';
+import { exitOpening } from './rescue.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
 const cache = new WeakMap();
@@ -217,7 +218,8 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
     arch('#3f262a', x - 2, y - 8, 5, 4);
     arch('#e88759', x - 1, y - 7, 3, 2);
   } else {
-    arch('#1a3935', x - 6, y - 15, 12, 15);
+    const opening = exitOpening(exit);
+    rect('#1a3935', opening.left, opening.top, opening.right - opening.left, y - opening.top);
     arch('#346b5f', x - 5, y - 14, 10, 3);
     arch('#58412b', x - 6, y - 4, 12, 4);
     arch('#d48639', x - 4, y - 1, 8, 1);

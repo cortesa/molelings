@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { createLevel, isExitClosed, step } from './engine.js';
 import { armNuke } from './nuke.js';
+import { RESCUE_TICKS } from './rescue.js';
 import { paint, paintDisplay } from './paint.js';
 import { BRICK, stairSpan, surfaceAt } from './terrain.js';
 
@@ -90,7 +91,7 @@ it('closes the visible exit with Nuke, but not with a single charged topo', () =
   expect(ops).toContainEqual(open);
 });
 
-it('seals the exit after the final rescue, not after reaching the quota', () => {
+it('shows the last rescue animation before closing the exit', () => {
   const definition = { ...createLevel().definition, goal: 1, releaseTicks: [1, 50] };
   const level = createLevel(definition);
   const { x, y } = definition.exit;
@@ -110,9 +111,13 @@ it('seals the exit after the final rescue, not after reaching the quota', () => 
   step(level);
   expect(level.saved).toBe(2);
   expect(level.result).toBe('win');
-  expect(isExitClosed(level)).toBe(true);
+  expect(isExitClosed(level)).toBe(true); // Collision and score resolve immediately.
+  expect(level.rescueAnimations).toHaveLength(2);
   ops.length = 0;
   paint(ctx, level, 'build');
+  expect(ops).not.toContainEqual(closed);
+  ops.length = 0;
+  paint(ctx, level, 'build', level.tick + RESCUE_TICKS);
   expect(ops).toContainEqual(closed);
   expect(isExitClosed(createLevel(definition))).toBe(false);
 });
