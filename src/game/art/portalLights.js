@@ -25,7 +25,7 @@ function quartz(rect, tick) {
     rect('#a9d1ff', x - size, y, size * 2 + 1, 1);
     rect('#bde6ff', x, y - size - 1, 1, size * 2 + 3);
     rect('#f3fdff', x, y, 1, 1);
-    if (size === 3 && age > 8) rect('#c6e7ff', x + (i ? -4 : 4), y + 3, 1, 1);
+    if (size === 3 && age > 8) rect('#c6e7ff', x + (i ? -3 : 3), y + 3, 1, 1);
   }
 }
 
