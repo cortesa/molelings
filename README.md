@@ -85,3 +85,6 @@ persistent skill that activates in deep water and ends when the mole reaches
 a low bank. Dark basalt is climbable but cannot be broken. Rising water is
 tied to simulation time, so it stops while paused. The finale has a dry
 bridge route and a timed lower route.
+
+The world map uses [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans).
+Its SIL Open Font License is included at `public/licenses/PixelifySans-OFL.txt`.

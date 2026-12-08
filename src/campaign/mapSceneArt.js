@@ -9,17 +9,24 @@ const points = Array.from({ length: 140 }, (_, i) => {
   return { x, y, color: colors[Math.floor(tone * colors.length)],
     opacity: .22 + .48 * focus, size: focus > .91 ? 2 : 1 };
 }).filter(({ x, y }) => !(x > 160 && x < 305 && y < 64));
-const sparks = [
-  [39, 61], [83, 106], [136, 32], [189, 91], [59, 201], [112, 253],
-  [165, 206], [256, 169], [308, 101], [345, 43], [423, 86], [395, 146],
-  [345, 245], [289, 281], [423, 278], [239, 251], [25, 269],
-].map(([x, y], i) => ({ x, y, i, light: colors[i % colors.length] }));
+const lanes = Array.from({ length: 5 }, (_, lane) =>
+  points.filter((_, i) => i % 5 === lane));
 
-export function skyTwinkle(time, index) {
-  const period = 4800 + (index % 8) * 630;
-  const phase = ((time + index * 1190) % period) / period;
-  const progress = 1 - Math.min(1, Math.abs(phase - .73) / .145);
-  return progress * progress * (3 - 2 * progress);
+export function activeGlints(time, visible = () => true) {
+  return lanes.flatMap((lane, i) => {
+    const candidates = lane.filter(visible);
+    if (!candidates.length) return [];
+    const period = 2450 + i * 270;
+    const shifted = Math.max(0, time) + 647 * i;
+    const cycle = Math.floor(shifted / period);
+    const phase = (shifted % period) / period;
+    const envelope = Math.max(0, 1 - Math.abs(phase - .52) / .31);
+    if (!envelope) return [];
+    // The positions never move, but each cycle picks another visible star.
+    const star = candidates[(cycle + i * 11) % candidates.length];
+    const strength = envelope * envelope * (3 - 2 * envelope);
+    return [{ ...star, strength, reach: (i + cycle) % 4 === 0 ? 4 : 2 }];
+  });
 }
 
 export function paintStarfield(ctx, width, height, time, reduced) {
@@ -33,19 +40,21 @@ export function paintStarfield(ctx, width, height, time, reduced) {
     ctx.globalAlpha = opacity;
     rect(x, y, size, size);
   }
-  for (const { x, y, i, light } of sparks) {
-    const twinkle = reduced ? .26 : skyTwinkle(time, i);
-    const reach = i % 3 === 0 ? 4 : 2;
-    ctx.fillStyle = light;
-    ctx.globalAlpha = .12 + .59 * twinkle;
+  const visible = ({x, y}) => {
+    const px = left + x * scale, py = top + y * scale;
+    return px >= 4 && px < width - 4 && py >= 6 && py < height - 6;
+  };
+  if (!reduced) for (const { x, y, color, strength, reach } of activeGlints(time, visible)) {
+    ctx.fillStyle = color;
+    ctx.globalAlpha = .76 * strength;
     rect(x - reach, y, reach * 2 + 1, 1);
     rect(x, y - reach - 1, 1, reach * 2 + 3);
-    if (reach === 4 && twinkle > .36) {
+    if (reach === 4 && strength > .36) {
       ctx.globalAlpha *= .48;
       rect(x - 2, y - 2, 1, 1);
       rect(x + 2, y + 2, 1, 1);
     }
-    ctx.globalAlpha = .63 + .37 * twinkle;
+    ctx.globalAlpha = strength;
     rect(x, y, 1, 1);
   }
   ctx.globalAlpha = 1;

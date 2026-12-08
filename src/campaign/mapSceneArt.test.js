@@ -1,12 +1,21 @@
 import { expect, it, vi } from 'vitest';
-import { paintStarfield, skyTwinkle } from './mapSceneArt.js';
+import { activeGlints, paintStarfield } from './mapSceneArt.js';
 
-it('varies independent, bounded glints while honoring a still sky', () => {
-  const phase = Array.from({length: 21}, (_, i) => skyTwinkle(i * 240, 0));
-  expect(phase.filter(v => v > 0).length).toBeGreaterThan(1);
-  expect(phase.filter(v => v === 0).length).toBeGreaterThan(10);
-  expect(Math.max(...phase)).toBeLessThanOrEqual(1);
-  expect(skyTwinkle(3800, 0)).not.toBe(skyTwinkle(3800, 3));
+const key = ({x, y}) => `${x}:${y}`;
+
+it('passes the brightest glints to other stars and keeps them visible on narrow screens', () => {
+  const count = Array.from({length: 24}, (_, i) => activeGlints(i * 620));
+  expect(count.flat().length).toBeGreaterThan(30);
+  expect(new Set(count.flat().map(key)).size).toBeGreaterThan(20);
+  expect(count.every(group => group.length <= 5 && group.every(g => g.strength > 0 && g.strength <= 1))).toBe(true);
+  expect(count[0].map(key)).not.toEqual(count[10].map(key));
+  const inside = ({x}) => x > 155 && x < 309;
+  const narrow = Array.from({length: 16}, (_, i) => activeGlints(i * 629, inside)).flat();
+  expect(narrow.length).toBeGreaterThan(12);
+  expect(narrow.every(inside)).toBe(true);
+});
+
+it('does not animate the starfield with reduced motion', () => {
   const at = (time, reduced) => {
     const drawn = [];
     const ctx = { fillRect: vi.fn((...args) => drawn.push([ctx.globalAlpha, ...args])) };
