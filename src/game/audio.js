@@ -1,8 +1,8 @@
 import { SCORE, STEP_SECONDS } from './music/cavern.js';
+import { CAVE_MIX } from './music/mix.js';
 import { createMusicVoices, synthTone } from './music/voices.js';
 
 const LOOKAHEAD_SECONDS = .12;
-const FADE = .28; // A gain time constant; the mix settles in roughly one second.
 const EVENTS = {
   blast: [['sawtooth', 52, 27, 0, .13, .18], ['triangle', 47, 33, .045, .18, .24]],
   spawn: [['square', 76, 80, 0, .048, .17], ['triangle', 88, 88, .056, .07, .19]],
@@ -32,8 +32,8 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
   function mixTracks() {
     if (!context) return;
     const at = context.currentTime;
-    buses.action.gain.setTargetAtTime(playing ? .29 : 0, at, FADE);
-    buses.rest.gain.setTargetAtTime(playing ? 0 : .28, at, FADE);
+    buses.action.gain.setTargetAtTime(playing ? CAVE_MIX.action : 0, at, CAVE_MIX.fade);
+    buses.rest.gain.setTargetAtTime(playing ? 0 : CAVE_MIX.rest, at, CAVE_MIX.fade);
   }
 
   function schedule() {
@@ -61,8 +61,8 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
           effects = context.createGain();
           effects.gain.value = .57;
           buses.action.gain.value = 0;
-          buses.rest.gain.value = .28;
-          buses.theme.gain.value = .62; // Melody and harmony never fade out during a change of state.
+          buses.rest.gain.value = CAVE_MIX.rest;
+          buses.theme.gain.value = CAVE_MIX.lead; // Melody and harmony never fade out during a change of state.
           output.gain.value = 0;
           for (const bus of Object.values(buses)) bus.connect(output);
           playVoice = createMusicVoices(context);

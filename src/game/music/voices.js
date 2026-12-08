@@ -64,9 +64,9 @@ export function createMusicVoices(context) {
       synthTone(context, bus, t, type, note + shift, note + shift, duration, volume * amp, opts);
     switch (instrument) {
       case 'mallet':
-        voice('triangle', 0, 1, MALLET);
-        voice('sine', 19, .22, PLUCK, length * .56);
-        voice('sine', 24, .12, PLUCK, length * .42);
+        voice('sine', 0, 1, MALLET);
+        voice('triangle', 0, .43, MALLET, length * .82);
+        voice('sine', -12, .21, PLUCK, length * .74);
         break;
       case 'echo':
         voice('sine', 0, 1, { attack: .07, hold: .54, sustain: .33 });
@@ -83,15 +83,18 @@ export function createMusicVoices(context) {
         voice('sine', 12, .23, PLUCK, length * .61);
         break;
       case 'kick':
-        synthTone(context, bus, t, 'sine', note + 4, note - 15, length, volume,
+        synthTone(context, bus, t, 'sine', note + 4, note - 9, length, volume,
           { attack: .017, hold: .33, sustain: .43, slide: .39 });
+        // A little low-mid attack survives tiny phone speakers.
+        synthTone(context, bus, t, 'triangle', note + 18, note + 8, length * .42, volume * .37,
+          { attack: .037, hold: .31, sustain: .3, slide: .5 });
         break;
       case 'snare':
-        playNoise(bus, t, length, volume, 1800, 'bandpass');
-        voice('triangle', 55, .28, PLUCK, length * .6);
+        playNoise(bus, t, length, volume, 1320, 'bandpass');
+        voice('triangle', 51, .38, PLUCK, length * .64);
         break;
       case 'hat':
-        playNoise(bus, t, length, volume, 6200, 'highpass');
+        playNoise(bus, t, length, volume, 3750, 'highpass');
         break;
       case 'counter':
         voice('triangle', 0, 1, PLUCK);

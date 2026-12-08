@@ -1,13 +1,19 @@
 import { expect, it, vi } from 'vitest';
 import { createGameAudio } from './audio.js';
 import { SCORE, SCORE_STEPS, STEP_SECONDS } from './music/cavern.js';
+import { CAVE_MIX } from './music/mix.js';
 
 it('arranges an original eight-bar loop with distinct waiting and playing layers', () => {
   expect(SCORE).toHaveLength(8 * 16);
   expect(SCORE_STEPS * STEP_SECONDS).toBeCloseTo(17.14, 2);
   const notes = SCORE.flat();
   expect(new Set(notes.map(note => note.layer))).toEqual(new Set(['theme', 'rest', 'action']));
-  expect(notes.filter(n => n.instrument === 'mallet').length).toBeGreaterThan(30);
+  const lead = notes.filter(n => n.instrument === 'mallet');
+  expect(lead.length).toBeGreaterThan(30);
+  expect(Math.max(...lead.map(n => n.note))).toBeLessThanOrEqual(72);
+  for (const drum of notes.filter(n => ['kick', 'snare'].includes(n.instrument))) {
+    expect(drum.volume * CAVE_MIX.action).toBeGreaterThan(lead[0].volume * CAVE_MIX.lead);
+  }
   expect(new Set(notes.filter(n => n.layer === 'action').map(n => n.instrument)))
     .toEqual(new Set(['bass', 'kick', 'snare', 'hat', 'counter']));
   for (const note of notes) {
@@ -61,10 +67,10 @@ it('keeps the common theme audible and fades layers without restarting the phras
     expect(noiseHits).toHaveLength(1);
     const [out, action, rest, theme] = gains;
     expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, .28);
-    expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(.28, 0, .28);
+    expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(CAVE_MIX.rest, 0, CAVE_MIX.fade);
     expect(theme.gain.value).toBeGreaterThan(0);
     audio.setPlaying(true);
-    expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(.29, 0, .28);
+    expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(CAVE_MIX.action, 0, CAVE_MIX.fade);
     expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, 0, .28);
     expect(theme.gain.setTargetAtTime).not.toHaveBeenCalled();
     const before = oscillators.length;
@@ -77,7 +83,7 @@ it('keeps the common theme audible and fades layers without restarting the phras
     expect(noiseHits).toHaveLength(2);
     audio.setPlaying(false);
     expect(action.gain.setTargetAtTime).toHaveBeenLastCalledWith(0, .20, .28);
-    expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(.28, .20, .28);
+    expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(CAVE_MIX.rest, .20, CAVE_MIX.fade);
     audio.unlock();
     expect(starts).toBe(1);
     for (const [cue, voices] of [['spawn', 2], ['rescue', 3], ['fall', 1], ['lost', 2], ['blast', 2]]) {
