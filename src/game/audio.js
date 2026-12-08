@@ -1,3 +1,4 @@
+import { ASTRAL_SCORE, ASTRAL_STEP_SECONDS, ASTRAL_MIX } from './music/astral.js';
 import { FLOODED_SCORE, FLOODED_STEP_SECONDS } from './music/flooded.js';
 import { SCORE, STEP_SECONDS } from './music/cavern.js';
 import { CRYSTAL_SCORE, CRYSTAL_STEP_SECONDS } from './music/crystal.js';
@@ -9,6 +10,7 @@ import { playGameEffect } from './gameEffects.js';
 const LOOKAHEAD_SECONDS = .12;
 const WORLD_FADE = .12;
 const CUE_SCORES = {
+  map: { score: ASTRAL_SCORE, step: ASTRAL_STEP_SECONDS, mix: ASTRAL_MIX },
   cave: { score: SCORE, step: STEP_SECONDS, mix: CAVE_MIX },
   flooded: { score: FLOODED_SCORE, step: FLOODED_STEP_SECONDS, mix: CAVE_MIX },
   crystal: { score: CRYSTAL_SCORE, step: CRYSTAL_STEP_SECONDS, mix: CRYSTAL_MIX },
@@ -83,7 +85,7 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
 
   return {
     // Bootstrap the shared musical clock from a real click or key press.
-    unlock() {
+    unlock(onRunning) {
       if (!enabled || !Audio) return;
       try {
         if (!context) {
@@ -104,8 +106,13 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
           mixTracks();
           timer = setInterval(schedule, 26);
         }
-        if (context.state !== 'running') context.resume()?.then(schedule, () => {});
-        else schedule();
+        const started = () => {
+          if (context?.state !== 'running') return;
+          schedule();
+          onRunning?.();
+        };
+        if (context.state !== 'running') context.resume()?.then(started, () => {});
+        else started();
       } catch { /* unavailable audio must never prevent play */ }
     },
     setEnabled(value) { enabled = value; setVolume(); },

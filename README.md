@@ -56,6 +56,13 @@ Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to 
 
 The example URL is a placeholder for your deployment. Give the iframe a real height; about 520–640 CSS pixels works well in portrait and around 380 or more in landscape. Very short frames can scroll so controls are never clipped. Audio starts after the player interacts with the game. The iframe can be hosted on the lobby's origin, or the game host must allow the lobby's origin in its `Content-Security-Policy: frame-ancestors` setting and must not send a conflicting `X-Frame-Options` header. The app does not change hosting headers, expose messaging to the parent, or require access to the parent document.
 
+The world map attempts to play its own score when the browser permits audible
+autoplay. For a cross-origin lobby, give the iframe `allow="autoplay"` if desired;
+this does not override the browser's gesture requirement or the player's mute
+preference. If playback is blocked, the map's sound button starts it with a real
+click inside the game. Selecting a portal changes the score using the same audio
+context.
+
 ### Player frame and preview tools
 
 The cover, world map and level share one centered frame. The player's build

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { SKILL_IDS } from './game/skills/catalog.js';
 import { WORLD_LEVELS } from './game/levels.js';
 import { useGame } from './game/useGame.js';
@@ -22,10 +22,8 @@ export function embedFromSearch(search = globalThis.location?.search) {
   return new URLSearchParams(search).get('embed') === '1';
 }
 
-export default function App({ embed = embedFromSearch(), initialLocale = localeFromSettings(), campaign,
-  onLocaleChange, audio } = {}) {
+export default function App({ embed = embedFromSearch(), initialLocale: locale = localeFromSettings(), campaign, audio } = {}) {
   const game = useGame(campaign?.initialLevel, audio);
-  const [locale, setLocale] = useState(initialLocale);
   const t = copy[locale].ui;
   const map = worldMapText(locale);
   const reportWin = campaign?.onWin;
@@ -48,15 +46,6 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
     if (status === 'finished' && view.result === 'win') reportWin?.(level.id);
   }, [reportWin, status, view.result, level.id]);
 
-  function changeLanguage(event) {
-    const next = event.target.value;
-    setLocale(next);
-    if (onLocaleChange) { onLocaleChange(next); return; }
-    const url = new URL(window.location.href);
-    url.searchParams.set('lang', next);
-    window.history.replaceState(window.history.state, '', url);
-  }
-
   return <main className="game" lang={locale} data-embed={embed || undefined} aria-label={GAME_NAME}
       onClickCapture={game.unlockAudio} onKeyDownCapture={game.unlockAudio}>
     <section className="cabinet" aria-label={`${t.level} ${localNumber}: ${title}`}>
@@ -64,11 +53,7 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
         <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
           <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
             aria-label={view.exitClosed ? boardLabel + ' ' + t.exitClosed : boardLabel} />
-          <BoardControls game={boardGame} goal={goal} total={total} world={level.world} t={t}>
-            <select className="board-language language-picker" aria-label={t.language} value={locale} onChange={changeLanguage}>
-              <option value="es" lang="es">ES</option><option value="en" lang="en">EN</option>
-            </select>
-          </BoardControls>
+          <BoardControls game={boardGame} goal={goal} total={total} world={level.world} t={t} />
         </div>
       </div>
       <ControlPanel skills={skills} game={game} t={t}>

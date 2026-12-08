@@ -23,3 +23,10 @@
   .preview-toggle { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3; }
   .game-frame .preview-drawer { position: absolute; z-index: 4; }
 }
+
+@media (min-width: 760px) and (min-height: 710px) and (max-width: 87.99rem) {
+  .preview-toggle { top: -1.85rem; left: auto; right: 0; transform: none; }
+}
+@media (max-width: 759px), (max-height: 709px) {
+  .game-frame:has(.preview-tools) .map-heading { padding-top: .9rem; }
+}

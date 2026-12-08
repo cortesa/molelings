@@ -71,14 +71,16 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
   try {
     await act(async () => root.render(<Campaign initialLocale="es" storage={storage} audioController={audio} />));
     expect(el.querySelector('[data-preview]')).toBeNull();
-    expect(audio.unlock).not.toHaveBeenCalled();
+    expect(audio.setWorld).toHaveBeenLastCalledWith('map');
+    expect(audio.unlock).toHaveBeenCalledOnce();
+    expect(el.querySelector('.map-sound').getAttribute('aria-pressed')).toBe('false');
     await click(el.querySelector('[data-world=crystal].map-island'));
     expect(el.querySelector('output').textContent).toBe(crystal.levels[0].id);
     expect(audio.setWorld).toHaveBeenLastCalledWith('crystal');
     expect(audio.setPlaying).toHaveBeenLastCalledWith(false);
-    expect(audio.unlock).toHaveBeenCalledOnce();
+    expect(audio.unlock).toHaveBeenCalledTimes(2);
     await click(el.querySelectorAll('button')[1]);
-    expect(audio.setEnabled).toHaveBeenLastCalledWith(false);
+    expect(audio.setWorld).toHaveBeenLastCalledWith('map');
 
     await act(async () => root.render(<Campaign initialLocale="es" storage={storage} audioController={audio}
       PreviewTools={tool} />));
@@ -94,6 +96,30 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
   } finally {
     await act(async () => root.unmount());
     el.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('offers the compact language control on the embedded map and carries the choice into play', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const el = document.createElement('div'), root = createRoot(el);
+  const originalUrl = window.location.href;
+  try {
+    await act(async () => root.render(<Campaign initialLocale="es" embed />));
+    const locale = el.querySelector('.map-toolbar select');
+    expect(locale.getAttribute('aria-label')).toBe('Idioma');
+    await act(async () => {
+      locale.value = 'en';
+      locale.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(locale.getAttribute('aria-label')).toBe('Language');
+    expect(el.querySelector('.map-island[data-world="cave"]').getAttribute('aria-label')).toMatch(/^Cave:/);
+    await act(async () => el.querySelector('.map-island[data-world="cave"]').click());
+    expect(el.querySelector('.map-toolbar')).toBeNull();
+    expect(document.documentElement.lang).toBe('en');
+  } finally {
+    await act(async () => root.unmount());
+    window.history.replaceState(window.history.state, '', originalUrl);
     vi.unstubAllGlobals();
   }
 });

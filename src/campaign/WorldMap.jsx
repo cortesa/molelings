@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { copy, GAME_NAME } from '../i18n/index.js';
 import { Island } from './Island.jsx';
+import { MapScene } from './MapScene.jsx';
 import './WorldMap.css';
 
 const labels = {
@@ -21,25 +22,37 @@ const labels = {
 };
 export const worldMapText = locale => labels[locale];
 
-export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, embed }) {
+export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, embed, sound, onToggleSound }) {
   const t = labels[locale], names = copy[locale].worlds;
   const title = useRef(null);
   useEffect(() => { title.current.focus({ preventScroll: true }); }, []);
   return <main className="world-map" lang={locale} data-embedded={embed || undefined}>
+    <MapScene worldTiles />
+    <div className="map-toolbar">
+      <select className="map-language-toggle" aria-label={copy[locale].ui.language} value={locale}
+        onChange={event => onLanguage(event.target.value)}>
+        <option value="es" lang="es">ES</option><option value="en" lang="en">EN</option>
+      </select>
+    <button className="map-sound" type="button" aria-label={copy[locale].ui.sound} aria-pressed={sound}
+      title={sound ? copy[locale].ui.mute : copy[locale].ui.unmute} onClick={onToggleSound}>
+      <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
+        <path fill="currentColor" d="M1 6h3l4-4h1v12H8l-4-4H1z" />
+        <path fill="currentColor" d={sound ? 'M11 3h2v2h2v6h-2v2h-2v-2h2V5h-2z'
+          : 'M10 5h1v1h1v1h1V6h1V5h1v2h-1v2h1v2h-1v-1h-1V9h-1v1h-1v1h-1V9h1V7h-1z'} />
+      </svg>
+    </button>
+    </div>
     <header className="map-heading">
       <p>{t.title}</p>
       <h1 ref={title} tabIndex={-1}>{GAME_NAME}</h1>
       <span>{t.tagline}</span>
     </header>
     <div className="map-islands">
-      <svg className="map-trails" viewBox="0 0 600 350" preserveAspectRatio="none" focusable="false" aria-hidden="true">
-        <path d="M296 88C270 129 143 119 146 236S383 221 455 236" fill="none" stroke="#af8ed7" strokeWidth="2" strokeDasharray="2 8" />
-      </svg>
       {worlds.map((world, i) => <button key={world.id} type="button" className="map-island" data-world={world.id}
           data-highlighted={highlighted === world.id || undefined} disabled={!world.unlocked}
           aria-label={`${names[world.id]}: ${world.count}/${world.levels.length} ${t.cleared}. ${world.unlocked ? t.enter : t.requires(names[worlds[i - 1].id])}`}
           onClick={() => onEnter(world.id)}>
-        <Island world={world.id} locked={!world.unlocked} />
+        <span className="island-art island-slot" data-map-tile={world.id} data-locked={!world.unlocked} aria-hidden="true" />
         <span className="island-title"><span className="island-index">{String(i + 1).padStart(2, '0')}</span>{names[world.id]}</span>
         <span className="island-material">{t.material[world.id]}</span>
         <progress value={world.count} max={world.levels.length} aria-hidden="true" />
@@ -47,11 +60,6 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
         <span className="island-state">{!world.unlocked ? t.locked : world.complete ? t.complete : world.count ? t.continue : t.enter}</span>
       </button>)}
     </div>
-    {!embed && <label className="map-language">{copy[locale].ui.language}
-      <select value={locale} onChange={event => onLanguage(event.target.value)}>
-        <option value="es" lang="es">Español</option><option value="en" lang="en">English</option>
-      </select>
-    </label>}
   </main>;
 }
 
@@ -67,6 +75,7 @@ export function WorldTransition({ from, to, locale, onDone }) {
   }, [onDone]);
   return <main className="world-transition" data-world={to} lang={locale}
       style={{ '--portal-duration': `${WORLD_TRANSITION_MS}ms` }}>
+    <MapScene />
     <div className="transition-scene" aria-hidden="true">
       <div className="transition-departure"><Island world={from} /></div>
       <div className="transition-arrival"><Island world={to} /></div>

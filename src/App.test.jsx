@@ -60,30 +60,16 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(apply.textContent).toBe('Aplicar al líder');
     await act(async () => apply.click());
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
-    const originalUrl = window.location.href;
-    const language = el.querySelector('.language-picker');
-    try {
-      await act(async () => {
-        language.value = 'en';
-        language.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      expect(document.documentElement.lang).toBe('en');
-      expect(new URL(window.location.href).searchParams.get('lang')).toBe('en');
-      expect(el.querySelector('main').getAttribute('aria-label')).toBe('Molelings');
-      expect(el.querySelector('.paused').textContent).toBe('PAUSED');
-      expect(el.querySelector('.hint').textContent).toBe('Blocker assigned.');
-      expect(el.querySelector('.round-name').textContent).toContain('Turn Around');
-      expect(block.disabled).toBe(true);
-      expect(apply.textContent).toBe('Apply to leader');
-      expect(el.querySelector('dialog h2').textContent).toBe('Activate Nuke?');
-      await act(async () => {
-        language.value = 'es';
-        language.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-      expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
-    } finally {
-      window.history.replaceState(window.history.state, '', originalUrl);
-    }
+    expect(el.querySelector('select')).toBeNull();
+    await act(async () => root.render(<App initialLocale="en" />));
+    expect(document.documentElement.lang).toBe('en');
+    expect(el.querySelector('.paused').textContent).toBe('PAUSED');
+    expect(el.querySelector('.hint').textContent).toBe('Blocker assigned.');
+    expect(el.querySelector('.round-name').textContent).toContain('Turn Around');
+    expect(block.disabled).toBe(true);
+    expect(apply.textContent).toBe('Apply to leader');
+    await act(async () => root.render(<App initialLocale="es" />));
+    expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     expect(block.disabled).toBe(true);
     expect(apply.disabled).toBe(true);
     const nuke = el.querySelector('.screen .board-nuke');
@@ -162,7 +148,7 @@ it('opts into a chrome-free lobby view without removing game controls', () => {
   expect(lobby).toContain('data-embed="true"');
   expect(lobby).not.toContain('PROTOTIPO TÁCTIL');
   expect(lobby).not.toContain('level-picker');
-  expect(lobby).toContain('board-language');
+  expect(lobby).not.toContain('board-language');
   expect(standalone).not.toContain('data-embed');
   expect(standalone).not.toContain('PROTOTIPO TÁCTIL');
   for (const label of ['Jugar', 'Nivel', 'Aplicar al líder', 'Sonido', 'Pausar', 'Nuke']) {

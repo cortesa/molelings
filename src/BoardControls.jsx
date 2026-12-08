@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import './BoardControls.css';
 
-export function BoardControls({ game, goal, total, world, t, children }) {
+export function BoardControls({ game, goal, total, world, t }) {
   const { status, view, sound, confirmingNuke } = game;
   const controls = useRef(null);
   const dialog = useRef(null);
@@ -62,7 +62,6 @@ export function BoardControls({ game, goal, total, world, t, children }) {
           <path fill="currentColor" d="M7 1h2v4h2V3h2v4h2v2h-4v2h2v2h-2v-2H9v4H7v-4H5v2H3v-2h2V9H1V7h4V5H3V3h2v2h2z" />
         </svg>
       </button>
-      {children}
       <button type="button" className="board-sound" aria-label={t.sound} aria-pressed={sound}
         title={sound ? t.mute : t.unmute} onClick={game.toggleSound}>
         <svg viewBox="0 0 16 16" aria-hidden="true" shapeRendering="crispEdges">
