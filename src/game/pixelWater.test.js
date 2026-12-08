@@ -3,6 +3,7 @@ import { pixelWater, waterRuns } from './pixelWater.js';
 import { createLevel } from './engine.js';
 import { waterSurface } from './water.js';
 import { paintWater } from './art/flooded.js';
+import { FLOODED_LEVELS, FLOODED_PORTRAITS } from './levels/flooded.js';
 
 const count = state => waterRuns(state).flat().reduce((n, [a, b]) => n + b - a, 0);
 const amountAt = (state, x) => waterRuns(state)[x].reduce((n, [a, b]) => n + b - a, 0);
@@ -57,3 +58,23 @@ it('introduces water at the waterfall inlet and accounts for it while airborne',
   expect(count(state)).toBe(66);
   expect(waterRuns(state)[15].some(([top]) => top < 20)).toBe(false);
 });
+
+it.each([FLOODED_LEVELS[3], FLOODED_PORTRAITS[3]])(
+  'fills the whole connected gallery beneath the running waterfall ($width px)', definition => {
+    const level = createLevel(definition), zone = definition.water[0];
+    const state = pixelWater(level);
+    for (let tick = 1; tick <= 780; tick++) {
+      level.tick = tick;
+      pixelWater(level);
+    }
+    const runs = waterRuns(state);
+    // In the old solver only the centre was wet at this height under the
+    // running chute; the edges at both walls remained a full row lower.
+    const filledRow = zone.surface - 4;
+    for (let x = zone.waterfall.x - 7; x <= zone.waterfall.x + 7; x++) {
+      expect(runs[x].some(([a, b]) => a <= filledRow && filledRow < b), `x=${x}`).toBe(true);
+    }
+    expect(runs[zone.waterfall.x].some(([a]) => a < zone.surface - 12)).toBe(true);
+    expect(count(state)).toBe(state.initial + state.injected);
+  },
+);

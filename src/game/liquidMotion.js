@@ -227,3 +227,37 @@ export function liquidFingerprint({ cells, tick, min, max }) {
   for (let i = min; i <= max; i++) if (cells[i] === WATER) hash = Math.imul(hash ^ i, 16777619);
   return hash;
 }
+
+// A waterfall stays granular above the pool, but a connected pool is not a
+// pile of sand. Its surface can drain laterally into every lower opening
+// along the same unobstructed row, not just into the neighbouring column.
+export function levelWaterfallPool(state, { left, right, rise, waterfall }) {
+  const { cells, width, height } = state;
+  const first = left + 1, end = right + 1;
+  const top = 1 + Math.max(waterfall.top + 6, rise?.to ?? waterfall.top + 6);
+  let moved = 0;
+  for (let y = top; y < height - 2; y++) {
+    const row = y * width;
+    for (let x = first; x < end;) {
+      const start = x, donors = [], fill = [];
+      while (x < end && cells[row + x] !== ROCK) {
+        const i = row + x++;
+        // Free-falling particles are animated by moveLiquid, not by refill.
+        if (cells[i] === WATER && cells[i + width] !== AIR) donors.push(i);
+        const to = i + width;
+        if (cells[to] === AIR && cells[to + width] === WATER) fill.push(to);
+      }
+      if (x === start) { x++; continue; }
+      const n = Math.min(donors.length, fill.length);
+      for (let j = 0; j < n; j++) {
+        const from = donors[j];
+        const to = fill[Math.floor((j + .5) * fill.length / n)];
+        cells[from] = AIR;
+        cells[to] = WATER;
+        state.max = Math.max(state.max, to);
+        moved++;
+      }
+    }
+  }
+  return moved;
+}

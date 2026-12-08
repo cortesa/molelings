@@ -1,4 +1,4 @@
-import { AIR, ROCK, WATER, moveLiquid, settleLiquid, liquidFingerprint } from './liquidMotion.js';
+import { AIR, ROCK, WATER, moveLiquid, settleLiquid, liquidFingerprint, levelWaterfallPool } from './liquidMotion.js';
 import { solidAt } from './terrain.js';
 import { terrainRevision, suppliedWater, volumePond } from './pondVolume.js';
 import { floodVolume, wetRuns } from './floodVolume.js';
@@ -169,6 +169,7 @@ export function pixelWater(level) {
         if (!moved) state.settling = true;
       }
       if (state.settling) moved = settleLiquid(state);
+      for (const { zone } of state.sources) if (zone.waterfall) moved += levelWaterfallPool(state, zone);
       state.active = moved > 0;
       state.updated ||= moved > 0;
     }
