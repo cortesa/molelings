@@ -78,3 +78,24 @@ it.each([FLOODED_LEVELS[3], FLOODED_PORTRAITS[3]])(
     expect(count(state)).toBe(state.initial + state.injected);
   },
 );
+
+it.each([FLOODED_LEVELS[3], FLOODED_PORTRAITS[3]])(
+  'spreads across the previously dry ledge when the waterfall basin overflows ($width px)', definition => {
+    const level = createLevel(definition), zone = definition.water[0];
+    const state = pixelWater(level);
+    const reach = zone.waterfall.x + 42;
+    for (let tick = 1; tick <= 1350; tick++) {
+      level.tick = tick;
+      pixelWater(level);
+      if (tick === 780) expect(waterRuns(state)[reach]).toEqual([]);
+      if (tick === 1100) {
+        expect(waterRuns(state)[reach].some(([top, bottom]) => top <= zone.rise.to + 1 && bottom > zone.rise.to)).toBe(true);
+        expect(count(state)).toBe(state.initial + state.injected);
+      }
+    }
+    const runs = waterRuns(state).flat();
+    expect(Math.min(...runs.map(([top]) => top))).toBe(zone.rise.to);
+    expect(waterRuns(state)[reach][0][0]).toBe(zone.rise.to);
+    expect(count(state)).toBe(state.initial + state.injected);
+  },
+);
