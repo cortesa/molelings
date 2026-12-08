@@ -1,10 +1,13 @@
 import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 import { paintSpawnHatch } from './hatchArt.js';
+import { isProtected } from './materials.js';
+import { CRYSTAL_THEME, crystalPixel } from './art/crystal.js';
 import { createBackdrop } from './art/caveBackdrop.js';
 import { hash, noise } from './art/noise.js';
 import { exitOpening } from './rescue.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
+const CAVE_THEME = { rock: ROCK, moss: ['#405018', '#596b1b', '#788626', '#8e9530'], shade: '#2b100b' };
 const cache = new WeakMap();
 const ROCK_PIXEL = 2;
 
@@ -55,7 +58,7 @@ function cliffFaces(land, seed) {
   return { edges, gaps };
 }
 
-function createCaveRaster(width, height, land, seed) {
+function createCaveRaster(width, height, land, seed, theme) {
   const columns = Array.from({ length: width }, () => []);
   for (const layer of land) for (let x = layer.start; x < layer.end; x++) columns[x].push(layer);
   for (const col of columns) col.sort((a, b) => a.y - b.y);
@@ -69,6 +72,8 @@ function createCaveRaster(width, height, land, seed) {
   });
 
   function pixel(x, y) {
+    const vein = columns[x].find(p => isProtected(p) && y >= p.y && y < (p.bottom ?? height));
+    if (vein) return crystalPixel(x, y, vein, seed);
     const edgeFor = layer => (layer.bottom === undefined ? floorFaces : shelfFaces).get(x);
     const ground = columns[x].find(layer => {
       if (y < layer.y || y >= (layer.bottom ?? height)) return false;
@@ -92,7 +97,7 @@ function createCaveRaster(width, height, land, seed) {
       // Let grass thin into bare rock before the drop instead of outlining the lip.
       const mossLimit = cliff?.distance < 3 ? cliff.distance - 1 : 2;
       if (floorDepth >= 0 && floorDepth <= Math.min(mossLimit, 1 + Math.floor(hash(x, 4, seed) * 2))) {
-        return ['#405018', '#596b1b', '#788626', '#8e9530'][Math.floor(hash(x, y, seed + 2) * 4)];
+        return theme.moss[Math.floor(hash(x, y, seed + 2) * 4)];
       }
       const broad = noise(lx, ly, 20, seed);
       const medium = noise(lx, ly, 8, seed + 2);
@@ -100,9 +105,9 @@ function createCaveRaster(width, height, land, seed) {
       const grain = hash(lx / ROCK_PIXEL, ly / ROCK_PIXEL, seed + 9);
       const underside = ground?.bottom !== undefined ? Math.max(0, 3 - (ground.bottom - y)) * .45 : 0;
       const light = 0.45 - underside + broad * 4 + medium * 2.4 + fine * 1.65 + grain * 1.35 + lighting;
-      return ROCK[Math.max(0, Math.min(ROCK.length - 1, Math.floor(light)))];
+      return theme.rock[Math.max(0, Math.min(theme.rock.length - 1, Math.floor(light)))];
     }
-    if (roofDepth < 0 && roofDepth > -3) return '#2b100b';
+    if (roofDepth < 0 && roofDepth > -3) return theme.shade;
     return null;
   }
 
@@ -122,8 +127,8 @@ function drawRaster(rect, pixel, left, top, width, height) {
   }
 }
 
-function drawRock(rect, width, height, land, seed) {
-  const { roof, pixel, gaps } = createCaveRaster(width, height, land, seed);
+function drawRock(rect, width, height, land, seed, theme) {
+  const { roof, pixel, gaps } = createCaveRaster(width, height, land, seed, theme);
   drawRaster(rect, pixel, 0, 0, width, height);
 
   // Hanging tendrils emerge only from the decorative roof, never the walkable paths.
@@ -131,7 +136,9 @@ function drawRock(rect, width, height, land, seed) {
     const x = 15 + i * 18 + Math.floor(hash(i, 2, seed) * 9);
     const y = roof[x] - 1;
     const length = 2 + Math.floor(hash(i, 8, seed) * 10);
-    const shades = i % 4 === 0 ? ['#6b2b13', '#38190c'] : ['#596819', '#303c0d'];
+    const shades = theme === CAVE_THEME
+      ? (i % 4 === 0 ? ['#6b2b13', '#38190c'] : ['#596819', '#303c0d'])
+      : ['#345775', '#19263e'];
     rect(shades[0], x, y, 1, length);
     rect(shades[1], x + (i % 2 ? 1 : -1), y + 2, 1, Math.max(1, length - 2));
     if (length > 8) rect(shades[0], x + 1, y + length - 2, 1, 3);
@@ -139,7 +146,8 @@ function drawRock(rect, width, height, land, seed) {
 
   for (const { left, right } of gaps) for (let x = left.end - 1; x <= right.start; x++) {
     const rubble = 1 + Math.floor(hash(x, 149, seed) * 5);
-    rect(hash(x, 151, seed) > .5 ? '#74280f' : '#4b1a0d', x, height - rubble, 1, rubble);
+    const shades = theme === CAVE_THEME ? ['#74280f', '#4b1a0d'] : ['#443c71', '#28264a'];
+    rect(shades[hash(x, 151, seed) > .5 ? 0 : 1], x, height - rubble, 1, rubble);
   }
 }
 
@@ -163,15 +171,16 @@ function rasterCanvas(doc, width, height, draw) {
  * backdrop pixels at the same coordinates; it never mutates either raster.
  * Return the rectangle callback used by the terrain masks.
  */
-export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
+export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752, world = 'cave') {
+  const theme = world === 'crystal' ? CRYSTAL_THEME : CAVE_THEME;
   const doc = ctx.canvas?.ownerDocument;
   if (doc && typeof ctx.drawImage === 'function') {
     let layer = cache.get(ctx);
-    if (!layer || layer.width !== width || layer.height !== height || layer.land !== land || layer.seed !== seed) {
-      const sample = createBackdrop(width, height, seed);
+    if (!layer || layer.width !== width || layer.height !== height || layer.land !== land || layer.seed !== seed || layer.theme !== theme) {
+      const sample = createBackdrop(width, height, seed, theme.backdrop);
       const backdrop = rasterCanvas(doc, width, height, rect => drawRaster(rect, sample, 0, 0, width, height));
-      const rock = rasterCanvas(doc, width, height, rect => drawRock(rect, width, height, land, seed));
-      layer = backdrop && rock ? { backdrop, rock, width, height, land, seed } : null;
+      const rock = rasterCanvas(doc, width, height, rect => drawRock(rect, width, height, land, seed, theme));
+      layer = backdrop && rock ? { backdrop, rock, width, height, land, seed, theme } : null;
       if (layer) cache.set(ctx, layer);
     }
     if (layer) {
@@ -181,9 +190,9 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752) {
     }
   }
   const rect = painter(ctx);
-  const sample = createBackdrop(width, height, seed);
+  const sample = createBackdrop(width, height, seed, theme.backdrop);
   drawRaster(rect, sample, 0, 0, width, height);
-  drawRock(rect, width, height, land, seed);
+  drawRock(rect, width, height, land, seed, theme);
   return (x, y, w, h) => drawRaster(rect, sample, x, y, w, h);
 }
 

@@ -5,6 +5,7 @@ import { HATCH_LIP_HEIGHT } from './geometry.js';
 import { paintDigChips, cutShaft } from './dig.js';
 import { paintCave, paintPortals } from './cave.js';
 
+import { preserveMaterials } from './materials.js';
 import { cutTunnel, paintTunnelChips } from './tunnel.js';
 import { paintSkillEquipment, skillAnimationProgress } from './skills/appearance.js';
 import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
@@ -26,8 +27,8 @@ export function paint(ctx, level, tool, visualTick = level.tick) {
     ctx.fillRect(Math.floor(x), Math.floor(y), w, h);
   };
   const { width, height } = level;
-  const { platforms, seed, entrance, exit } = level.definition;
-  const exposeBackdrop = paintCave(ctx, width, height, platforms, seed);
+  const { platforms, seed, entrance, exit, world } = level.definition;
+  const exposeBackdrop = preserveMaterials(paintCave(ctx, width, height, platforms, seed, world), platforms, height);
   for (const crater of level.craters) cutCrater(exposeBackdrop, crater, width, height);
   for (const shaft of level.shafts) cutShaft(exposeBackdrop, shaft, width, height);
   for (const tunnel of level.tunnels) cutTunnel(exposeBackdrop, tunnel, width, height);

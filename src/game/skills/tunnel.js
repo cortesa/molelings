@@ -1,3 +1,5 @@
+import { SPRITE_HEIGHT } from '../geometry.js';
+import { protectedIn } from '../materials.js';
 import { actionSpeed } from '../effort.js';
 import { makeTunnel } from '../tunnel.js';
 import { hasRock, insideWalkingBounds, startFall, support } from '../world.js';
@@ -6,7 +8,8 @@ import { canEquip } from './grounded.js';
 const faceColumn = agent => Math.floor(agent.x) + agent.dir;
 // The scene edge is a movement limit, not a cuttable wall.
 const isTunnelFace = (level, agent, x) => insideWalkingBounds(level, x) &&
-  hasRock(level, x, agent.y - 2) && hasRock(level, x, agent.y);
+  hasRock(level, x, agent.y - 2) && hasRock(level, x, agent.y) &&
+  !protectedIn(level.definition.platforms, x, agent.y - SPRITE_HEIGHT - 2, x + 1, agent.y);
 
 function tryStartTunnel(level, agent) {
   if (!agent.tunnelPending || agent.role !== 'walk' || level.nuke) return;

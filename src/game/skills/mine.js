@@ -1,3 +1,5 @@
+import { SPRITE_HEIGHT } from '../geometry.js';
+import { protectedIn } from '../materials.js';
 import { actionSpeed } from '../effort.js';
 import { STAIR_RISE, STAIR_RUN, WALK_STEP } from '../terrain.js';
 import { makeTunnel, tunnelCutFloor } from '../tunnel.js';
@@ -5,7 +7,8 @@ import { hasTerrain, insideWalkingBounds, startFall, support, tryRescue } from '
 import { isGroundedWalker } from './grounded.js';
 
 const nextColumn = agent => Math.floor(agent.x) + agent.dir;
-const cuttable = (level, x, floor) => insideWalkingBounds(level, x) && hasTerrain(level, x, floor);
+const cuttable = (level, x, floor) => insideWalkingBounds(level, x) && hasTerrain(level, x, floor) &&
+  !protectedIn(level.definition.platforms, x, floor - SPRITE_HEIGHT - 2, x + 1, floor + 1);
 
 export const mine = {
   role: 'mine',

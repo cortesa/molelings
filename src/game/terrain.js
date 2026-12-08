@@ -1,3 +1,4 @@
+import { coversColumn as covers, isProtected, protectedIn } from './materials.js';
 import { removedAt } from './nuke.js';
 import { dugAt } from './dig.js';
 import { tunnelAt, tunnelFloorAt } from './tunnel.js';
@@ -44,10 +45,10 @@ export const PLATFORMS = [
 const stairTop = (stairs, i) => stairs.y - (i + 1) * STAIR_RISE;
 const isCut = (craters, shafts, tunnels, x, y) =>
   removedAt(craters, x, y) || dugAt(shafts, x, y) || tunnelAt(tunnels, x, y);
-const covers = (p, x) => x >= p.start && x < p.end;
 
 export function solidAt(stairs, x, y, land, craters, shafts, height = WORLD_HEIGHT, tunnels = []) {
-  if (y >= height || isCut(craters, shafts, tunnels, x, y)) return false;
+  if (y >= height) return false;
+  if (isCut(craters, shafts, tunnels, x, y)) return protectedIn(land, x, y, x + 1, y + 1);
   if (land.some(p => covers(p, x) && y >= p.y && y < (p.bottom ?? height))) return true;
   return [...stairBricks(stairs)].some(brick => x >= brick.x && x < brick.x + BRICK && y === brick.y);
 }
@@ -91,8 +92,9 @@ export function surfaceAt(stairs, x, land = PLATFORMS, craters = [], shafts = []
     const bottom = platform.bottom ?? height;
     // A suspended ledge is no longer a wall once below its underside.
     if (platform.bottom !== undefined && fromY >= bottom) continue;
-    let top = Math.max(platform.y, corridor ?? -Infinity);
-    while (top < bottom && isCut(craters, shafts, tunnels, footX, top)) top++;
+    const protectedLayer = isProtected(platform);
+    let top = protectedLayer ? platform.y : Math.max(platform.y, corridor ?? -Infinity);
+    while (!protectedLayer && top < bottom && isCut(craters, shafts, tunnels, footX, top)) top++;
     if (top < bottom && (ground === null || top < ground)) ground = top;
   }
   if (!stairs) return ground;

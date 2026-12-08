@@ -52,6 +52,11 @@ export const levelsEn = {
     hint: 'Use Mine near the hatch to cut a downhill tunnel. Or wait until the edge and build a bridge to the upper ledges.',
     boardLabel: 'A ravine separates the entrance from a series of upper ledges. The exit is in the lower passage.',
   },
+  'veta-intacta': {
+    title: 'The Unbroken Vein',
+    hint: 'Turquoise crystal cannot be broken. Start building about two mole-widths before the vein, or give each mole Climb.',
+    boardLabel: 'A purple cave with a turquoise crystal vein blocking the way to the exit.',
+  },
   'turn-portrait': {
     boardLabel: 'Tall cave: the exit is on the left and there is a deep drop on the right.',
   },

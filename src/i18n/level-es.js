@@ -52,6 +52,11 @@ export const levelsEs = {
     "hint": "Usa Minar cerca de la trampilla para bajar por un túnel. También puedes esperar al borde y construir un puente hacia las repisas de arriba.",
     "boardLabel": "Un barranco separa la entrada de unas repisas escalonadas. La salida está en la galería inferior."
   },
+  "veta-intacta": {
+    "title": "La veta intacta",
+    "hint": "El cristal turquesa no se puede romper. Empieza a construir aproximadamente dos anchos de topo antes de la veta, o equipa Escalar a cada topo.",
+    "boardLabel": "Cueva violeta con una veta de cristal turquesa que bloquea el paso a la salida."
+  },
   "turn-portrait": {
     "boardLabel": "Cueva vertical. La salida queda a la izquierda; a la derecha hay una caída profunda."
   }

@@ -51,3 +51,10 @@
 .nuke-actions button { min-height: 44px; padding: .35rem .6rem; color: inherit; font: bold .85rem ui-monospace, monospace; background: #463229; border: 1px solid #aa7c5d; cursor: pointer; }
 .nuke-actions button:last-child { background: #73392a; border-color: #dc8d60; }
 .nuke-actions button:focus-visible { outline: 2px solid #fff0ab; outline-offset: 2px; }
+
+.board-controls[data-world="crystal"] {
+  --world-metal: #27667e;
+  --world-rim: #98f2ed;
+  --world-dark: #19304e;
+  --world-text: #e5ffff;
+}

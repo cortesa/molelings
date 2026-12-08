@@ -4,11 +4,16 @@ import { FISSURE, DEEP_PASS } from './levels/blast.js';
 import { SHAFT, SHAFT_TURN, SHAFT_BRIDGE } from './levels/shaft.js';
 import { SOFT_LANDING, THROUGH_ROCK } from './levels/advanced.js';
 import { TWO_PATHS } from './levels/mine.js';
+import { FIRST_VEIN } from './levels/crystal.js';
 import { CHIMNEY } from './levels/chimney.js';
 
-export { TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SHAFT_TURN, SHAFT_BRIDGE, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS };
+export { TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SHAFT_TURN, SHAFT_BRIDGE, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS, FIRST_VEIN };
 
-export const LEVELS = [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS];
+export const WORLD_LEVELS = [
+  { id: 'cave', levels: [TURN, RAVINE, FISSURE, DEEP_PASS, SHAFT, SOFT_LANDING, THROUGH_ROCK, CHIMNEY, TWO_PATHS] },
+  { id: 'crystal', levels: [FIRST_VEIN] },
+];
+export const LEVELS = WORLD_LEVELS.flatMap(world => world.levels);
 
 export function chooseLayout(level, random = Math.random) {
   if (level.id !== SHAFT.id) return level;

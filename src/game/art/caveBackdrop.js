@@ -33,7 +33,7 @@ function formations(x, seed) {
 }
 
 /** Paint an illustrated chamber behind the physics mask: fog, scalloped vault and stone silhouettes. */
-export function createBackdrop(width, height, seed) {
+export function createBackdrop(width, height, seed, palette = BACKDROP_PALETTE) {
   const tilesWide = Math.ceil(width / PIXEL), tilesHigh = Math.ceil(height / PIXEL);
   const texture = Array.from({ length: tilesWide }, (_, col) => {
     const x = col * PIXEL, u = (x + 1.5) / width;
@@ -55,7 +55,7 @@ export function createBackdrop(width, height, seed) {
       const strata = Math.sin(v * 26 + u * 4 + wobble * 1.8) * .53;
       const idx = Math.round(3.9 + haze * 3.1 - vault * 2.4 - silhouettes +
         wobble * 2.8 + streak * 2.3 + dust * .62 + strata);
-      return BACKDROP_PALETTE[clamp(idx, 0, BACKDROP_PALETTE.length - 1)];
+      return palette[clamp(idx, 0, palette.length - 1)];
     });
   });
   return (x, y) => texture[Math.floor(x / PIXEL)][Math.floor(y / PIXEL)];

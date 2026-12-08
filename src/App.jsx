@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { SKILL_IDS } from './game/skills/catalog.js';
-import { LEVELS } from './game/levels.js';
+import { WORLD_LEVELS } from './game/levels.js';
 import { useGame } from './game/useGame.js';
 import { DISPLAY_SCALE } from './game/paint.js';
 import { ControlPanel } from './ControlPanel.jsx';
@@ -67,7 +67,9 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
         <div className="stats">
           <label className="level-picker"><span className="level-caption">{t.level.toLocaleUpperCase(locale)}</span>
             <select aria-label={t.level} value={level.id} onChange={event => game.selectLevel(event.target.value)} disabled={status === 'running'}>
-              {LEVELS.map((item, i) => <option key={item.id} value={item.id}>{i + 1}. {levelCopy(item, locale).title}</option>)}
+              {WORLD_LEVELS.map(({ id, levels }) => <optgroup key={id} label={copy[locale].worlds[id]}>
+                {levels.map((item, i) => <option key={item.id} value={item.id}>{i + 1}. {levelCopy(item, locale).title}</option>)}
+              </optgroup>)}
             </select>
           </label>
           <span className="stat">{t.safe} <strong>{view.saved}/{total}</strong></span>
