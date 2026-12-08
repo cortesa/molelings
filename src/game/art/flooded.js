@@ -1,3 +1,4 @@
+import { paintWaterfall } from './waterfall.js';
 import { floodVolume, wetRuns } from '../floodVolume.js';
 import { waterlineAt, waterSurface } from '../water.js';
 import { volumePond } from '../pondVolume.js';
@@ -94,6 +95,7 @@ export function paintWater(rect, level, visualTick) {
   for (const zone of level.definition.water ?? []) {
     if (zone.volume !== undefined) paintContainedPond(rect, level, zone, visualTick);
     else paintReservoir(rect, level, zone, visualTick);
+    if (zone.waterfall) paintWaterfall(rect, level, zone, visualTick);
   }
 }
 

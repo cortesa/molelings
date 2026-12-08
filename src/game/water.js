@@ -11,7 +11,9 @@ export function waterlineAt(zone, tick) {
   const { surface, rise } = zone;
   if (!rise) return surface;
   const elapsed = Math.max(0, tick - rise.startTick);
-  return Math.max(rise.to, surface - Math.floor(elapsed / rise.ticksPerPixel));
+  const trickle = rise.trickle ? Math.min(rise.trickle.pixels, Math.floor(tick / rise.trickle.ticksPerPixel)) : 0;
+  const risePixels = Math.max(trickle, Math.floor(elapsed / rise.ticksPerPixel));
+  return Math.max(rise.to, surface - risePixels);
 }
 
 export function waterSurface(level, x, feet) {

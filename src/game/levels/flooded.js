@@ -108,12 +108,19 @@ function basaltGate(width, height, wall, y, seed) {
 function underBasalt(map) {
   const low = map.exit.y;
   const wall = map.platforms.find(p => p.material && p.start > map.entrance.x).start;
-  const { basin, water } = basinAt(29, low - 9, [[3, 6], [5, 14], [9, 22], [6, 20], [5, 10], [3, 4]]);
+  const { basin, water } = basinAt(29, low - 9,
+    [[3, 6], [5, 14], [9, 22], [6, 20], [5, 10], [3, 4]]);
+  const x = water.left + 15;
+  const roof = map.platforms.find(p => p.start <= x && x < p.end && p.bottom != null);
+  const fill = tidal(28, wall + 14, low + 9, low - 11, 650, 16);
   return replace(map, {
     id: 'galeria-de-las-gotas', seconds: 34,
     platforms: [...trimGround(basaltLayers(map.platforms), 26, water.right),
-      ...rock(profile(26, 29, low - 13, [[26, 28, -1]])), ...basin],
-    water: [tidal(28, wall + 14, low + 9, low - 11, 650, 16)],
+      ...rock(profile(26, 29, low - 13, [[26, 28, -1]])),
+      ...basin].map(p => p.bottom == null && p.start <= water.right + 4 && p.end >= 26
+        ? { ...p, continuous: true } : p),
+    water: [{ ...fill, rise: { ...fill.rise, trickle: { pixels: 2, ticksPerPixel: 220 } },
+      waterfall: { x, top: roof.bottom, width: 3 } }],
   });
 }
 

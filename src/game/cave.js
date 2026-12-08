@@ -50,7 +50,7 @@ function cliffFaces(land, seed) {
   }
   for (let i = 1; i < land.length; i++) {
     const left = land[i - 1], right = land[i];
-    if (left.end !== right.start || Math.abs(left.y - right.y) < 8) continue;
+    if (left.end !== right.start || left.continuous || right.continuous || Math.abs(left.y - right.y) < 8) continue;
     add(left.end, left.y < right.y ? -1 : 1, 34, Math.max(left.y, right.y));
   }
   if (land[0]?.bottom !== undefined) {
@@ -64,7 +64,9 @@ function createCaveRaster(width, height, land, seed, theme) {
   const columns = Array.from({ length: width }, () => []);
   for (const layer of land) for (let x = layer.start; x < layer.end; x++) columns[x].push(layer);
   for (const col of columns) col.sort((a, b) => a.y - b.y);
-  const { edges: floorFaces, gaps } = cliffFaces(land.filter(p => p.bottom === undefined), seed);
+  const floors = land.filter(p => p.bottom === undefined);
+  if (floors.some(p => p.continuous)) floors.sort((a, b) => a.start - b.start);
+  const { edges: floorFaces, gaps } = cliffFaces(floors, seed);
   const { edges: shelfFaces } = cliffFaces(land.filter(p => p.bottom !== undefined), seed + 18);
   const roof = Array.from({ length: width }, (_, col) => {
     const x = col - col % ROCK_PIXEL;
