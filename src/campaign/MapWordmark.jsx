@@ -56,13 +56,43 @@ function litRock(tone) {
   return `rgb(${rgb.map((v, i) => Math.round(v * .76 + [255, 205, 151][i] * .24)).join(',')})`;
 }
 
+// Grow moss only on horizontal ledges that are exposed from above.
+const tops = Array(cursor).fill(Infinity);
+for (const [x, y] of pixels) tops[x] = Math.min(tops[x], y);
+const moss = [...new Set(cave.platforms.flatMap(platform =>
+  Array.from({ length: platform.end - platform.start }, (_, n) =>
+    rock(platform.start + n, platform.y))))
+].filter(tone => {
+  if (!tone) return false;
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(tone.slice(i, i + 2), 16));
+  return g > r && g > b;
+});
+const mossLayers = new Map();
+const grassHeadroom = 3;
+for (let start = 0; start < tops.length;) {
+  const y = tops[start];
+  let end = start + 1;
+  while (end < tops.length && tops[end] === y) end++;
+  if (Number.isFinite(y) && end - start >= 3 && moss.length) {
+    for (let x = start * grainX + 1; x < end * grainX - 1; x++) {
+      const grain = (x * 29 + y * 71 + x * x * 7) % 17;
+      if (grain > 12) continue;
+      const h = grain < 2 ? 3 : grain < 7 ? 2 : 1;
+      const color = moss[(x + h) % moss.length];
+      mossLayers.set(color, (mossLayers.get(color) ?? '') +
+        rect(x, y * grainY - h, 1, h + 1));
+    }
+  }
+  start = end;
+}
+
 export function MapWordmark() {
-  // Trim the unused top row so the drawn title starts at the heading inset.
+  // Include just enough headroom for the tallest blades at the heading inset.
   const textureId = React.useId();
   return <svg className="map-wordmark" aria-hidden="true" focusable="false"
     shapeRendering="crispEdges" preserveAspectRatio="none"
-    viewBox={`0 ${grainY} ${cursor * grainX} ${artHeight * grainY}`}
-    style={{ aspectRatio: `${cursor} / ${artHeight * 1.5}` }}>
+    viewBox={`0 ${grainY - grassHeadroom} ${cursor * grainX} ${artHeight * grainY + grassHeadroom}`}
+    style={{ aspectRatio: `${cursor} / ${(artHeight + grassHeadroom / grainY) * 1.5}` }}>
     <defs>
       <pattern id={textureId} patternUnits="userSpaceOnUse" width={patchWidth} height={patchHeight}>
         {[...rockLayers].map(([tone, d]) => <path key={tone} fill={litRock(tone)} d={d} />)}
@@ -71,5 +101,6 @@ export function MapWordmark() {
     <path d={glyphPath(1)} fill="#784c38" />
     <path d={glyphPath()} fill={`url(#${textureId})`} />
     <path d={bevelPath} fill="#dba578" />
+    {[...mossLayers].map(([color, d]) => <path key={color} fill={color} d={d} />)}
   </svg>;
 }
