@@ -20,7 +20,7 @@ export const swim = {
     if (floor !== null && floor < bank) { agent.dir *= -1; return; }
 
     agent.x = next;
-    if (floor !== null && floor <= y) {
+    if (floor !== null && floor <= (surface === null ? y : surface + MAX_WADING_DEPTH)) {
       // Return to walking as soon as the feet have firm support.
       agent.y = floor;
       agent.role = 'walk';

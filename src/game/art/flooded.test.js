@@ -46,3 +46,26 @@ it('propagates and fades ripples from footfalls, but never from dry ground', () 
   advanceWaterRipples(level);
   expect(level.waterRipples).toHaveLength(0);
 });
+
+it.each([FLOODED_LEVELS[1], FLOODED_PORTRAITS[1]])('paints no water below the bed in the swimming basin on $width px boards', definition => {
+  const level = createLevel(definition);
+  const { surface, left, right, volume } = definition.water[0];
+  const floor = x => support(level, x, surface);
+  expect(floor(left - 1)).toBe(surface);
+  expect(floor(right)).toBe(surface);
+  expect(floor(left)).toBe(surface + 1);
+  expect(floor(right - 1)).toBe(surface + 1);
+  for (let i = 0; i < 10; i++) {
+    expect(Math.abs(floor(left + i + 1) - floor(left + i))).toBeLessThanOrEqual(1);
+    expect(Math.abs(floor(right - i - 1) - floor(right - i - 2))).toBeLessThanOrEqual(1);
+  }
+  expect(Math.max(...Array.from({ length: right - left }, (_, i) => floor(left + i)))).toBe(surface + 18);
+  let fill = 0;
+  paintWater((color, x, y, w, h) => {
+    if (color === 'rgba(17, 122, 147, .63)') fill += w * h;
+    expect(x).toBeGreaterThanOrEqual(left);
+    expect(x + w).toBeLessThanOrEqual(right);
+    expect(y + h).toBeLessThanOrEqual(floor(x));
+  }, level, 0);
+  expect(fill).toBe(volume);
+});
