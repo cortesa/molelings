@@ -49,7 +49,7 @@ export const levelsEn = {
   },
   'dos-caminos': {
     title: 'Two Ways Down',
-    hint: 'Use Mine near the hatch to carve a ramp downhill. Or wait until the edge and build a bridge to the upper ledges.',
+    hint: 'Use Mine near the hatch to cut a downhill tunnel. Or wait until the edge and build a bridge to the upper ledges.',
     boardLabel: 'A ravine separates the entrance from a series of upper ledges. The exit is in the lower passage.',
   },
   'turn-portrait': {

@@ -50,7 +50,7 @@ const skillsEs = {
   dig: ['Excavar', 'Excavación iniciada. El resto puede bajar por el pozo.'],
   umbrella: ['Paraguas', 'Paraguas equipado. Se abrirá en las caídas largas.'],
   tunnel: ['Tunelar', 'Tunelador asignado. Abrirá paso al llegar al muro.', 'El topo está abriendo un túnel.'],
-  mine: ['Minar', 'El topo está abriendo una rampa en diagonal.'],
+  mine: ['Minar', 'El topo está abriendo un túnel en diagonal.'],
   climb: ['Escalar', 'Escalador equipado. Trepará al llegar a una pared de roca.'],
 };
 const skillsEn = {
@@ -60,7 +60,7 @@ const skillsEn = {
   dig: ['Dig', 'Digging started. The others can drop through the shaft.'],
   umbrella: ['Umbrella', 'Umbrella equipped. It will open on long falls.'],
   tunnel: ['Tunnel', 'Tunneller equipped. It will start cutting when it reaches the wall.', 'The mole is cutting a tunnel.'],
-  mine: ['Mine', 'The mole is carving a ramp downhill.'],
+  mine: ['Mine', 'The mole is cutting a downhill tunnel.'],
   climb: ['Climb', 'Climber equipped. It will climb when it reaches a rock wall.'],
 };
 

@@ -30,6 +30,29 @@ describe('the diagonal miner', () => {
     }
   });
 
+  it('leaves a solid roof above the diagonal passage and clears only its interior', () => {
+    const level = createLevel(TWO_PATHS);
+    step(level);
+    expect(assign(level, 1, 'mine')).toBe(true);
+    for (let i = 0; i < 215; i++) step(level);
+    const cut = level.tunnels[0];
+    const x = cut.slope.origin + 50;
+    const floor = cut.floor + 25;
+    const ceiling = floor - (cut.floor - cut.top);
+    expect(x).toBeLessThan(cut.right);
+    expect(hasTerrain(level, x, ceiling - 1)).toBe(true);
+    expect(hasTerrain(level, x, ceiling)).toBe(false);
+    expect(hasTerrain(level, x, floor - 1)).toBe(false);
+    expect(hasTerrain(level, x, floor)).toBe(true);
+    expect(support(level, x, cut.floor - 1)).toBe(cut.floor);
+    expect(support(level, x, floor - 1)).toBe(floor);
+    const painted = [];
+    cutTunnel((left, top, width, height) => {
+      if (x >= left && x < left + width) painted.push([top, top + height]);
+    }, cut, level.width, level.height);
+    expect(painted).toEqual([[ceiling, floor]]);
+  });
+
   it('does not spend a charge on the edge or over empty space', () => {
     const def = { ...TWO_PATHS, entrance: { x: 25.8, y: 80, dir: 1 },
       platforms: [{ start: 10, end: 26, y: 80 }], releaseTicks: [1] };

@@ -1,7 +1,7 @@
 import { profile } from '../terrain.js';
 import { suspended } from './formations.js';
 
-// One fork, two solutions: lower the approach with a ramp, or bridge
+// One fork, two solutions: go through a downhill tunnel, or bridge
 // overhead and descend via a series of smaller, safe drops.
 function fork(width, height, edge, y, seed) {
   const far = edge + 18;

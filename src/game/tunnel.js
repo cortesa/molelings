@@ -22,8 +22,18 @@ export function tunnelCutFloor(tunnel, x) {
   return slope ? tunnel.floor + Math.floor(Math.abs(x - slope.origin) / slope.run) * slope.rise : tunnel.floor;
 }
 
+// The roof follows the floor in sloped passages, so mining only opens
+// the passage itself rather than exposing every cut column to the surface.
+function tunnelCeiling(tunnel, floor) {
+  return tunnel.top + (floor - tunnel.floor);
+}
+
 export function tunnelAt(tunnels, x, y) {
-  return tunnels.some(t => x >= t.left && x < t.right && y >= t.top && y < tunnelCutFloor(t, x));
+  return tunnels.some(t => {
+    if (x < t.left || x >= t.right) return false;
+    const floor = tunnelCutFloor(t, x);
+    return y >= tunnelCeiling(t, floor) && y < floor;
+  });
 }
 
 export function tunnelFloorAt(tunnels, x, feet, step) {
@@ -36,11 +46,12 @@ export function tunnelFloorAt(tunnels, x, feet, step) {
 
 export function cutTunnel(expose, tunnel, width, height) {
   const left = Math.max(0, tunnel.left), right = Math.min(width, tunnel.right);
-  const top = Math.max(0, tunnel.top);
   for (let x = left; x < right;) {
-    const bottom = Math.min(height, tunnelCutFloor(tunnel, x));
+    const floor = tunnelCutFloor(tunnel, x);
+    const top = Math.max(0, tunnelCeiling(tunnel, floor));
+    const bottom = Math.min(height, floor);
     let end = tunnel.slope ? x + 1 : right;
-    while (end < right && Math.min(height, tunnelCutFloor(tunnel, end)) === bottom) end++;
+    while (end < right && tunnelCutFloor(tunnel, end) === floor) end++;
     if (bottom > top) expose(x, top, end - x, bottom - top);
     x = end;
   }

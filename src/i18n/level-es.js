@@ -49,7 +49,7 @@ export const levelsEs = {
   },
   "dos-caminos": {
     "title": "Dos caminos",
-    "hint": "Usa Minar cerca de la trampilla para bajar por una rampa. También puedes esperar al borde y construir un puente hacia las repisas de arriba.",
+    "hint": "Usa Minar cerca de la trampilla para bajar por un túnel. También puedes esperar al borde y construir un puente hacia las repisas de arriba.",
     "boardLabel": "Un barranco separa la entrada de unas repisas escalonadas. La salida está en la galería inferior."
   },
   "turn-portrait": {
