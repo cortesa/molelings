@@ -126,14 +126,19 @@
 .island-progress progress::-webkit-progress-bar { background: #3a2a4d; }
 .island-progress progress::-webkit-progress-value { background: var(--world-color); }
 .island-progress progress::-moz-progress-bar { background: var(--world-color); }
+@font-face {
+  font-family: "Molelings Map Digits";
+  src: url("../art/fonts/molelings-map-digits.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+002F,U+0030-0039;
+}
 .island-count {
   z-index: 1;
   width: 100%;
   color: #fff6e5;
   text-align: center;
-  font: 500 .875rem/1 ui-monospace, SFMono-Regular, Consolas, monospace;
+  font: 400 .875rem/1 "Molelings Map Digits", ui-monospace, SFMono-Regular, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  letter-spacing: .03em;
 }
 @supports (background-clip: text) {
   .island-count {
