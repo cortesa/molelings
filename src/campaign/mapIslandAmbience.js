@@ -1,41 +1,7 @@
-// Small, map-only effects. The portal geometry and pond come from the game.
+// Map-only lake overflow. Portal lighting is painted by the shared exit renderer.
 import { ISLAND_WIDTH, ISLAND_HEIGHT } from './islandArt.js';
 import { MAP_LAKE, paintMapLake } from './mapOverflowLake.js';
 export const MAP_ISLAND_TAIL = 45;
-const TORCHES = [38, 70];
-
-function flames(rect, tick) {
-  for (const [i, x] of TORCHES.entries()) {
-    const t = tick + i * 19;
-    const flicker = [0, 1, 0, 2, 1, 0, 1][Math.floor(t / 4) % 7];
-    const glow = [.16, .21, .24][flicker];
-    rect(`rgba(249,125,49,${glow})`, x - 5, 12, 11, 7);
-    rect(`rgba(255,176,63,${glow})`, x - 3, 10, 7, 11);
-    rect('#f59936', x - (flicker === 2 ? 2 : 1), 13, flicker === 1 ? 2 : 3, 4);
-    rect('#ffe69a', x, 12 - flicker, 1, 4 + flicker);
-    const ember = t % 41;
-    if (ember < 19) rect(ember < 9 ? '#f9b359' : '#a95b37',
-      x + i * 2 - 1 + Math.floor(ember / 8), 11 - Math.floor(ember / 3), 1, 1);
-  }
-}
-
-function quartz(rect, tick) {
-  for (const [i, x] of TORCHES.entries()) {
-    const age = (tick + i * 49 + 3) % 107;
-    if (age >= 25) continue;
-    const size = age > 5 && age < 18 ? 3 : 1;
-    const y = 13 - i;
-    rect('rgba(147,204,255,.21)', x - 2, y - 2, 5, 5);
-    rect('#a9d1ff', x - size, y, size * 2 + 1, 1);
-    rect('#bde6ff', x, y - size - 1, 1, size * 2 + 3);
-    rect('#f3fdff', x, y, 1, 1);
-    if (size === 3 && age > 8) rect('#c6e7ff', x + (i ? -4 : 4), y + 3, 1, 1);
-  }
-}
-
-
-
-// Use the actual DOM bar so the stream still hits it in an iframe or on a phone.
 export function waterfallLanding(tile, progress) {
   const scaleX = ISLAND_WIDTH / tile.width, scaleY = ISLAND_HEIGHT / tile.height;
   const left = Math.round((progress.left - tile.left) * scaleX);
@@ -93,8 +59,6 @@ function waterfall(rect, tick, landing = { left: 9, x: 13, y: 73, bottom: 83 }) 
 }
 
 export function paintMapIslandAmbience(rect, world, tick, landing) {
-  if (world === 'cave') flames(rect, tick);
-  if (world === 'crystal') quartz(rect, tick);
   if (world === 'flooded') {
     paintMapLake(rect, tick);
     waterfall(rect, tick, landing);

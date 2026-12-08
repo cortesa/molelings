@@ -8,9 +8,9 @@ const record = (paint, ...args) => {
   paint((...rect) => pixels.push(rect), ...args);
   return pixels;
 };
-it.each(['cave', 'crystal', 'flooded'])('gives %s its own changing map decoration', world => {
+it('animates the map-only waterfall', () => {
   const frames = [0, 7, 11, 17, 26, 61].map(tick =>
-    JSON.stringify(record(paintMapIslandAmbience, world, tick)));
+    JSON.stringify(record(paintMapIslandAmbience, 'flooded', tick)));
   expect(new Set(frames).size).toBeGreaterThan(1);
 });
 it('animates the water and fades an overflow beyond the island', () => {

@@ -7,6 +7,7 @@ import { CRYSTAL_THEME, crystalPixel } from './art/crystal.js';
 import { createBackdrop } from './art/caveBackdrop.js';
 import { hash, noise } from './art/noise.js';
 import { exitOpening } from './rescue.js';
+import { paintPortalLights } from './art/portalLights.js';
 import { WIDTH, HEIGHT } from './world.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
@@ -228,7 +229,11 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
 }
 
 export function paintExitPortal(rect, tick, exit, { exitClosed = false, world = 'cave' } = {}) {
-  if (world === 'crystal') return paintCrystalExit(rect, tick, exit, exitClosed);
+  if (world === 'crystal') {
+    paintCrystalExit(rect, tick, exit, exitClosed);
+    paintPortalLights(rect, tick, exit, world);
+    return;
+  }
   if (world === 'flooded') rect = tintPortal(rect, FLOODED_PORTAL_COLORS);
 
   const x = exit.x + 2, y = exit.y;
@@ -279,4 +284,5 @@ export function paintExitPortal(rect, tick, exit, { exitClosed = false, world = 
     arch('#f1a335', torch - 1, y - 21 - (Math.floor(tick / 13 + side + 1) % 2), 2, 6);
     arch('#ffe185', torch, y - 17, 1, 2);
   }
+  paintPortalLights(rect, tick, exit, world);
 }
