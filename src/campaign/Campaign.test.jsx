@@ -31,6 +31,8 @@ it('opens and persists a new portal with one skippable transition', async () => 
     expect(button('crystal').disabled).toBe(true);
     expect(button('cave').querySelector('progress').value).toBe(cave.levels.length - 1);
     expect(button('cave').querySelector('.island-title').textContent).toBe('Cueva');
+    expect([...button('cave').children].map(el => el.classList[0]))
+      .toEqual(['island-title', 'island-art', 'island-progress']);
     expect(button('cave').querySelector('.island-progress').textContent.trim()).toBe(`${cave.levels.length - 1}/${cave.levels.length}`);
     await click(button('crystal'));
     expect(el.querySelector('output')).toBeNull();

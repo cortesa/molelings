@@ -40,8 +40,8 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
           data-highlighted={highlighted === world.id || undefined} disabled={!world.unlocked}
           aria-label={`${names[world.id]}: ${world.count}/${world.levels.length} ${t.cleared}. ${world.unlocked ? t.enter : t.requires(names[worlds[i - 1].id])}`}
           onClick={() => onEnter(world.id)}>
-        <span className="island-art island-slot" data-map-tile={world.id} data-locked={!world.unlocked} aria-hidden="true" />
         <span className="island-title">{names[world.id]}</span>
+        <span className="island-art island-slot" data-map-tile={world.id} data-locked={!world.unlocked} aria-hidden="true" />
         <span className="island-progress" aria-hidden="true">
           <progress value={world.count} max={world.levels.length} />
           <span className="island-count">{world.count}/{world.levels.length}</span>

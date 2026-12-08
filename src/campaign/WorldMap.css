@@ -31,7 +31,7 @@
   text-align: center;
   position: relative;
   z-index: 1;
-  margin-bottom: .15rem;
+  margin-bottom: .65rem;
 }
 .map-heading p, .transition-copy p {
   margin: 0;
@@ -99,7 +99,7 @@
   display: grid;
   place-items: center;
   position: relative;
-  margin-top: .13rem;
+  margin-top: -.20rem;
   width: 78%;
   max-width: 10rem;
   height: 1.15rem;
@@ -214,3 +214,6 @@ canvas.island-art { width: auto; height: auto; max-width: 100%; aspect-ratio: 10
   .map-wordmark { width: min(100%, 25rem); }
 }
 .map-wordmark-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Bring labels into the transparent rim of the island sprite, not over the portal. */
+.map-island .island-slot { margin-top: -.33rem; }
