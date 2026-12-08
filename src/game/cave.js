@@ -68,6 +68,10 @@ function createCaveRaster(width, height, land, seed, theme) {
   if (floors.some(p => p.continuous)) floors.sort((a, b) => a.start - b.start);
   const { edges: floorFaces, gaps } = cliffFaces(floors, seed);
   const { edges: shelfFaces } = cliffFaces(land.filter(p => p.bottom !== undefined), seed + 18);
+  // The flooded world can wet any bank after excavation. A decorative
+  // cutback there exposes backdrop where the liquid still meets solid rock.
+  // Keep the authored terrain mask exact; retain cliff edges for shading/moss.
+  const exactCliffs = theme === FLOODED_THEME;
   const roof = Array.from({ length: width }, (_, col) => {
     const x = col - col % ROCK_PIXEL;
     const jagged = noise(x, 2, 13, seed) * 11 + noise(x, 3, 5, seed + 5) * 11;
@@ -82,7 +86,7 @@ function createCaveRaster(width, height, land, seed, theme) {
     const ground = columns[x].find(layer => {
       if (y < layer.y || y >= (layer.bottom ?? height)) return false;
       const cliff = edgeFor(layer);
-      return !cliff || y >= cliff.base ||
+      return exactCliffs || !cliff || y >= cliff.base ||
         cliff.distance >= cliffInset(y - cliff.y, cliff.seed, layer.bottom !== undefined);
     });
     const cliff = ground && edgeFor(ground);
