@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SKILL_IDS } from './game/skills/catalog.js';
 import { WORLD_LEVELS } from './game/levels.js';
 import { useGame } from './game/useGame.js';
@@ -9,20 +9,13 @@ import { copy, GAME_NAME, levelCopy, localeFromSettings, messageCopy } from './i
 import { worldMapText } from './campaign/WorldMap.jsx';
 import './App.css';
 
-function EffortMeter({ activity, locale }) {
-  const { action, factor } = activity;
-  return <div className="effort">
-    <label htmlFor="effort">{copy[locale].effort[action]}</label>
-    <meter id="effort" min={0} max={100} value={factor * 100} />
-    <span>{Math.round(factor * 100)}%</span>
-  </div>;
-}
-
 export function embedFromSearch(search = globalThis.location?.search) {
   return new URLSearchParams(search).get('embed') === '1';
 }
 
-export default function App({ embed = embedFromSearch(), initialLocale: locale = localeFromSettings(), campaign, audio } = {}) {
+export default function App({ embed = embedFromSearch(), initialLocale = localeFromSettings(), onLanguage, campaign, audio } = {}) {
+  const [localLocale, setLocalLocale] = useState(null);
+  const locale = onLanguage ? initialLocale : localLocale ?? initialLocale;
   const game = useGame(campaign?.initialLevel, audio);
   const t = copy[locale].ui;
   const map = worldMapText(locale);
@@ -53,17 +46,13 @@ export default function App({ embed = embedFromSearch(), initialLocale: locale =
         <div className="screen" style={{ '--board-aspect': view.width / view.height }}>
           <canvas ref={game.canvas} width={view.width * DISPLAY_SCALE} height={view.height * DISPLAY_SCALE}
             aria-label={view.exitClosed ? boardLabel + ' ' + t.exitClosed : boardLabel} />
-          <BoardControls game={boardGame} goal={goal} total={total} world={level.world} t={t} />
+          <BoardControls game={boardGame} goal={goal} total={total} world={level.world}
+            locale={locale} onLanguage={onLanguage ?? setLocalLocale} t={t} />
         </div>
       </div>
       <ControlPanel skills={skills} game={game} t={t}>
         <div className="round-readout">
-          <div className="stats">
-            <span className="round-name">{localNumber}. {title}</span>
-            <span>{t.safe} <strong>{view.saved}/{total}</strong></span>
-            <span>{t.time} <strong>{view.seconds}s</strong></span>
-          </div>
-          <EffortMeter activity={view.activity} locale={locale} />
+          <span className="round-name">{localNumber}. {title}</span>
           <p className="hint" aria-live="polite">{messageCopy(game.message, locale) || hint}</p>
           <div className="round-foot">
             <span>{view.saved >= goal && status !== 'finished'

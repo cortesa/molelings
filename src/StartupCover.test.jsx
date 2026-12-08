@@ -13,7 +13,8 @@ it.each([['es', 'Cargando…', 'Jugar'], ['en', 'Loading…', 'Play']])(
       const render = text => root.render(<StartupCover locale={locale} onStart={onStart}><button>{text}</button></StartupCover>);
       await act(async () => render('Portal'));
       expect(el.querySelector('[role=status]').textContent).toBe(label);
-      expect(el.querySelector('picture source').media).toBe('(orientation: portrait)');
+      expect(el.querySelector('.startup-desktop canvas').width).toBe(320);
+      expect(el.querySelector('.startup-portrait')).not.toBeNull();
       await act(async () => vi.advanceTimersByTime(STARTUP_COVER_MS - 1));
       expect(el.querySelector('button')).toBeNull();
       await act(async () => vi.advanceTimersByTime(1));
@@ -25,7 +26,7 @@ it.each([['es', 'Cargando…', 'Jugar'], ['en', 'Loading…', 'Play']])(
       expect(el.querySelector('img')).toBeNull();
       expect(el.querySelector('button')?.textContent).toBe('Portal');
       await act(async () => render('Next level'));
-      expect(el.querySelector('picture')).toBeNull();
+      expect(el.querySelector('.startup-art')).toBeNull();
       expect(onStart).toHaveBeenCalledOnce();
     } finally {
       await act(async () => root.unmount());

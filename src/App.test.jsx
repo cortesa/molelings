@@ -28,13 +28,25 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(block.getAttribute('aria-pressed')).toBe('true');
     expect(build).toBeNull();
     expect(panel.querySelector('.apply').disabled).toBe(true);
-    const speaker = el.querySelector('.screen .board-sound');
-    const pause = el.querySelector('.screen .board-pause');
-    expect(pause.disabled).toBe(true);
-    const start = el.querySelector('.screen .board-cta');
-    expect(start.textContent).toBe('Jugar');
-    expect(speaker.getAttribute('aria-label')).toBe('Sonido');
-    await act(async () => start.click());
+    for (const dialog of el.querySelectorAll('dialog')) {
+      dialog.showModal ??= () => { dialog.open = true; };
+      dialog.close ??= () => { dialog.open = false; };
+    }
+    const settings = el.querySelector('.screen .board-settings');
+    const settingsDialog = el.querySelector('.settings-dialog');
+    const hud = el.querySelector('.screen .board-hud');
+    expect(settings.getAttribute('aria-label')).toBe('Ajustes');
+    expect(el.querySelector('.board-pause, .effort')).toBeNull();
+    expect(settings.disabled).toBe(false);
+    expect(el.querySelector('.board-cta').textContent).toBe('Jugar');
+
+    await act(async () => settings.click());
+    expect(settingsDialog.open).toBe(true);
+    expect(settingsDialog.querySelector('[aria-label=Sonido]')).not.toBeNull();
+    await act(async () => settingsDialog.querySelector('.dialog-actions button').click());
+    expect(el.querySelector('.board-cta').textContent).toBe('Jugar');
+
+    await act(async () => el.querySelector('.board-cta').click());
     expect(el.querySelector('.board-cta')).toBeNull();
     expect(block.getAttribute('aria-pressed')).toBe('true');
     const apply = panel.querySelector('.apply');
@@ -44,38 +56,46 @@ it('selects and applies a skill to the leader without touching the board', async
     });
     expect(apply.disabled).toBe(true);
     expect(el.querySelector('.screen .board-nuke').disabled).toBe(true);
-    expect(el.querySelector('.stats').textContent).toContain('13s');
+    expect(hud.textContent).toContain('13s');
     await act(async () => {
       for (let time = 1050; time <= 1500; time += 50) nextFrame(time);
     });
     expect(apply.disabled).toBe(false);
-    await act(async () => pause.click());
-    expect(el.querySelector('.paused')?.textContent).toBe('PAUSA');
-    expect(pause.getAttribute('aria-label')).toBe('Continuar');
-    expect(el.querySelector('.board-cta')).toBeNull();
-    await act(async () => pause.click());
-    expect(pause.getAttribute('aria-label')).toBe('Pausar');
-    expect(el.querySelector('.paused')).toBeNull();
-    await act(async () => pause.click());
-    expect(apply.textContent).toBe('Aplicar al líder');
-    await act(async () => apply.click());
-    expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
-    expect(el.querySelector('select')).toBeNull();
-    await act(async () => root.render(<App initialLocale="en" />));
+
+    await act(async () => settings.click());
+    expect(settingsDialog.open).toBe(true);
+    expect(settingsDialog.textContent).toContain('PAUSA');
+    const frozenScore = hud.textContent;
+    await act(async () => {
+      for (let time = 1550; time <= 7550; time += 50) nextFrame(time);
+    });
+    expect(hud.textContent).toBe(frozenScore);
+    expect(apply.disabled).toBe(true);
+
+    const changeLanguage = async value => {
+      const language = settingsDialog.querySelector('select');
+      await act(async () => {
+        language.value = value;
+        language.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    };
+    await changeLanguage('en');
     expect(document.documentElement.lang).toBe('en');
-    expect(el.querySelector('.paused').textContent).toBe('PAUSED');
-    expect(el.querySelector('.hint').textContent).toBe('Blocker assigned.');
+    expect(settingsDialog.textContent).toContain('PAUSED');
     expect(el.querySelector('.round-name').textContent).toContain('Turn Around');
-    expect(block.disabled).toBe(true);
     expect(apply.textContent).toBe('Apply to leader');
-    await act(async () => root.render(<App initialLocale="es" />));
+    await changeLanguage('es');
+    await act(async () => settingsDialog.dispatchEvent(new Event('cancel', { cancelable: true })));
+    expect(settingsDialog.open).toBe(false);
+    expect(apply.disabled).toBe(false);
+    await act(async () => apply.click());
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     expect(block.disabled).toBe(true);
     expect(apply.disabled).toBe(true);
     const nuke = el.querySelector('.screen .board-nuke');
     expect(nuke.disabled).toBe(false);
     expect(panel.querySelector('[data-icon="nuke"]')).toBeNull();
-    const dialog = el.querySelector('dialog');
+    const dialog = el.querySelector('.nuke-dialog');
     // jsdom has HTMLDialogElement but doesn't implement the modal methods.
     dialog.showModal ??= () => { dialog.open = true; };
     dialog.close ??= () => { dialog.open = false; };
@@ -95,7 +115,7 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     await act(async () => dialog.querySelector('button').click());
     expect(dialog.open).toBe(false);
-    expect(el.querySelector('.paused')?.textContent).toBe('PAUSA');
+    expect(el.querySelector('.board-cta')).toBeNull();
     await act(async () => nuke.click());
     await act(async () => dialog.dispatchEvent(new Event('cancel', { cancelable: true })));
     expect(dialog.open).toBe(false);
@@ -151,7 +171,7 @@ it('opts into a chrome-free lobby view without removing game controls', () => {
   expect(lobby).not.toContain('board-language');
   expect(standalone).not.toContain('data-embed');
   expect(standalone).not.toContain('PROTOTIPO TÁCTIL');
-  for (const label of ['Jugar', 'Nivel', 'Aplicar al líder', 'Sonido', 'Pausar', 'Nuke']) {
+  for (const label of ['Jugar', 'Nivel', 'Aplicar al líder', 'Sonido', 'Ajustes', 'Marcador', 'Nuke']) {
     expect(lobby).toContain(label);
   }
 });
@@ -159,7 +179,7 @@ it('opts into a chrome-free lobby view without removing game controls', () => {
 it('renders a fully English lobby view when launched with lang=en', () => {
   const params = '?embed=1&lang=en';
   const markup = renderToStaticMarkup(<App embed={embedFromSearch(params)} initialLocale={localeFromSettings(params)} />);
-  for (const text of ['lang="en"', 'aria-label="Molelings"', 'Turn Around', 'Apply to leader', 'Pause', 'Sound', 'Play', 'Walking', 'Activate Nuke?']) {
+  for (const text of ['lang="en"', 'aria-label="Molelings"', 'Turn Around', 'Apply to leader', 'Settings', 'Sound', 'Play', 'Score', 'Activate Nuke?']) {
     expect(markup).toContain(text);
   }
   for (const spanish of ['Jugar', 'Pausar', 'Aplicar al líder', 'La chimenea', 'The Chimney']) {

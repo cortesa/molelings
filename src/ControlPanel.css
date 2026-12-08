@@ -10,35 +10,39 @@
 .pad:focus-visible { outline: 2px solid #fff0ab; outline-offset: -3px; z-index: 1; }
 .pad-icon { width: 16px; height: 16px; flex: 0 0 16px; }
 .pad .count { font: bold .8em ui-monospace, monospace; background: #251619; padding: .12em .26em; }
-@media (orientation: landscape) and (max-height: 550px) {
-  .control-panel { margin-top: 0; align-self: start; }
-  .pad { padding-inline: .2rem; }
+
+.skill-tray { display: flex; flex-wrap: wrap; align-items: stretch; gap: .3rem; }
+.pad.skill-tile {
+  flex: 1 1 4.65rem; max-width: 7rem; min-width: 44px; min-height: 51px;
+  flex-direction: column; gap: .08rem; padding: .16rem .25rem .24rem;
 }
-
-.pad.apply { min-height: 54px; }
-.pad.apply:not(:disabled) { color: #e6ffc7; }
-
-
-.skill-tray { grid-template-columns: repeat(auto-fit, minmax(3.9rem, 1fr)); gap: .3rem; }
-.pad.skill-tile { flex-direction: column; min-height: 67px; gap: .18rem; padding: .38rem .12rem .45rem; }
-.skill-tile .pad-icon { width: 56px; height: 36px; flex: 0 0 36px; }
+.skill-tile .pad-icon { width: 56px; height: 35px; flex: 0 0 35px; }
 .skill-tile .skill-name { font-size: clamp(.66rem, 2.8vw, .87rem); }
-.skill-tile .count { position: absolute; top: .27rem; right: .28rem; min-width: 1.15em; color: #ffdd9e; background: #1d1719; border: 1px solid #84664e; font-size: .79rem; text-align: center; }
+.skill-tile .count {
+  position: absolute; top: .22rem; right: .22rem; min-width: 1.15em; color: #ffdd9e;
+  background: #1d1719; border: 1px solid #84664e; font-size: .72rem; text-align: center;
+}
 .skill-tile[aria-pressed="true"]:not(:disabled) .count { color: #e6ffc7; border-color: #86ba93; }
 .skill-tile:disabled .count { color: #b7a89d; border-color: #66544c; }
-@media (orientation: landscape) and (max-height: 550px) {
-  .skill-tile .skill-name { font-size: .66rem; }
-  .skill-tile .count { top: .19rem; right: .19rem; font-size: .65rem; }
-}
+.pad.apply { min-height: 44px; width: 100%; }
+.pad.apply:not(:disabled) { color: #e6ffc7; }
 
-@media (orientation: portrait) and (max-width: 520px) {
-  .control-panel { margin-top: .2rem; padding: .25rem; gap: .22rem; }
-  .skill-tray { grid-template-columns: repeat(auto-fit, minmax(3.55rem, 1fr)); gap: .25rem; }
-  .pad.skill-tile { min-height: 60px; padding-block: .24rem .35rem; gap: .1rem; }
-  .skill-tile[data-allowed="false"] { display: none; }
-  .skill-tile .count { top: .18rem; right: .15rem; }
-  .pad.apply { min-height: 48px; }
+@media (min-width: 621px) and (min-height: 531px) {
+  .control-panel { grid-template-columns: minmax(0, 1fr) minmax(12rem, 27%); }
+  .pad.apply { align-self: stretch; }
 }
-@media (orientation: portrait) and (max-width: 300px) {
-  .skill-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (orientation: landscape) and (max-height: 530px) {
+  .control-panel { padding: .28rem; gap: .25rem; }
+  .pad.skill-tile { flex-basis: 3.9rem; }
+  .skill-tile .skill-name { font-size: .66rem; }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  .control-panel { padding: .25rem; gap: .25rem; }
+  .pad.skill-tile { flex-basis: 3.7rem; max-width: 5.2rem; }
+  .skill-tile .count { top: .16rem; right: .16rem; }
+}
+@media (orientation: portrait) and (min-width: 335px) and (max-width: 520px) {
+  .control-panel:is([data-skill-count="1"], [data-skill-count="2"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 52%);
+  }
 }

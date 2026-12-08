@@ -16,7 +16,7 @@ export function ControlPanel({ skills, game, t, children }) {
   const surface = useRef(null);
   const { status, tool, view: { tools, available, definition } } = game;
   const inventory = skills.map(({ id }) => id + ':' + (tools[id] ?? 0)).join('|');
-  const canApply = (status === 'running' || status === 'paused') && available[tool];
+  const canApply = !game.settingsOpen && !game.confirmingNuke && (status === 'running' || status === 'paused') && available[tool];
 
   useLayoutEffect(() => {
     const container = panel.current;
@@ -30,7 +30,7 @@ export function ControlPanel({ skills, game, t, children }) {
   }, [status, tool, inventory, definition, canApply]);
 
   return (
-    <div ref={panel} className="control-panel">
+    <div ref={panel} className="control-panel" data-skill-count={skills.length}>
       <canvas ref={surface} className="panel-art" aria-hidden="true" />
       <div className="panel-row skill-tray" role="group" aria-label={t.skills}>
         {skills.map(({ id, name }) => (

@@ -27,6 +27,7 @@ export function useGame(initialId, sharedAudio) {
   const definition = view.definition;
   const [message, setMessage] = useState('');
   const [confirmingNuke, setConfirmingNuke] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [sound, setSound] = useState(readSoundPreference);
   const audio = useRef(null);
   if (!audio.current) audio.current = sharedAudio ?? createGameAudio();
@@ -38,8 +39,8 @@ export function useGame(initialId, sharedAudio) {
   useEffect(() => {
     audio.current.setWorld(definition.world);
     audio.current.setEnabled(sound);
-    audio.current.setPlaying(status === 'running' && !confirmingNuke);
-  }, [definition.world, sound, status, confirmingNuke]);
+    audio.current.setPlaying(status === 'running' && !confirmingNuke && !settingsOpen);
+  }, [definition.world, sound, status, confirmingNuke, settingsOpen]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -48,7 +49,7 @@ export function useGame(initialId, sharedAudio) {
     let lastAvailable = availability(level.current);
     function draw(now) {
       const current = level.current;
-      const running = status === 'running' && !confirmingNuke && !document.hidden;
+      const running = status === 'running' && !confirmingNuke && !settingsOpen && !document.hidden;
       if (last !== undefined && running) {
         const elapsed = Math.min(Math.max(0, now - last), 100);
         if (current.result) {
@@ -74,14 +75,14 @@ export function useGame(initialId, sharedAudio) {
       const waitingForAnimation = current.result && (visibleRescues(current, visualTick).length > 0 ||
         visibleDrownings(current, visualTick).length > 0);
       paintDisplay(ctx, current, tool, visualTick);
-      if (status === 'running' && !confirmingNuke) {
+      if (status === 'running' && !confirmingNuke && !settingsOpen) {
         if (current.result && !waitingForAnimation) setStatus('finished');
         else frame = requestAnimationFrame(draw);
       }
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [status, tool, definition, confirmingNuke]);
+  }, [status, tool, definition, confirmingNuke, settingsOpen]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -102,10 +103,11 @@ export function useGame(initialId, sharedAudio) {
     setTool(defaultSkill(nextLevel));
     setMessage('');
     setConfirmingNuke(false);
+    setSettingsOpen(false);
     setStatus(next);
   }, []);
 
-  const canInteract = status === 'running' || status === 'paused';
+  const canInteract = !settingsOpen && (status === 'running' || status === 'paused');
 
   function applyToLeader() {
     if (!canInteract || confirmingNuke) return;
@@ -122,7 +124,9 @@ export function useGame(initialId, sharedAudio) {
   const nextLevel = LEVELS[levelNumber];
   const hasNext = Boolean(nextLevel);
   const nextWorld = hasNext && nextLevel.world !== definition.world;
-  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, nextWorld, confirmingNuke,
+  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, nextWorld, confirmingNuke, settingsOpen,
+    openSettings() { if (!confirmingNuke) setSettingsOpen(true); },
+    closeSettings() { setSettingsOpen(false); },
     selectLevel(id) {
       const selected = LEVELS.find(candidate => candidate.id === id);
       if (selected && selected.id !== definition.id) reset('ready', selectLayout(selected));
@@ -145,9 +149,9 @@ export function useGame(initialId, sharedAudio) {
       saveSoundPreference(next);
       setSound(next);
     },
-    choose(next) { setTool(next); setMessage(''); },
+    choose(next) { if (!settingsOpen) { setTool(next); setMessage(''); } },
     toggle() {
-      if (confirmingNuke) return;
+      if (confirmingNuke || settingsOpen) return;
       if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', selectLayout(nextLevel));
       else if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');

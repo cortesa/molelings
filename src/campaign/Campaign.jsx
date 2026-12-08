@@ -116,7 +116,7 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
   return <>
     {transition ? <WorldTransition {...transition} locale={locale} onDone={endTransition} />
       : playing ? <App key={`${playing.practice ? 'test' : 'campaign'}:${playing.level}`}
-        embed={embed} initialLocale={locale} audio={controller}
+        embed={embed} initialLocale={locale} onLanguage={changeLanguage} audio={controller}
         campaign={{ world: playing.world, initialLevel: playing.level, onWin: playing.practice ? undefined : onWin,
           goToMap, unlock: playing.practice ? null : unlock, practice: playing.practice }} />
       : <WorldMap worlds={worlds} locale={locale} onLanguage={changeLanguage}
