@@ -26,13 +26,16 @@ function paintContainedPond(rect, level, zone, visualTick) {
     if (y === null) continue;
     const floor = floors[i], x = zone.left + i, depth = floor - y;
     const light = (x + time) % 13 < 5;
-    rect('rgba(17, 122, 147, .63)', x, y, 1, depth);
-    if (depth > 3) rect('rgba(11, 58, 93, .26)', x, y + 2, 1, depth - 2);
-    rect(light ? '#6fd4cb' : '#419b9d', x, y, 1, 1);
+    const fullRow = Math.ceil(y);
+    if (fullRow < floor) rect('rgba(17, 122, 147, .63)', x, fullRow, 1, floor - fullRow);
+    if (floor - fullRow > 3) rect('rgba(11, 58, 93, .26)', x, fullRow + 2, 1, floor - fullRow - 2);
+    const shoreline = depth <= 2 || tops[i - 1] == null || tops[i + 1] == null;
+    const tint = shoreline ? '153, 219, 193' : light ? '111, 212, 203' : '65, 155, 157';
+    const coverage = y === fullRow ? 1 : fullRow - y;
+    rect(`rgba(${tint}, ${coverage})`, x, Math.floor(y), 1, 1);
     if (depth > 2 && (x + time * 2 + Math.floor(x / 8)) % 19 < 4) {
       rect('rgba(106, 218, 198, .32)', x, floor - 1, 1, 1);
     }
-    if (depth <= 2 || tops[i - 1] == null || tops[i + 1] == null) rect('#99dbc1', x, y, 1, 1);
   }
   const line = (color, x, length) => {
     for (let i = 0; i < length; i++) {

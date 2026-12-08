@@ -13,9 +13,7 @@ it('spreads 100 water pixels into a single layer on 100 flat cells', () => {
 it('fills a 25-cell depression first, then uses the remaining 75 pixels above it', () => {
   const floors = Array.from({ length: 100 }, (_, i) => i >= 37 && i < 62 ? 11 : 10);
   const water = settleWater(floors, 100);
-  expect(water.tops.filter(y => y === 9)).toHaveLength(75);
-  expect(water.tops.filter(y => y === 10)).toHaveLength(0);
-  expect(water.tops.filter(y => y === null)).toHaveLength(25);
+  expect(water.tops).toEqual(Array(100).fill(9.25));
   expect(water.tops.reduce((sum, top, i) => sum + (top === null ? 0 : floors[i] - top), 0)).toBe(100);
   expect(settleWater(floors, 125).tops).toEqual(Array(100).fill(9));
 });
@@ -30,7 +28,10 @@ it.each([FLOODED_LEVELS[0], FLOODED_PORTRAITS[0]])('uses the same volume for the
   const level = createLevel(definition), zone = definition.water[0];
   const initial = volumePond(level, zone);
   expect(initial.filled).toBe(196);
-  expect(waterSurface(level, zone.left)).toBe(null);
+  const wet = initial.tops.filter(y => y !== null);
+  expect(new Set(wet).size).toBe(1);
+  expect(waterSurface(level, zone.left)).toBeGreaterThan(zone.surface);
+  expect(waterSurface(level, zone.left)).toBe(waterSurface(level, (zone.left + zone.right) / 2));
   level.tick = 180;
   const full = volumePond(level, zone);
   expect(full.filled).toBe(226);

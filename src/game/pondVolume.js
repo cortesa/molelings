@@ -2,22 +2,22 @@ import { surfaceAt } from './terrain.js';
 
 const cache = new WeakMap();
 
-// Each logical water pixel occupies one free cell. Fill from the deepest row
-// upwards. Any incomplete last row spreads outwards from the source.
-export function settleWater(floors, volume, origin = (floors.length - 1) / 2) {
+// Full rows settle bottom-up. A partial row forms a thinner layer across
+// every eligible column instead of stacking whole pixels over the center.
+export function settleWater(floors, volume) {
   const tops = floors.map(() => null);
-  const order = floors.map((_, x) => x).sort((a, b) => Math.abs(a - origin) - Math.abs(b - origin) || a - b);
-  let remaining = Math.max(0, Math.floor(volume));
-  let filled = 0;
+  const total = Math.max(0, Math.floor(volume));
+  let remaining = total;
   for (let y = Math.max(0, ...floors) - 1; y >= 0 && remaining; y--) {
-    for (const x of order) {
-      if (floors[x] <= y) continue;
-      tops[x] = y;
-      filled++;
-      if (--remaining === 0) break;
-    }
+    const row = [];
+    for (let x = 0; x < floors.length; x++) if (floors[x] > y) row.push(x);
+    const used = Math.min(row.length, remaining);
+    if (!used) continue;
+    const top = y + 1 - used / row.length;
+    for (const x of row) tops[x] = top;
+    remaining -= used;
   }
-  return { tops, filled, overflow: remaining };
+  return { tops, filled: total - remaining, overflow: remaining };
 }
 
 export function suppliedWater(zone, tick) {
@@ -42,7 +42,7 @@ export function volumePond(level, zone) {
   const floors = old?.revision === revision ? old.floors : Array.from({ length: zone.right - zone.left }, (_, dx) => {
     return surfaceAt(null, zone.left + dx, platforms, craters, shafts, zone.surface, height, tunnels) ?? height;
   });
-  const result = { ...settleWater(floors, volume, (zone.origin ?? (zone.left + zone.right - 1) / 2) - zone.left),
+  const result = { ...settleWater(floors, volume),
     floors, volume, revision };
   ponds.set(zone, result);
   return result;
