@@ -1,4 +1,4 @@
-import { BLAST_TICKS, CRATER_RX, CRATER_RY, craterSpan } from './nuke.js';
+import { BLAST_TICKS, CRATER_RY, craterSpan } from './nuke.js';
 import { SPRITE_HEIGHT, EXPLOSION_FRAMES } from './sprites.js';
 
 const COUNT = {
@@ -8,9 +8,8 @@ const COUNT = {
 };
 
 export function cutCrater(expose, crater, width, height) {
-  const ry = crater.ry ?? CRATER_RY;
-  const top = Math.max(0, Math.floor(crater.y - ry));
-  const bottom = Math.min(height, Math.ceil(crater.y + ry));
+  const top = Math.max(0, Math.floor(crater.y - CRATER_RY));
+  const bottom = Math.min(height, Math.ceil(crater.y + CRATER_RY));
   for (let y = top; y < bottom; y++) {
     const span = craterSpan(crater, y);
     if (!span) continue;
@@ -36,18 +35,15 @@ export function paintBlast(rect, crater, tick) {
   if (age < 0 || age >= BLAST_TICKS) return;
   const frame = EXPLOSION_FRAMES[Math.floor(age / 4)];
   for (const { color, x, y } of frame ?? []) rect(color, crater.x - 6 + x, crater.y - 7 + y, 1, 1);
-  const spreadX = (crater.rx ?? CRATER_RX) / CRATER_RX;
-  const spreadY = (crater.ry ?? CRATER_RY) / CRATER_RY;
-  const grains = Math.round(32 * spreadY);
-  for (let i = 0; i < grains; i++) {
+  for (let i = 0; i < 24; i++) {
     const angle = i * 2.39996323 + crater.id * .61;
     const speed = .36 + ((11 * i + 13 * crater.id) % 17) / 7;
     const life = 18 + ((7 * i) % 20);
     if (age >= life) continue;
-    const vx = Math.cos(angle) * speed;
-    const vy = Math.sin(angle) * speed - .57;
-    const x = crater.x + age * vx * spreadX;
-    const y = crater.y + (age * vy + .045 * age * age) * spreadY;
+    const vx = Math.cos(angle) * speed * .375;
+    const vy = (Math.sin(angle) * speed - .57) * .75;
+    const x = crater.x + age * vx;
+    const y = crater.y + age * vy + .03375 * age * age;
     const size = i % 5 === 0 && age < 13 ? 2 : 1;
     rect(grainColors[(i + crater.id) % grainColors.length], x, y, size, size);
   }

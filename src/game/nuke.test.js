@@ -1,30 +1,18 @@
 import { expect, it } from 'vitest';
 import { createLevel, step } from './engine.js';
 import { TURN } from './levels.js';
-import { BLAST_TICKS, CRATER_RX, CRATER_RY, FUSE_TICKS, armNuke, craterSpan, detonate, makeCrater, removedAt } from './nuke.js';
+import { BLAST_TICKS, CRATER_RX, CRATER_RY, FUSE_TICKS, armNuke, detonate, makeCrater, removedAt } from './nuke.js';
 import { SPRITE_HEIGHT, SPRITE_WIDTH } from './sprites.js';
 import { cutCrater } from './blastArt.js';
 import { surfaceAt } from './terrain.js';
 
-it('cuts a 4-by-2 topillo ellipse centered in the active sprite', () => {
+it('uses a 1.5-by-1.5 topillo ellipse centered in the active sprite', () => {
   const agent = { x: 120, y: 106, id: 1 };
   const crater = makeCrater(agent, 20);
-  expect(CRATER_RX * 2).toBe(SPRITE_WIDTH * 4);
-  expect(CRATER_RY * 2).toBe(SPRITE_HEIGHT * 2);
+  expect(CRATER_RX * 2).toBe(SPRITE_WIDTH * 1.5);
+  expect(CRATER_RY * 2).toBe(SPRITE_HEIGHT * 1.5);
   expect(crater.x).toBe(agent.x);
   expect(Math.abs(crater.y - (agent.y - SPRITE_HEIGHT / 2))).toBeLessThan(1);
-  const rows = Array.from({ length: 60 }, (_, i) => craterSpan(crater, i + 70)).filter(Boolean);
-  expect(rows).toHaveLength(30);
-  expect(Math.max(...rows.map(([lo, hi]) => hi - lo))).toBe(52);
-  expect(removedAt([crater], agent.x, agent.y)).toBe(true);
-  expect(removedAt([crater], agent.x + 27, agent.y)).toBe(false);
-});
-
-it('cuts only a 1.5-by-1.5 topillo ellipse when the blast is individual', () => {
-  const agent = { x: 120, y: 106, id: 1 };
-  const crater = makeCrater(agent, 20, { individual: true });
-  expect(crater.rx * 2).toBe(SPRITE_WIDTH * 1.5);
-  expect(crater.ry * 2).toBe(SPRITE_HEIGHT * 1.5);
   expect(removedAt([crater], agent.x, agent.y)).toBe(true);
   expect(removedAt([crater], agent.x + 10, crater.y)).toBe(false);
   expect(removedAt([crater], agent.x, crater.y + 11)).toBe(false);
@@ -67,7 +55,6 @@ it('counts down independently, staggers the blasts, then lets the particles fini
   expect(level.crew.map(a => a.id)).toEqual([2]);
   for (let i = 0; i < 9; i++) step(level);
   expect(level.craters).toHaveLength(2);
-  for (const crater of level.craters) expect([crater.rx, crater.ry]).toEqual([CRATER_RX, CRATER_RY]);
   expect(level.crew).toHaveLength(0);
   expect(level.result).toBeNull();
   for (let i = 0; i < BLAST_TICKS; i++) step(level);

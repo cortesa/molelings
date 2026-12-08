@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { assign, createLevel, firstEligible, step } from './engine.js';
 import { DEEP_PASS, FISSURE, TURN } from './levels.js';
 import { layoutForScreen } from './portrait.js';
-import { armNuke, CRATER_RX, CRATER_RY, FUSE_TICKS } from './nuke.js';
+import { armNuke, FUSE_TICKS, makeCrater } from './nuke.js';
 
 function play(definition, build, blast, rockDistance = 5) {
   const level = createLevel(definition);
@@ -64,9 +64,7 @@ it.each([{ useNuke: false, height: 5 }, { useNuke: false, height: 34 }, { useNuk
     const events = [];
     while (!level.craters.length && level.tick < FUSE_TICKS) step(level, (...event) => events.push(event));
     expect(level.tick).toBeLessThan(FUSE_TICKS);
-    const [crater] = level.craters;
-    expect(crater.rx * 2).toBe(useNuke ? CRATER_RX * 2 : 19.5);
-    expect(crater.ry * 2).toBe(useNuke ? CRATER_RY * 2 : 22.5);
+    expect(level.craters).toEqual([makeCrater(topo, level.tick)]);
     expect(topo.y).toBe(ground);
     expect(events).toEqual([['fall', 1], ['blast', 1]]);
     expect(level.lost).toBe(1);
