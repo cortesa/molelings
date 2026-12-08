@@ -1,3 +1,4 @@
+import { pixelWater, scheduledLine, waterRuns } from './pixelWater.js';
 import { floodVolume, wetRuns } from './floodVolume.js';
 import { recordDrowning } from './drowning.js';
 import { volumePond } from './pondVolume.js';
@@ -7,16 +8,14 @@ export const MAX_WADING_DEPTH = SPRITE_HEIGHT / 2;
 const FREE_WADING_DEPTH = 3;
 const SLOWEST_WADING = 1 / 3;
 
-export function waterlineAt(zone, tick) {
-  const { surface, rise } = zone;
-  if (!rise) return surface;
-  const elapsed = Math.max(0, tick - rise.startTick);
-  const trickle = rise.trickle ? Math.min(rise.trickle.pixels, Math.floor(tick / rise.trickle.ticksPerPixel)) : 0;
-  const risePixels = Math.max(trickle, Math.floor(elapsed / rise.ticksPerPixel));
-  return Math.max(rise.to, surface - risePixels);
-}
+export const waterlineAt = scheduledLine;
 
 export function waterSurface(level, x, feet) {
+  const actual = pixelWater(level);
+  if (actual) {
+    const runs = waterRuns(actual)[Math.floor(x)] ?? [];
+    return runs.find(([top, bottom]) => feet == null || (feet >= top && feet <= bottom))?.[0] ?? null;
+  }
   let surface = null;
   for (const zone of level.definition.water ?? []) {
     if (x >= zone.left && x < zone.right) {

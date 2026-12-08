@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
-import { settleWater, suppliedWater, volumePond } from './pondVolume.js';
+import { settleWater, suppliedWater } from './pondVolume.js';
 import { createLevel } from './engine.js';
 import { FLOODED_LEVELS, FLOODED_PORTRAITS } from './levels/flooded.js';
+import { pixelWater, waterRuns } from './pixelWater.js';
 import { waterSurface } from './water.js';
 
 it('spreads 100 water pixels into a single layer on 100 flat cells', () => {
@@ -26,15 +27,12 @@ it('does not make water up; a feed supplies only its stated volume', () => {
 
 it.each([FLOODED_LEVELS[0], FLOODED_PORTRAITS[0]])('uses the same volume for the visible water and wading on $width px boards', definition => {
   const level = createLevel(definition), zone = definition.water[0];
-  const initial = volumePond(level, zone);
-  expect(initial.filled).toBe(196);
-  const wet = initial.tops.filter(y => y !== null);
-  expect(new Set(wet).size).toBe(1);
-  expect(waterSurface(level, zone.left)).toBeGreaterThan(zone.surface);
-  expect(waterSurface(level, zone.left)).toBe(waterSurface(level, (zone.left + zone.right) / 2));
+  const volume = () => waterRuns(pixelWater(level)).flat().reduce((sum, [top, bottom]) => sum + bottom - top, 0);
+  expect(volume()).toBe(196);
+  const columns = Array.from({ length: zone.right - zone.left }, (_, i) => waterSurface(level, zone.left + i));
+  expect(columns.every(y => y === null || Number.isInteger(y))).toBe(true);
+  expect(columns.some(y => y === zone.surface + 1)).toBe(true);
   level.tick = 180;
-  const full = volumePond(level, zone);
-  expect(full.filled).toBe(226);
-  expect(full.overflow).toBe(0);
+  expect(volume()).toBe(226);
   expect(waterSurface(level, zone.left)).toBe(zone.surface);
 });

@@ -1,3 +1,4 @@
+import { pixelWater } from './pixelWater.js';
 import { advanceWaterRipples, resolveWater, recordWaterSteps } from './water.js';
 import { BLAST_TICKS } from './nuke.js';
 import { RAVINE } from './levels.js';
@@ -45,7 +46,10 @@ export function step(level, emit) {
   spawnIfReady(level, emit);
   // Finish fuses before extending terrain or moving the crew.
   for (const rule of PRE_MOVE) rule.beforeCrew(level, emit);
-  if (level.waterRipples) advanceWaterRipples(level);
+  if (level.waterRipples) {
+    pixelWater(level);
+    advanceWaterRipples(level);
+  }
   const blockers = level.crew.filter(a => a.role === 'block');
   const previouslySaved = level.saved;
   for (const agent of level.crew) {

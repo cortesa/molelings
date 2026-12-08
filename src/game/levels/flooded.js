@@ -190,5 +190,6 @@ function levels(width, height, y, portrait) {
   ];
 }
 
-export const FLOODED_LEVELS = levels(320, 156, 100, false);
-export const FLOODED_PORTRAITS = levels(216, 192, 132, true);
+const pixelLakes = defs => defs.map(definition => ({ ...definition, pixelWater: true }));
+export const FLOODED_LEVELS = pixelLakes(levels(320, 156, 100, false));
+export const FLOODED_PORTRAITS = pixelLakes(levels(216, 192, 132, true));

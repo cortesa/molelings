@@ -1,3 +1,4 @@
+import { pixelWater, waterRuns } from '../pixelWater.js';
 import { paintWaterfall } from './waterfall.js';
 import { floodVolume, wetRuns } from '../floodVolume.js';
 import { waterlineAt, waterSurface } from '../water.js';
@@ -92,6 +93,27 @@ function paintReservoir(rect, level, zone, visualTick) {
 }
 
 export function paintWater(rect, level, visualTick) {
+  const actual = pixelWater(level);
+  if (actual) {
+    const cols = waterRuns(actual), phase = Math.floor(visualTick / 10);
+    for (const [x, runs] of cols.entries()) for (const [top, bottom, surface] of runs) {
+      rect('rgba(17, 122, 147, .63)', x, top, 1, bottom - top);
+      if (bottom - top > 3) rect('rgba(11, 58, 93, .26)', x, top + 2, 1, bottom - top - 2);
+      if (surface) {
+        const edge = !cols[x - 1]?.some(([a, b]) => a <= top && top < b)
+          || !cols[x + 1]?.some(([a, b]) => a <= top && top < b);
+        rect(edge ? '#99dbc1' : (x + phase) % 13 < 4 ? '#6fd4cb' : '#419b9d', x, top, 1, 1);
+      }
+    }
+    for (const ripple of level.waterRipples ?? []) {
+      const age = level.tick - ripple.tick, span = Math.floor(age / 3);
+      for (const x of [ripple.x - span, ripple.x + span]) {
+        const y = cols[x]?.find(([, , surface]) => surface)?.[0];
+        if (y !== undefined) rect(age < 15 ? '#c1f7e3' : '#81d3c3', x, y, 1, 1);
+      }
+    }
+    return;
+  }
   for (const zone of level.definition.water ?? []) {
     if (zone.volume !== undefined) paintContainedPond(rect, level, zone, visualTick);
     else paintReservoir(rect, level, zone, visualTick);
