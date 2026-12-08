@@ -23,7 +23,7 @@ function openAir(width, height, wall, floor, seed) {
     ],
     tools: { umbrella: 6, climb: 6 },
     initialSkill: 'umbrella',
-    releaseTicks: [1, 108, 201, 294, 387, 480], goal: 6, seconds: width > 216 ? 23 : 19,
+    releaseTicks: [1, 108, 201, 294, 387, 480], goal: 6, seconds: width > 216 ? 33 : 29,
   };
 }
 

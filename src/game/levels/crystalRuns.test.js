@@ -50,6 +50,24 @@ it.each([false, true])('No Safety Net requires all moles but allows time to reac
   expect(missed.level.result).toBe('lose');
 });
 
+it.each([false, true])('leaves time after prioritizing umbrellas and equipping climbers one by one (portrait=%s)', portrait => {
+  const definition = layoutForScreen(OPEN_AIR, portrait);
+  const { x, y } = definition.entrance;
+  // First focus on the hatch, then take time to switch and equip each climber.
+  let canEquipAt = definition.releaseTicks.at(-1) + 180;
+  const { level, lastRescue } = run(definition, {
+    umbrella: a => a.role === 'fall' && a.x === x && a.y >= y + 25,
+    climb(a, current) {
+      if (current.tick < canEquipAt || a.y < y + 65) return false;
+      canEquipAt = current.tick + 25;
+      return true;
+    },
+  });
+  expect(level.result).toBe('win');
+  expect([level.saved, level.lost]).toEqual([6, 0]);
+  expect(definition.seconds * 60 - lastRescue).toBeGreaterThan(7 * 60);
+});
+
 it.each([false, true])('The Hollow Spire requires the shaft, the turnaround and the return tunnel (portrait=%s)', portrait => {
   const definition = layoutForScreen(HOLLOW_NEEDLE, portrait);
   const { x, y } = definition.entrance;
