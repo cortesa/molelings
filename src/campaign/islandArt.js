@@ -2,6 +2,7 @@ import { paintExitPortal, sampleLevelTerrain } from '../game/cave.js';
 import { paintWater } from '../game/art/flooded.js';
 import { WORLD_LEVELS } from '../game/levels.js';
 import { createWorld } from '../game/world.js';
+import { mapLakeCutsRock, paintMapLakeBed } from './mapOverflowLake.js';
 
 export const ISLAND_WIDTH = 106;
 export const ISLAND_HEIGHT = 71;
@@ -45,18 +46,19 @@ function layerFor(world) {
   return terrain;
 }
 
-export function paintWorldIslandTerrain(rect, world, minX = 0) {
+export function paintWorldIslandTerrain(rect, world, overflow = false) {
   for (const fragment of layerFor(world).fragments) {
-    if (fragment[1] >= minX) rect(...fragment);
+    if (!overflow || !mapLakeCutsRock(fragment[1], fragment[2])) rect(...fragment);
   }
+  if (overflow) paintMapLakeBed(rect);
 }
 
-export function paintWorldIslandFeatures(rect, world, locked, tick = 0, minX = 0) {
+export function paintWorldIslandFeatures(rect, world, locked, tick = 0, overflow = false) {
   const { source, pond, lake } = layerFor(world);
-  if (pond) {
+  if (pond && !overflow) {
     // A real piece of Vado de musgo, drawn with the same liquid painter.
     paintWater((color, x, y, w, h) => {
-      const x1 = Math.max(minX, pond.left + 1, x - pond.offset);
+      const x1 = Math.max(pond.left + 1, x - pond.offset);
       const x2 = Math.min(pond.right - 1, x - pond.offset + w);
       for (let px = x1; px < x2; px++) {
         const height = Math.min(h, bottomAt(px) - y + pond.dy);

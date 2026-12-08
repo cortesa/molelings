@@ -1,5 +1,6 @@
 // Small, map-only effects. The portal geometry and pond come from the game.
 import { ISLAND_WIDTH, ISLAND_HEIGHT } from './islandArt.js';
+import { MAP_LAKE, paintMapLake } from './mapOverflowLake.js';
 export const MAP_ISLAND_TAIL = 45;
 const TORCHES = [38, 70];
 
@@ -32,8 +33,7 @@ function quartz(rect, tick) {
   }
 }
 
-export const FLOODED_MAP_RIM = 11;
-const SPRING_Y = 34;
+
 
 // Use the actual DOM bar so the stream still hits it in an iframe or on a phone.
 export function waterfallLanding(tile, progress) {
@@ -49,13 +49,13 @@ export function waterfallLanding(tile, progress) {
 
 function waterfall(rect, tick, landing = { left: 9, x: 13, y: 73, bottom: 83 }) {
   const flow = Math.floor(tick / 2);
-  const lip = FLOODED_MAP_RIM - 1;
+  const {left: bank, surface} = MAP_LAKE;
+  const lip = bank - 1;
   const {left, x: hit, y: edge, bottom} = landing;
-  rect('#326b73', lip, SPRING_Y + 1, 7, 2);
-  rect('#6fc6c1', lip, SPRING_Y, 7, 1);
-  rect('#b0e5d7', lip + 1 + (flow % 5), SPRING_Y, 2, 1);
-  for (let y = SPRING_Y + 1; y < edge; y++) {
-    const t = (y - SPRING_Y) / (edge - SPRING_Y);
+  // Continue the lake's surface over its left bank; there is no separate nozzle.
+  rect('#99dbc1', lip, surface, 1, 1);
+  for (let y = surface + 1; y < edge; y++) {
+    const t = (y - surface) / (edge - surface);
     const bend = Math.sin(t * Math.PI) * 1.5;
     const x = Math.round(lip + (hit - lip) * t + bend);
     rect('#397c89', x - 1, y, 3, 1);
@@ -95,5 +95,8 @@ function waterfall(rect, tick, landing = { left: 9, x: 13, y: 73, bottom: 83 }) 
 export function paintMapIslandAmbience(rect, world, tick, landing) {
   if (world === 'cave') flames(rect, tick);
   if (world === 'crystal') quartz(rect, tick);
-  if (world === 'flooded') waterfall(rect, tick, landing);
+  if (world === 'flooded') {
+    paintMapLake(rect, tick);
+    waterfall(rect, tick, landing);
+  }
 }

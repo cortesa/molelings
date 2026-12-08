@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { ISLAND_HEIGHT, paintWorldIslandFeatures } from './islandArt.js';
 import { MAP_ISLAND_TAIL, paintMapIslandAmbience, waterfallLanding } from './mapIslandAmbience.js';
+import { MAP_LAKE } from './mapOverflowLake.js';
 
 const record = (paint, ...args) => {
   const pixels = [];
@@ -28,4 +29,13 @@ it.each([1, 1.8])('anchors the splash to the actual progress bar at scale %s', s
   const flow = record(paintMapIslandAmbience, 'flooded', 0, landing);
   expect(flow).toContainEqual(['#c5f7ea', 13, 72, 3, 1]);
   expect(flow.some(([, x, y]) => y > landing.bottom && x < landing.left)).toBe(true);
+});
+
+it('starts the waterfall where the continuous lake surface reaches the island rim', () => {
+  const flow = record(paintMapIslandAmbience, 'flooded', 0);
+  const surfacePixels = new Set(flow.filter(([, , y, , h]) => y === MAP_LAKE.surface && h === 1)
+    .flatMap(([, x, , width]) => Array.from({length:width}, (_, i) => x + i)));
+  for (let x = MAP_LAKE.left - 1; x < MAP_LAKE.right; x++) {
+    expect(surfacePixels.has(x)).toBe(true);
+  }
 });

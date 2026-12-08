@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { ISLAND_WIDTH, ISLAND_HEIGHT, paintWorldIslandTerrain, paintWorldIslandFeatures } from './islandArt.js';
-import { FLOODED_MAP_RIM, MAP_ISLAND_TAIL, paintMapIslandAmbience, waterfallLanding } from './mapIslandAmbience.js';
+import { MAP_ISLAND_TAIL, paintMapIslandAmbience, waterfallLanding } from './mapIslandAmbience.js';
 import { paintIslandTrails, paintStarfield } from './mapSceneArt.js';
 
 export function MapScene({ worldTiles = false }) {
@@ -33,7 +33,7 @@ export function MapScene({ worldTiles = false }) {
       const tick = media?.matches ? 0 : Math.floor(time * .06);
       for (const island of islands) {
         const { id, locked, x, y, w, h, landing } = island;
-        const minX = id === 'flooded' ? FLOODED_MAP_RIM : 0;
+        const overflow = id === 'flooded';
         const key = id;
         if (!cache.has(key)) {
           const tile = surface.ownerDocument.createElement('canvas');
@@ -41,13 +41,13 @@ export function MapScene({ worldTiles = false }) {
           tile.height = ISLAND_HEIGHT;
           const tileCtx = tile.getContext('2d');
           if (!tileCtx) continue;
-          paintWorldIslandTerrain(paintRect(tileCtx), id, minX);
+          paintWorldIslandTerrain(paintRect(tileCtx), id, overflow);
           cache.set(key, tile);
         }
         ctx.globalAlpha = locked ? .74 : 1;
         frameCtx.clearRect(0, 0, frame.width, frame.height);
         frameCtx.drawImage(cache.get(key), 0, 0);
-        paintWorldIslandFeatures(effectRect, id, locked, tick, minX);
+        paintWorldIslandFeatures(effectRect, id, locked, tick, overflow);
         paintMapIslandAmbience(effectRect, id, tick, landing);
         ctx.drawImage(frame, x, y, w, h * frame.height / ISLAND_HEIGHT);
       }
