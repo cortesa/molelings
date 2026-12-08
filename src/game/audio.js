@@ -1,18 +1,11 @@
 import { SCORE, STEP_SECONDS } from './music/cavern.js';
 import { CAVE_MIX } from './music/mix.js';
 import { createMoleVoicePlayer, loadMoleVoices } from './moleVoices.js';
-import { createMusicVoices, synthTone } from './music/voices.js';
+import { createMusicVoices } from './music/voices.js';
+import { playGameEffect } from './gameEffects.js';
 
 const LOOKAHEAD_SECONDS = .12;
 const HATCH_GREETING_DELAY = .18;
-const EVENTS = {
-  hatch: [['triangle', 48, 34, 0, .076, .17], ['triangle', 41, 32, .052, .07, .13]],
-  fuseWarning: [['square', 71, 64, 0, .082, .095], ['triangle', 67, 55, .077, .11, .13]],
-  blast: [['square', 57, 34, 0, .057, .12], ['sine', 48, 28, .006, .118, .31]],
-  rescue: [['triangle', 57, 69, 0, .052, .19], ['sine', 69, 51, .045, .18, .24]],
-  fall: [['square', 76, 45, 0, .24, .12]],
-  lost: [['triangle', 51, 42, 0, .14, .3], ['square', 43, 33, .09, .16, .15]],
-};
 
 const key = 'lemmings-sound';
 
@@ -93,12 +86,12 @@ export function createGameAudio(Audio = globalThis.AudioContext ?? globalThis.we
     cue(event, id) {
       if (!enabled || !audible || context?.state !== 'running') return;
       const now = context.currentTime + .008;
-      const doorPlayed = event === 'hatch' && playMole?.('hatchDoor', now);
-      if (playMole?.(event, now + (doorPlayed ? HATCH_GREETING_DELAY : 0), id) || doorPlayed) return;
-      for (const [type, start, end, delay, duration, volume] of EVENTS[event === 'impact' ? 'lost' : event] ?? []) {
-        synthTone(context, effects, now + delay, type, start, end, duration, volume,
-          { attack: .009 / duration, hold: 0, floor: .001 });
+      if (event === 'hatch') {
+        if (!playMole?.('hatchDoor', now)) playGameEffect(context, effects, 'hatchDoor', now);
+        playMole?.('hatch', now + HATCH_GREETING_DELAY, id);
+        return;
       }
+      if (!playMole?.(event, now, id)) playGameEffect(context, effects, event, now);
     },
     dispose() {
       clearInterval(timer);

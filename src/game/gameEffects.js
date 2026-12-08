@@ -1,0 +1,45 @@
+import { synthTone } from './music/voices.js';
+
+// Original sounds drawn from oscillators. Each row specifies wave, pitch
+// endpoints, delay, length and level; there are no recorded instruments here.
+const EFFECTS = {
+  // A latch releases, two wooden hinges groan, and the leaves come to rest.
+  hatchDoor: [
+    ['triangle', 52, 33, 0, .060, .19],
+    ['sawtooth', 43, 48, .034, .110, .068],
+    ['triangle', 67, 55, .082, .098, .103],
+    ['sawtooth', 47, 42, .150, .093, .050],
+    ['sine', 43, 32, .233, .090, .22],
+  ],
+  // A rising little bounce and a quieter trailing sparkle.
+  rescue: [
+    ['triangle', 55, 74, 0, .096, .223],
+    ['sine', 74, 65, .072, .132, .154],
+    ['sine', 84, 84, .121, .075, .062],
+  ],
+  // Slab contact: a short knock, then two inharmonic mineral resonances.
+  buildTick: [
+    ['triangle', 65, 53, 0, .033, .144],
+    ['sine', 90, 90, .006, .075, .139],
+    ['sine', 101, 100, .009, .042, .061],
+  ],
+  // Two low, differently pitched strikes give the fatal landing weight.
+  impact: [
+    ['triangle', 56, 35, 0, .069, .208],
+    ['sine', 41, 28, .010, .153, .285],
+    ['sawtooth', 67, 46, .017, .045, .059],
+  ],
+  fuseWarning: [['square', 71, 64, 0, .082, .095], ['triangle', 67, 55, .077, .11, .13]],
+  blast: [['square', 57, 34, 0, .057, .12], ['sine', 48, 28, .006, .118, .31]],
+  fall: [['square', 76, 45, 0, .24, .12]],
+  lost: [['triangle', 51, 42, 0, .14, .3], ['square', 43, 33, .09, .16, .15]],
+};
+
+export function playGameEffect(context, bus, event, at) {
+  const tones = EFFECTS[event];
+  if (!tones) return;
+  for (const [type, start, end, delay, duration, volume] of tones) {
+    synthTone(context, bus, at + delay, type, start, end, duration, volume,
+      { attack: Math.min(.009, duration / 5) / duration, hold: 0, floor: .001 });
+  }
+}
