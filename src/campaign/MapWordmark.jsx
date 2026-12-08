@@ -3,41 +3,56 @@ import { GAME_NAME } from '../i18n/index.js';
 import { sampleLevelTerrain } from '../game/cave.js';
 import { WORLD_LEVELS } from '../game/levels.js';
 
-const glyphs = {
- M: ['###......###','####....####','#####..#####','.##########.','.##########.','.###.##.###.','.###....###.','.###....###.','####....####','####....####'],
- O: ['..######..','.########.','###....###','###....###','###....###','###....###','###....###','###....###','.########.','..######..'],
- L: ['######....','######....','.###......','.###......','.###......','.###......','.###......','.###...###','##########','##########'],
- E: ['##########','##########','.###......','.###......','.#######..','.#######..','.###......','.###......','##########','##########'],
- I: ['######','######','.####.','.####.','.####.','.####.','.####.','.####.','######','######'],
- N: ['####...####','#####..####','.#####.###.','.#########.','.#########.','.###.#####.','.###..####.','.###...###.','####...###.','####....##.'],
- G: ['..#######.','.#########','###....###','###.......','###.......','###..#####','###..#####','###....###','.#########','..######..'],
- S: ['..#######.','.#########','###....###','###.......','.#######..','..#######.','.......###','###....###','#########.','.#######..'],
+// The letter silhouettes and their stone share one native pixel grid.
+const shapes = {
+  M: [36, '0,0 8,0 8,4 11,4 11,8 14,8 14,13 17,13 17,17 20,17 20,13 23,13 23,8 26,8 26,4 29,4 29,0 36,0 36,45 24,45 24,36 27,36 27,21 24,21 24,26 20,26 20,30 16,30 16,26 12,26 12,21 9,21 9,36 12,36 12,45 0,45'],
+  O: [30, '7,0 23,0 23,2 26,2 26,5 28,5 28,8 30,8 30,37 28,37 28,40 26,40 26,43 23,43 23,45 7,45 7,43 4,43 4,40 2,40 2,37 0,37 0,8 2,8 2,5 4,5 4,2 7,2', '11,9 19,9 19,11 21,11 21,34 19,34 19,36 11,36 11,34 9,34 9,11 11,11'],
+  L: [30, '0,0 17,0 17,8 13,8 13,36 22,36 22,31 30,31 30,45 0,45 0,37 3,37 3,8 0,8'],
+  E: [30, '0,0 30,0 30,9 12,9 12,18 24,18 24,26 12,26 12,36 30,36 30,45 0,45 0,37 3,37 3,8 0,8'],
+  I: [18, '0,0 18,0 18,9 14,9 14,36 18,36 18,45 0,45 0,36 4,36 4,9 0,9'],
+  N: [33, '0,0 11,0 11,4 14,4 14,9 17,9 17,14 20,14 20,19 23,19 23,24 25,24 25,8 22,8 22,0 33,0 33,45 24,45 24,41 21,41 21,36 18,36 18,31 15,31 15,26 12,26 12,21 9,21 9,37 12,37 12,45 0,45'],
+  G: [30, '7,0 25,0 25,2 28,2 28,5 30,5 30,13 21,13 21,10 19,10 19,8 11,8 11,10 9,10 9,35 11,35 11,37 19,37 19,35 21,35 21,28 16,28 16,20 30,20 30,40 28,40 28,43 25,43 25,45 7,45 7,43 4,43 4,40 2,40 2,37 0,37 0,8 2,8 2,5 4,5 4,2 7,2'],
+  S: [30, '6,0 25,0 25,2 28,2 28,5 30,5 30,13 21,13 21,9 11,9 11,11 9,11 9,16 11,16 11,18 23,18 23,20 26,20 26,23 29,23 29,26 30,26 30,37 28,37 28,41 25,41 25,43 22,43 22,45 4,45 4,43 1,43 1,40 0,40 0,32 9,32 9,36 19,36 19,34 21,34 21,29 19,29 19,27 7,27 7,25 4,25 4,22 1,22 1,19 0,19 0,8 2,8 2,5 4,5 4,2 6,2'],
 };
-// Bow the baseline like the cover, in whole pixels, without rotating the glyphs.
-const arch = [2, 1, 1, 0, 0, 0, 1, 1, 2];
-const pixels = [];
-let cursor = 1;
-for (const [index, ch] of [...GAME_NAME.toUpperCase()].entries()) {
-  const offset = arch[index] ?? 0;
-  const shape = glyphs[ch];
-  shape.forEach((row, y) => [...row].forEach((value, x) => {
-    if (value === '#') pixels.push([cursor + x, y + 1 + offset, y]);
-  }));
-  cursor += shape[0].length + 2;
-}
-// Keep the grain independent of the letter pixels. These subdivisions make
-// each sampled terrain pixel about 2 screen pixels at desktop size.
-const grainX = 3, grainY = 5;
-const artHeight = 11 + Math.max(...arch);
+const arch = [9, 5, 5, 0, 0, 0, 5, 5, 9];
+const grassHeadroom = 3, shadowDepth = 4;
+const artHeight = grassHeadroom + 45 + Math.max(...arch) + shadowDepth;
+const parse = str => str.split(' ').map(p => p.split(',').map(Number));
+const contains = (polygon, x, y) => {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [xa, ya] = polygon[i], [xb, yb] = polygon[j];
+    if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) inside = !inside;
+  }
+  return inside;
+};
 const rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h-${w}z`;
-const glyphPath = (dy = 0) => pixels.map(([x, y]) =>
-  rect(x * grainX, (y + dy) * grainY, grainX, grainY)).join('');
-const bevelPath = pixels.filter(([, , row]) => row === 0)
-  .map(([x, y]) => rect(x * grainX, y * grainY, grainX, 1)).join('');
+const tops = [];
+const runs = [];
+let cursor = 3;
+for (const [index, ch] of [...GAME_NAME.toUpperCase()].entries()) {
+  const offset = (arch[index] ?? 0) + grassHeadroom;
+  const [width, outlines, cutout] = shapes[ch];
+  const outline = parse(outlines), hole = cutout ? parse(cutout) : null;
+  const fills = (x, y) => contains(outline, x + .5, y + .5) && (!hole || !contains(hole, x + .5, y + .5));
+  for (let y = 0; y < 45; y++) {
+    for (let x = 0; x < width;) {
+      if (!fills(x, y)) { x++; continue; }
+      let end = x + 1;
+      while (end < width && fills(end, y)) end++;
+      runs.push([cursor + x, y + offset, end - x]);
+      for (let covered = x; covered < end; covered++) tops[cursor + covered] ??= y + offset;
+      x = end;
+    }
+  }
+  cursor += width + 6;
+}
+const glyphPath = (dy = 0) => runs.map(([x, y, w]) => rect(x, y + dy, w, 1)).join('');
+const bevelPath = tops.map((y, x) => rect(x, y, 1, 1)).join('');
 const cave = WORLD_LEVELS.find(({id}) => id === 'cave').levels[0];
 const floor = cave.platforms[0];
 // A strip below the walkable surface of the first Cave level, without moss.
-const patchWidth = 180, patchHeight = artHeight * grainY;
+const patchWidth = 180, patchHeight = artHeight;
 const patchTop = floor.y + 9;
 const rock = sampleLevelTerrain(cave, patchTop + patchHeight);
 const sample = (x, y) => rock(floor.start + 26 + x, patchTop + y) ?? '#9c6247';
@@ -57,8 +72,6 @@ function litRock(tone) {
 }
 
 // Grow moss only on horizontal ledges that are exposed from above.
-const tops = Array(cursor).fill(Infinity);
-for (const [x, y] of pixels) tops[x] = Math.min(tops[x], y);
 const moss = [...new Set(cave.platforms.flatMap(platform =>
   Array.from({ length: platform.end - platform.start }, (_, n) =>
     rock(platform.start + n, platform.y))))
@@ -68,19 +81,18 @@ const moss = [...new Set(cave.platforms.flatMap(platform =>
   return g > r && g > b;
 });
 const mossLayers = new Map();
-const grassHeadroom = 3;
 for (let start = 0; start < tops.length;) {
   const y = tops[start];
   let end = start + 1;
   while (end < tops.length && tops[end] === y) end++;
-  if (Number.isFinite(y) && end - start >= 3 && moss.length) {
-    for (let x = start * grainX + 1; x < end * grainX - 1; x++) {
+  if (Number.isFinite(y) && end - start >= 8 && moss.length) {
+    for (let x = start + 1; x < end - 1; x++) {
       const grain = (x * 29 + y * 71 + x * x * 7) % 17;
       if (grain > 12) continue;
       const h = grain < 2 ? 3 : grain < 7 ? 2 : 1;
       const color = moss[(x + h) % moss.length];
       mossLayers.set(color, (mossLayers.get(color) ?? '') +
-        rect(x, y * grainY - h, 1, h + 1));
+        rect(x, y - h, 1, h + 1));
     }
   }
   start = end;
@@ -90,15 +102,14 @@ export function MapWordmark() {
   // Include just enough headroom for the tallest blades at the heading inset.
   const textureId = React.useId();
   return <svg className="map-wordmark" aria-hidden="true" focusable="false"
-    shapeRendering="crispEdges" preserveAspectRatio="none"
-    viewBox={`0 ${grainY - grassHeadroom} ${cursor * grainX} ${artHeight * grainY + grassHeadroom}`}
-    style={{ aspectRatio: `${cursor} / ${(artHeight + grassHeadroom / grainY) * 1.5}` }}>
+    shapeRendering="crispEdges"
+    viewBox={`0 0 ${cursor} ${artHeight}`}>
     <defs>
       <pattern id={textureId} patternUnits="userSpaceOnUse" width={patchWidth} height={patchHeight}>
         {[...rockLayers].map(([tone, d]) => <path key={tone} fill={litRock(tone)} d={d} />)}
       </pattern>
     </defs>
-    <path d={glyphPath(1)} fill="#784c38" />
+    <path d={glyphPath(shadowDepth)} fill="#784c38" />
     <path d={glyphPath()} fill={`url(#${textureId})`} />
     <path d={bevelPath} fill="#dba578" />
     {[...mossLayers].map(([color, d]) => <path key={color} fill={color} d={d} />)}
