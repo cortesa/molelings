@@ -12,7 +12,18 @@ it('decodes the opening voice from the bundle even when a clip fails to download
   expect(decodeAudioData).toHaveBeenCalledOnce();
   const wav = decodeAudioData.mock.calls[0][0];
   expect(String.fromCharCode(...new Uint8Array(wav, 0, 4))).toBe('RIFF');
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([expect.stringMatching(/\/oh-no\.wav/)]);
+  expect(fetch.mock.calls.map(([url]) => url.split('/').at(-1)).sort())
+    .toEqual(['hatch-door.wav', 'oh-no.wav', 'splat.wav', 'ting.wav', 'yippee.wav']);
+});
+
+it('loads the whole sound pack with the default configuration', async () => {
+  const request = vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) }));
+  const buffer = { duration: .5 };
+  const decodeAudioData = vi.fn().mockResolvedValue(buffer);
+  const clips = loadMoleVoices({ decodeAudioData }, request);
+  await vi.waitFor(() => expect([...clips.keys()].sort())
+    .toEqual(['buildTick', 'fuseWarning', 'greeting', 'hatchDoor', 'impact', 'rescue']));
+  expect(decodeAudioData).toHaveBeenCalledTimes(6);
 });
 
 it('links the hatch and fuses to voices without stacking warnings', () => {

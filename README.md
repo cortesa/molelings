@@ -27,7 +27,7 @@ The first underground lesson, Turn Around, teaches blocking: turn the line back 
 - `src/game/paint.js` draws a 320×156 desktop world or a 216×192 portrait layout. Each logical pixel is drawn as 2×2 backing pixels.
 - `src/game/effort.js` defines one base speed and configurable task multipliers. Walking is ×1 and building is ×0.8; movement, brick placement and the HUD share that configuration. Falling uses independent vertical physics.
 - `src/ControlPanel.jsx` and `src/game/panelArt.js` separate accessible controls from the pixel art rendered on the second canvas.
-- `src/game/audio.js` plays an original 16-bit-style cave score (see `src/game/music/`) plus entrance, rescue, fall and loss cues. The lead and harmony stay on one clock while light percussion and bass fade in for gameplay. Web Audio starts on first interaction and can be muted. The hatch moves on Play and releases the first mole one second later. “Let’s go!” starts 150 ms before release. Timed blasts get an “Oh no!” just before the pop, and each rescue gets a synthesized boing. The two original, synthetic Amiga-style speech cues can be rebuilt with `bash scripts/export-mole-voices.sh`.
+- `src/game/audio.js` plays an original 16-bit-style cave score (see `src/game/music/`) plus entrance, rescue, fall and loss cues. The lead and harmony stay on one clock while light percussion and bass fade in for gameplay. Web Audio starts on first interaction and can be muted. The hatch moves on Play and releases the first mole one second later. “Let’s go!” starts 150 ms before release. Timed blasts get an “Oh no!” just before the pop, and each rescue gets a short celebratory cue. A missing sample falls back to the corresponding synthesized cue.
 - `src/game/useGame.js` coordinates input and React state. `frame.js` advances the simulation between renders; `roundView.js` produces the HUD snapshot.
 
 To add a skill, give it a catalog entry and register its rule in `skills/index.js`. Implement `canApply` and `apply`, and opt into hooks only as needed: `prepareAgent` starts queued work, `advance` moves an active role, `beforeCrew` runs once before movement, and the fall hooks can change fall speed or intercept a landing. Set its charges in the levels that offer it. Add a pictogram in `skillArt.js` and any in-game visuals in `skills/appearance.js`. Test the mechanic without React and then test at least one route that uses it.
@@ -56,8 +56,10 @@ Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to 
 
 The example URL is a placeholder for your deployment. Give the iframe a real height; about 520–640 CSS pixels works well in portrait and around 380 or more in landscape. Very short frames can scroll so controls are never clipped. Audio starts after the player interacts with the game. The iframe can be hosted on the lobby's origin, or the game host must allow the lobby's origin in its `Content-Security-Policy: frame-ancestors` setting and must not send a conflicting `X-Frame-Options` header. The app does not change hosting headers, expose messaging to the parent, or require access to the parent document.
 
-### Optional private sound pack
+### Sound effects
 
-For a private build, keep the cleared sample at `.private-sfx/hatch-door.wav` (ignored by Git). Build with `VITE_MOLELINGS_DOOR_EFFECT=1 npm run build` and copy the sample to `build/audio/hatch-door.wav` for that deployment only. It starts as the hatch moves; the greeting follows shortly before the first mole drops. A normal build contains no private audio: its hatch, rescue, stair and impact effects are synthesized from scratch in `src/game/gameEffects.js`.
-
-To enable all four private effects, build with `VITE_MOLELINGS_PRIVATE_SFX=1 npm run build` and copy the approved files to the otherwise empty `build/audio/`: `hatch-door.wav`, `yippee.wav` (rescue), `ting.wav` (the last three slabs), and `splat.wav` (a fatal landing). Keep these samples out of version control and public builds. Missing files leave the normal sounds in place.
+The default samples are in `src/game/samples/`. Replace the matching WAV and run
+`npm run build` normally. There are no environment variables or post-build copies.
+`lets-go.wav` is bundled inline for playback just before the first mole drops;
+the hatch, rescue (`yippee.wav`), final slabs (`ting.wav`) and fatal landing
+(`splat.wav`) are loaded as bundled assets. `oh-no.wav` plays before a timed blast.
