@@ -90,3 +90,30 @@ it.each([FLOODED_LEVELS.at(-1), FLOODED_PORTRAITS.at(-1)])('drains the dam for t
   expect(noSwim.level.result).toBe('lose');
   expect(run(def, { swim: opening.swim }).level.saved).toBe(0);
 });
+
+it.each([FLOODED_LEVELS[6], FLOODED_PORTRAITS[6]])('routes the ceiling spring across the shelf and into the drain ($width px)', def => {
+  const level = createLevel(def);
+  const [edge, lip] = def.crossing.gap;
+  const { x, y } = def.liquidInlets[0];
+  const floor = def.entrance.y;
+  const initial = pixelWater(level).initial;
+  let overhead = false, behindHatch = false, pastHatch = false, nearEdge = false, sideFall = false;
+  let drainedEarly;
+  for (let frame = 1; frame <= 600; frame++) {
+    step(level);
+    const state = pixelWater(level);
+    const wet = (px, py) => waterRuns(state)[px].some(([top, bottom]) => top <= py && py < bottom);
+    overhead ||= wet(x, y + 9);
+    behindHatch ||= wet(def.entrance.x - 4, floor - 1);
+    pastHatch ||= wet(def.entrance.x + 15, floor - 1);
+    nearEdge ||= wet(edge - 2, floor - 1);
+    sideFall ||= wet(lip, floor + 44);
+    if (frame === 400) drainedEarly = state.drained;
+  }
+  expect([overhead, behindHatch, pastHatch, nearEdge, sideFall]).toEqual(Array(5).fill(true));
+  const state = pixelWater(level);
+  expect(state.injected).toBe(150);
+  expect(state.drained - drainedEarly).toBeGreaterThan(30);
+  expect(waterRuns(state).flat().reduce((sum, [a, b]) => sum + b - a, 0))
+    .toBe(initial + state.injected - state.drained);
+});

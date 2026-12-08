@@ -15,6 +15,7 @@ import { paintLemming, SPRITE_HEIGHT } from './sprites.js';
 import { visibleRescues } from './rescue.js';
 import { paintSplashes, paintWater } from './art/flooded.js';
 import { paintRescue } from './rescueArt.js';
+import { paintLiquidFixtures } from './art/liquidFixtures.js';
 
 export const DISPLAY_SCALE = 2;
 
@@ -61,6 +62,7 @@ export function paint(ctx, level, tool, visualTick = level.tick) {
   for (const tunnel of level.tunnels) paintTunnelChips(rect, tunnel, level.tick);
   for (const shaft of level.shafts) paintDigChips(rect, shaft, level.tick);
   for (const crater of level.craters) paintBlast(rect, crater, level.tick);
+  paintLiquidFixtures(rect, level.definition);
   paintWater(rect, level, visualTick);
   if (level.definition.water) {
     paintSplashes(rect, level);

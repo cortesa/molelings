@@ -209,7 +209,7 @@ function spreadRemainder({ cells, width, height }) {
 }
 
 export function settleLiquid(state) {
-  if (state.path.length < 2) {
+  if (state.path.length < 2 || state.cells[state.path[0]] !== WATER || state.cells[state.path[1]] !== AIR) {
     state.path = startDescent(state);
     if (!state.path.length) state.path = spreadRemainder(state);
   }

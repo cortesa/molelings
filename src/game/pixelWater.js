@@ -87,7 +87,7 @@ function layout(plan, amount, width) {
 function create(level) {
   const base = template(level);
   const state = { ...base, cells: base.cells.slice(), tick: 0, min: Infinity, max: -1,
-    last: -1, revision: '0', active: false, initial: 0, injected: 0, updated: true,
+    last: -1, revision: '0', active: false, initial: 0, injected: 0, drained: 0, updated: true,
     settling: false, path: [], history: new Set(),
     sources: base.plans.map(plan => ({ ...plan, targetVolume: plan.target(0), pending: 0 })) };
   for (const key of ['before', 'arrived', 'verticalVacancy', 'fed', 'corners', 'sideVacancy', 'diagonalDeparture']) {
@@ -143,6 +143,41 @@ function feed(state, plan, tick) {
   }
 }
 
+// Exchange happens only at occupied outlet cells and empty inlet cells.
+function feedInlets(state, inlets, tick) {
+  let added = 0;
+  for (const { x, y, width, interval } of inlets ?? []) {
+    if (!tick || tick % interval) continue;
+    const start = (y + 1) * state.width + x + 1;
+    for (let dx = 0; dx < width; dx++) if (place(state, start + dx)) added++;
+  }
+  if (added) {
+    state.injected += added;
+    // A continuous feed is already scheduled to move; don't reset the
+    // stall detector every time a new particle arrives.
+    if (!state.active) wake(state);
+    state.settling = false;
+    state.path = [];
+  }
+}
+
+function drainOutlets(state, outlets) {
+  let removed = 0;
+  for (const { x, y, width } of outlets ?? []) {
+    const start = (y + 1) * state.width + x + 1;
+    for (let i = start; i < start + width; i++) {
+      if (state.cells[i] !== WATER) continue;
+      state.cells[i] = AIR;
+      removed++;
+    }
+  }
+  if (removed) {
+    state.drained += removed;
+    state.path = [];
+  }
+  return removed;
+}
+
 export function pixelWater(level) {
   if (!level.definition.pixelWater || !level.definition.water?.length) return null;
   const state = worlds.get(level) ?? create(level);
@@ -158,6 +193,7 @@ export function pixelWater(level) {
     // 30 fluid steps/s while the game remains at 60 Hz. Static pools cost
     // nothing per frame; a real opening or an inlet wakes the grid.
     const steps = level.definition.liquidSteps ?? (level.tick % 2 === 0 ? 1 : 0);
+    feedInlets(state, level.definition.liquidInlets, level.tick);
     for (let i = 0; state.active && i < steps; i++) {
       let moved = 0;
       if (!state.settling) {
@@ -170,6 +206,7 @@ export function pixelWater(level) {
       }
       if (state.settling) moved = settleLiquid(state);
       for (const { zone } of state.sources) if (zone.waterfall) moved += levelWaterfallPool(state, zone);
+      moved += drainOutlets(state, level.definition.liquidOutlets);
       state.active = moved > 0;
       state.updated ||= moved > 0;
     }

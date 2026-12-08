@@ -146,14 +146,20 @@ function turnaround(map) {
 
 function submergedLock(map) {
   const [left, right] = map.crossing.gap;
-  const x = map.platforms.find(p => p.fractured).start;
+  const plug = map.platforms.find(p => p.fractured).start;
+  const y = map.entrance.y, nozzle = Math.max(5, map.entrance.x - 17);
+  const rim = trimGround(basaltLayers(map.platforms), map.width - 9, map.width);
   return replace(map, {
     id: 'la-esclusa', seconds: 30,
-    platforms: [...trimGround(basaltLayers(map.platforms), map.width - 9, map.width),
+    liquidInlets: [{ x: nozzle, y: y - 32, width: 1, interval: 4 }],
+    liquidOutlets: [{ x: right, y: map.height - 1, width: plug + 8 - right }],
+    platforms: [...trimGround(rim, Math.max(0, nozzle - 3), left),
+      ...profile(nozzle - 3, left, y, [[nozzle - 3, nozzle + 4, -1]])
+        .map(layer => ({ ...layer, continuous: true })),
       ...bed(left, right, map.entrance.y + 41),
       ...rock(profile(map.width - 9, map.width, map.exit.y - 12, [[map.width - 6, map.width - 3, -2]]))],
-    water: [tidal(left, right, map.entrance.y + 34, map.entrance.y - 2, 195, 13),
-      tidal(x + 13, map.width - 9, map.exit.y - 1, map.exit.y - 9, 940, 24)],
+    water: [reservoir(left, right, y + 34),
+      tidal(plug + 13, map.width - 9, map.exit.y - 1, map.exit.y - 9, 940, 24)],
   });
 }
 
