@@ -123,3 +123,27 @@ it('uses crystal colors without moving the fixed hinges or the rescue opening', 
   expect(closed.pixels.get(`${exit.x + 2},${exit.y - 7}`)).not.toBe(open.pixels.get(`${exit.x + 2},${exit.y - 7}`));
   expect(open.pixels.get(`${exit.x + 2},${exit.y - 7}`)).toBe('#102734');
 });
+
+it.each([false, true])('animates only the two crystal sconces while the portal stays still (compact=%s)', compact => {
+  const spawn = { x: 45, y: 134 }, exit = { x: 175, y: 160, compact };
+  function draw(tick) {
+    const pixels = new Map();
+    paintPortals((color, x, y, w, h) => {
+      for (let row = y; row < y + h; row++) for (let col = x; col < x + w; col++) pixels.set(`${col},${row}`, color);
+    }, tick, spawn, exit, { world: 'crystal' });
+    return pixels;
+  }
+  const center = exit.x + 2, start = draw(0), sides = new Set();
+  for (let tick = 7; tick < 78; tick += 7) {
+    const next = draw(tick);
+    for (const key of new Set([...start.keys(), ...next.keys()])) {
+      if (start.get(key) === next.get(key)) continue;
+      const column = Number(key.split(',')[0]);
+      const offset = Math.abs(column - center);
+      expect(offset).toBeGreaterThanOrEqual(16);
+      expect(offset).toBeLessThanOrEqual(22);
+      sides.add(Math.sign(column - center));
+    }
+  }
+  expect(sides).toEqual(new Set([-1, 1]));
+});
