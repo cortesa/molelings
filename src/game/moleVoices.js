@@ -1,17 +1,15 @@
 import letsGo from './samples/lets-go.wav?inline';
 import ohNo from './samples/oh-no.wav?url';
 
-const clips = { greeting: letsGo, fuseWarning: ohNo };
-const privatePack = import.meta.env.VITE_MOLELINGS_PRIVATE_SFX === '1';
-const privateAudio = import.meta.env.BASE_URL + 'audio/';
-if (privatePack || import.meta.env.VITE_MOLELINGS_DOOR_EFFECT === '1') {
-  clips.hatchDoor = privateAudio + 'hatch-door.wav';
-}
-if (privatePack) Object.assign(clips, {
-  rescue: privateAudio + 'yippee.wav',
-  buildTick: privateAudio + 'ting.wav',
-  impact: privateAudio + 'splat.wav',
-});
+import hatchDoor from './samples/hatch-door.wav?url';
+import yippee from './samples/yippee.wav?url';
+import ting from './samples/ting.wav?url';
+import splat from './samples/splat.wav?url';
+
+const clips = {
+  greeting: letsGo, fuseWarning: ohNo, hatchDoor,
+  rescue: yippee, buildTick: ting, impact: splat,
+};
 
 const SPEECH = new Set(['greeting', 'fuseWarning']);
 const gains = { hatchDoor: .43, greeting: 1.30, fuseWarning: .45, rescue: .50, buildTick: .44, impact: .55 };
