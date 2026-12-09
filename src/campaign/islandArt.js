@@ -17,6 +17,7 @@ export const islandPortal = world => ({ ...(worlds[world] ?? worlds.cave).exit, 
 const bottomProfile = [42, 44, 44, 49, 48, 53, 56, 55, 60, 59, 64, 63, 67, 68,
   65, 64, 65, 60, 61, 58, 54, 55, 50, 47, 48, 43, 42, 40];
 const left = 5, right = 101;
+export const ISLAND_LEFT_EDGE = left;
 const bottomAt = x => bottomProfile[Math.floor((x - left) * bottomProfile.length / (right - left))];
 
 function layerFor(world) {

@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { ISLAND_WIDTH, ISLAND_HEIGHT, paintWorldIslandTerrain, paintWorldIslandFeatures } from './islandArt.js';
 import { MAP_ISLAND_TAIL, paintMapIslandAmbience, waterfallLanding } from './mapIslandAmbience.js';
-import { createJourneyRoute, floodedStairOffset, JOURNEY_LEAD_MS, journeySoundtrack, paintJourney, playJourneyCues } from './mapJourney.js';
+import { caveDropOffset, createJourneyRoute, floodedStairOffset, JOURNEY_LEAD_MS, journeySoundtrack, paintJourney, playJourneyCues } from './mapJourney.js';
 import { paintIslandTrails, paintStarfield } from './mapSceneArt.js';
 
 export function MapScene({ journey, onJourneyCue }) {
@@ -64,18 +64,25 @@ export function MapScene({ journey, onJourneyCue }) {
     };
 
     const measure = () => {
+      const cave = host.querySelector('[data-map-tile=cave]');
       const crystal = host.querySelector('[data-map-tile=crystal]');
       const flooded = host.querySelector('[data-map-tile=flooded]');
-      if (crystal && flooded) {
-        const rect = element => {
-          const { left: x, top: y, width: w, height: h } = element.getBoundingClientRect();
-          return { x, y, w, h, id: element.dataset.mapTile };
-        };
-        const target = rect(flooded), source = rect(crystal);
-        const old = parseFloat(window.getComputedStyle(flooded.parentElement).top) || 0;
-        const shift = Math.round(old + floodedStairOffset(source, target));
-        if (source.w && target.w && Math.abs(shift - old) >= .5) {
-          host.style.setProperty('--flooded-shift', `${shift}px`);
+      const rect = element => {
+        const { left: x, top: y, width: w, height: h } = element.getBoundingClientRect();
+        return { x, y, w, h, id: element.dataset.mapTile };
+      };
+      const shiftTile = (el, property, axis, offset) => {
+        const old = parseFloat(window.getComputedStyle(el.parentElement)[axis]) || 0;
+        const shift = Math.round(old + offset);
+        if (Math.abs(shift - old) >= .5) host.style.setProperty(property, `${shift}px`);
+      };
+      if (crystal) {
+        const source = rect(crystal);
+        if (source.w && cave?.getBoundingClientRect().width) {
+          shiftTile(cave, '--cave-shift', 'left', caveDropOffset(rect(cave), source));
+        }
+        if (source.w && flooded?.getBoundingClientRect().width) {
+          shiftTile(flooded, '--flooded-shift', 'top', floodedStairOffset(source, rect(flooded)));
         }
       }
       const top = host.getBoundingClientRect();

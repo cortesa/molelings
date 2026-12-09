@@ -1,6 +1,6 @@
 // Map-only lake overflow. Portal lighting is painted by the shared exit renderer.
 import { ISLAND_WIDTH, ISLAND_HEIGHT } from './islandArt.js';
-import { MAP_LAKE, paintMapLake } from './mapOverflowLake.js';
+import { MAP_WATERFALL_LIP, paintMapLake } from './mapOverflowLake.js';
 export const MAP_ISLAND_TAIL = 45;
 export function waterfallLanding(tile, progress) {
   const scaleX = ISLAND_WIDTH / tile.width, scaleY = ISLAND_HEIGHT / tile.height;
@@ -15,8 +15,7 @@ export function waterfallLanding(tile, progress) {
 
 function waterfall(rect, tick, landing = { left: 9, x: 13, y: 73, bottom: 83 }) {
   const flow = Math.floor(tick / 2);
-  const {left: bank, surface} = MAP_LAKE;
-  const lip = bank - 1;
+  const { x: lip, y: surface } = MAP_WATERFALL_LIP;
   const {left, x: hit, y: edge, bottom} = landing;
   // Continue the lake's surface over its left bank; there is no separate nozzle.
   rect('#99dbc1', lip, surface, 1, 1);
