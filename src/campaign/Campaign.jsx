@@ -1,7 +1,7 @@
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import App, { embedFromSearch } from '../App.jsx';
 import { createGameAudio, readSoundPreference, saveSoundPreference } from '../game/audio.js';
-import { LEVELS } from '../game/levels.js';
+import { LEVELS, WORLD_LEVELS } from '../game/levels.js';
 import { localeFromSettings } from '../i18n/index.js';
 import { readCampaign, saveCampaign, worldProgress, clearLevel } from './progress.js';
 import { WorldMap } from './WorldMap.jsx';
@@ -38,9 +38,14 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
   const [playing, setPlaying] = useState(null);
   const [unlock, setUnlock] = useState(null);
   const [transition, setTransition] = useState(null);
+  const [rehearsalWorld, setRehearsalWorld] = useState(null);
   const { phase, run: fade } = useSceneFade();
-  const [highlighted, setHighlighted] = useState(null);
   const worlds = worldProgress(completed);
+  const mapWorlds = rehearsalWorld
+    ? worldProgress(new Set([...completed, ...WORLD_LEVELS
+      .slice(0, WORLD_LEVELS.findIndex(world => world.id === rehearsalWorld) + 1)
+      .flatMap(world => world.levels.map(level => level.id))]))
+    : worlds;
 
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   const changeLanguage = useCallback(next => {
@@ -65,17 +70,7 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
     progressRef.current = empty;
     setCompleted(empty);
     setUnlock(null);
-    setHighlighted(null);
     saveCampaign(empty, storage);
-  }
-
-  function enter(id) {
-    const world = worlds.find(entry => entry.id === id);
-    if (!world?.unlocked) return;
-    fade(() => {
-      setHighlighted(null);
-      setPlaying({ world: id, level: world.levels[0].id });
-    }, { start: () => startMusic(id) });
   }
 
   const startMusic = useCallback((world, onRunning) => {
@@ -85,6 +80,20 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
     controller.setAudible(!document.hidden);
     controller.unlock(onRunning);
   }, [controller]);
+
+  const enterWorld = useCallback((id, practice = false) => {
+    const world = WORLD_LEVELS.find(entry => entry.id === id);
+    if (!world) return;
+    fade(() => {
+      setTransition(null);
+      setRehearsalWorld(null);
+      setPlaying({ world: id, level: world.levels[0].id, practice });
+    }, { start: () => startMusic(id) });
+  }, [fade, startMusic]);
+
+  function enter(id) {
+    if (worlds.some(world => world.id === id && world.unlocked)) enterWorld(id);
+  }
 
   function toggleMapSound() {
     const next = !mapSound;
@@ -101,46 +110,54 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
     startMusic('map', () => { if (readSoundPreference()) setMapSound(true); });
   }, [startMusic]);
 
+  const onPracticeWin = useCallback(id => {
+    const index = WORLD_LEVELS.findIndex(world => world.levels.at(-1)?.id === id);
+    if (index >= 0 && WORLD_LEVELS[index + 1]) setUnlock(WORLD_LEVELS[index + 1].id);
+  }, []);
+
   const goToMap = useCallback(() => {
-    const journey = unlock && playing && !playing.practice ? { from: playing.world, to: unlock } : null;
+    const journey = unlock && playing
+      ? { from: playing.world, to: unlock, practice: Boolean(playing.practice) }
+      : null;
     fade(() => {
       setPlaying(null);
-      if (journey) setUnlock(null);
+      setUnlock(null);
+      if (journey?.practice) setRehearsalWorld(journey.from);
     }, { start: playMap, finish: () => { if (journey) setTransition(journey); } });
   }, [fade, playMap, playing, unlock]);
 
   useEffect(() => {
-    // When the final win unlocks another world, the journey starts without
-    // requiring an extra button press. Practice wins never unlock a world.
-    if (unlock && playing && !playing.practice) goToMap();
+    // Both paths use the real journey; only live wins change the save.
+    if (unlock && playing) goToMap();
   }, [goToMap, playing, unlock]);
 
   function previewLevel(id) {
     const level = LEVELS.find(candidate => candidate.id === id);
     if (!level) return;
     startMusic(level.world);
+    setUnlock(null);
+    setRehearsalWorld(null);
     setTransition(null);
     setPlaying({ world: level.world, level: id, practice: true });
   }
 
   function previewTransition(from, to) {
-    fade(() => { setPlaying(null); setTransition(null); }, {
+    fade(() => { setPlaying(null); setUnlock(null); setRehearsalWorld(null); setTransition(null); }, {
       start: playMap, finish: () => setTransition({ from, to, practice: true }),
     });
   }
 
   const journeyCue = useCallback(event => controller.cue?.(event, 0), [controller]);
   const endTransition = useCallback(journey => {
-    if (!journey.practice) setHighlighted(journey.to);
-    setTransition(null);
-  }, []);
+    enterWorld(journey.to, Boolean(journey.practice));
+  }, [enterWorld]);
   return <>
     {playing ? <App key={`${playing.practice ? 'test' : 'campaign'}:${playing.level}`}
         embed={embed} initialLocale={locale} onLanguage={changeLanguage} audio={controller}
-        campaign={{ world: playing.world, initialLevel: playing.level, onWin: playing.practice ? undefined : onWin,
-          goToMap, unlock: playing.practice ? null : unlock, practice: playing.practice }} />
-      : <WorldMap worlds={worlds} locale={locale} onLanguage={changeLanguage}
-        onEnter={enter} highlighted={highlighted} embed={embed} sound={mapSound} onToggleSound={toggleMapSound}
+        campaign={{ world: playing.world, initialLevel: playing.level, onWin: playing.practice ? onPracticeWin : onWin,
+          goToMap, unlock, practice: playing.practice }} />
+      : <WorldMap worlds={mapWorlds} locale={locale} onLanguage={changeLanguage}
+        onEnter={enter} embed={embed} sound={mapSound} onToggleSound={toggleMapSound}
         canReset={completed.size > 0} onReset={resetProgress} journey={transition} onJourneyDone={endTransition} onJourneyCue={journeyCue} />}
     {PreviewTools && <Suspense fallback={null}><PreviewTools locale={locale}
       onLevel={previewLevel} onTransition={previewTransition} /></Suspense>}

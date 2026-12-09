@@ -44,6 +44,8 @@ it('opens and persists a new portal with one skippable transition', async () => 
     await click(el.querySelector('button'));
     expect(el.querySelector('.map-journey-caption strong').textContent).toBe('Cristal');
     await click(el.querySelector('.transition-skip'));
+    expect(el.querySelector('output').textContent).toBe(crystal.levels[0].id);
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Map'));
     expect(button('cave').querySelector('progress').value).toBe(cave.levels.length);
     expect(button('crystal').disabled).toBe(false);
     expect(button('flooded').disabled).toBe(true);
@@ -98,6 +100,8 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
     await click(el.querySelector('[data-preview] button:nth-child(2)'));
     expect(el.querySelector('.map-journey-caption strong').textContent).toBe('Inundado');
     await click(el.querySelector('.transition-skip'));
+    expect(el.querySelector('output').textContent).toBe(flooded.levels[0].id);
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Map'));
     expect(el.querySelector('[data-world=flooded].map-island').disabled).toBe(true);
   } finally {
     await act(async () => root.unmount());
@@ -215,12 +219,12 @@ it('re-enters a visited world at level one without clearing its recorded progres
   }
 });
 
-it('fades out and in before the world-map journey, then leaves the new portal usable', async () => {
+it('fades out and in before the world-map journey, then fades into the first level of the new world', async () => {
   vi.useFakeTimers();
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const el = document.createElement('div'), root = createRoot(el);
-  const cave = WORLD_LEVELS[0];
+  const [cave, crystal] = WORLD_LEVELS;
   const store = new Map([[SAVE_KEY, JSON.stringify(cave.levels.slice(1).map(l => l.id))]]);
   const storage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
   const time = async ms => act(async () => vi.advanceTimersByTime(ms));
@@ -248,8 +252,73 @@ it('fades out and in before the world-map journey, then leaves the new portal us
     await time(JOURNEY_LEAD_MS + journeyDuration('cave', 'crystal') - 1);
     expect(journey()).toBe('cave-crystal');
     await time(1);
+    expect(fade()).toBe('out');
+    expect(journey()).toBe('cave-crystal');
+    await time(FADE_HALF_MS);
+    expect(fade()).toBe('in');
+    expect(el.querySelector('output').textContent).toBe(crystal.levels[0].id);
+    await time(FADE_HALF_MS);
+    expect(fade()).toBeUndefined();
+  } finally {
+    await act(async () => root.unmount());
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
+it.each([0, 1])('rehearses the final win of world %i through the real fade and journey without saving', async index => {
+  vi.useFakeTimers();
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const el = document.createElement('div'), root = createRoot(el);
+  const from = WORLD_LEVELS[index], to = WORLD_LEVELS[index + 1];
+  const saved = [WORLD_LEVELS[0].levels[0].id];
+  const storage = { getItem: key => key === SAVE_KEY ? JSON.stringify(saved) : null, setItem: vi.fn() };
+  const time = async ms => act(async () => vi.advanceTimersByTime(ms));
+  const click = async target => act(async () => target.click());
+  const world = id => el.querySelector(`.map-island[data-world="${id}"]`);
+  const journey = () => el.querySelector('.world-map')?.dataset.journey;
+  const tool = ({ onLevel }) => <button data-test-final onClick={() => onLevel(from.levels.at(-1).id)}>Practice finale</button>;
+  try {
+    await act(async () => root.render(<Campaign initialLocale="es" storage={storage} PreviewTools={tool} />));
+    const realCount = world(from.id).querySelector('progress').value;
+    // Leaving the level without winning is only a return to the map.
+    await click(el.querySelector('[data-test-final]'));
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Map'));
+    await time(FADE_HALF_MS);
+    await time(FADE_HALF_MS);
     expect(journey()).toBeUndefined();
-    expect(el.querySelector('[data-world=crystal].map-island').disabled).toBe(false);
+    expect(world(from.id).querySelector('progress').value).toBe(realCount);
+
+    await click(el.querySelector('[data-test-final]'));
+    expect(el.querySelector('output').textContent).toBe(from.levels.at(-1).id);
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Finish'));
+    expect(el.querySelector('.scene-fade').dataset.phase).toBe('out');
+    await time(FADE_HALF_MS);
+    expect(el.querySelector('.scene-fade').dataset.phase).toBe('in');
+    expect(journey()).toBeUndefined();
+    expect(world(from.id).querySelector('progress').value).toBe(from.levels.length);
+    await time(FADE_HALF_MS);
+    expect(journey()).toBe(from.id + '-' + to.id);
+    expect(world(to.id).querySelector('[data-map-tile]').dataset.locked).toBe('false');
+    if (index === 0) await click(el.querySelector('.transition-skip'));
+    else await time(JOURNEY_LEAD_MS + journeyDuration(from.id, to.id));
+    expect(el.querySelector('.scene-fade').dataset.phase).toBe('out');
+    await time(FADE_HALF_MS);
+    expect(el.querySelector('.scene-fade').dataset.phase).toBe('in');
+    expect(el.querySelector('output').textContent).toBe(to.levels[0].id);
+    await time(FADE_HALF_MS);
+    // The automatically entered level is still a practice run.
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Finish'));
+    expect(storage.setItem).not.toHaveBeenCalled();
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Map'));
+    await time(FADE_HALF_MS);
+    await time(FADE_HALF_MS);
+    expect(journey()).toBeUndefined();
+    expect(world(to.id).disabled).toBe(true);
+    expect(world(from.id).querySelector('progress').value).toBe(realCount);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect([...readCampaign(storage)]).toEqual(saved);
   } finally {
     await act(async () => root.unmount());
     vi.useRealTimers();
