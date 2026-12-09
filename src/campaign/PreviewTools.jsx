@@ -16,7 +16,7 @@ export default function PreviewTools({ locale, onLevel, onTransition }) {
       onClick={() => setOpen(!open)}>{isEs ? 'Pruebas' : 'Test tools'}</button>
     <aside id="preview-drawer" className="preview-drawer" aria-label={panel} hidden={!open}>
       <div className="preview-title"><h2>{panel}</h2><button type="button" aria-label={isEs ? 'Cerrar' : 'Close'} onClick={() => setOpen(false)}>×</button></div>
-      <p>{isEs ? 'Los saltos y las cinemáticas de prueba no cambian tu partida.' : 'Level jumps and transition previews do not affect your save.'}</p>
+      <p>{isEs ? 'Supera el último nivel de un mundo para probar la transición completa sin cambiar tu partida.' : 'Beat the final level of a world to try the full transition without affecting your save.'}</p>
       <label>{isEs ? 'Seleccionar nivel de prueba' : 'Select test level'}
         <select value={level} onChange={event => setLevel(event.target.value)}>
           {WORLD_LEVELS.map(world => <optgroup label={names[world.id]} key={world.id}>

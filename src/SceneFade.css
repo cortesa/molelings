@@ -1,0 +1,11 @@
+.scene-fade {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  background: #100a1b;
+  pointer-events: auto;
+}
+.scene-fade[data-phase="out"] { animation: scene-to-dark var(--fade-half) ease-in both; }
+.scene-fade[data-phase="in"] { animation: scene-from-dark var(--fade-half) ease-out both; }
+@keyframes scene-to-dark { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scene-from-dark { from { opacity: 1; } to { opacity: 0; } }

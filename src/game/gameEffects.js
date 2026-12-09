@@ -24,6 +24,11 @@ const EFFECTS = {
     ['sine', 90, 90, .006, .075, .139],
     ['sine', 101, 100, .009, .042, .061],
   ],
+  // Quieter map effects: let the voice and the music stay in front.
+  mapSlab: [['triangle', 65, 53, 0, .035, .09], ['sine', 91, 85, .007, .045, .06]],
+  mapJump: [['triangle', 62, 77, 0, .095, .127], ['sine', 74, 81, .052, .08, .069]],
+  mapUmbrella: [['triangle', 61, 75, 0, .066, .10], ['sine', 83, 91, .04, .115, .063]],
+  mapLand: [['triangle', 54, 41, 0, .071, .12], ['sine', 68, 51, .01, .06, .066]],
   // Two low, differently pitched strikes give the fatal landing weight.
   impact: [
     ['triangle', 56, 35, 0, .069, .208],

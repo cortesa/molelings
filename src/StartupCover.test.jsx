@@ -1,6 +1,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { it, expect, vi } from 'vitest';
+import { FADE_HALF_MS } from './SceneFade.jsx';
 import { StartupCover, STARTUP_COVER_MS } from './StartupCover.jsx';
 
 it.each([['es', 'Cargando…', 'Jugar'], ['en', 'Loading…', 'Play']])(
@@ -22,7 +23,13 @@ it.each([['es', 'Cargando…', 'Jugar'], ['en', 'Loading…', 'Play']])(
       expect(onStart).not.toHaveBeenCalled();
       await act(async () => el.querySelector('button').click());
       expect(onStart).toHaveBeenCalledOnce();
+      expect(el.querySelector('.scene-fade').dataset.phase).toBe('out');
+      expect(el.querySelector('img')).not.toBeNull();
+      await act(async () => vi.advanceTimersByTime(FADE_HALF_MS));
+      expect(el.querySelector('.scene-fade').dataset.phase).toBe('in');
       expect(el.querySelector('img')).toBeNull();
+      await act(async () => vi.advanceTimersByTime(FADE_HALF_MS));
+      expect(el.querySelector('.scene-fade')).toBeNull();
       expect(el.querySelector('button')?.textContent).toBe('Portal');
       await act(async () => render('Next level'));
       expect(el.querySelector('picture')).toBeNull();

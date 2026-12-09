@@ -32,11 +32,9 @@ export function clearLevel(completed, id) {
   const before = worldProgress(completed);
   const world = before.find(entry => entry.levels.some(level => level.id === id));
   if (!world?.unlocked || completed.has(id)) return { completed };
+  const index = world.levels.findIndex(level => level.id === id);
+  if (world.levels.slice(0, index).some(level => !completed.has(level.id))) return { completed };
   const next = new Set(completed).add(id);
   const unlock = worldProgress(next).find((entry, i) => entry.unlocked && !before[i].unlocked)?.id;
   return { completed: next, unlock };
-}
-
-export function resumeAt(world, completed) {
-  return (world.levels.find(level => !completed.has(level.id)) ?? world.levels[0]).id;
 }
