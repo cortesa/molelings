@@ -90,7 +90,7 @@ it('keeps the common theme audible and fades layers without restarting the phras
     expect(rest.gain.setTargetAtTime).toHaveBeenLastCalledWith(CAVE_MIX.rest, .20, CAVE_MIX.fade);
     audio.unlock();
     expect(starts).toBe(1);
-    for (const [cue, voices] of [['spawn', 0], ['hatch', 5], ['fuseWarning', 2], ['rescue', 3], ['buildTick', 3], ['impact', 3], ['fall', 1], ['lost', 2], ['blast', 2]]) {
+    for (const [cue, voices] of [['spawn', 0], ['hatch', 5], ['fuseWarning', 2], ['rescue', 3], ['buildTick', 3], ['impact', 3], ['fall', 1], ['mapSlab', 2], ['mapJump', 2], ['mapUmbrella', 2], ['mapLand', 2], ['lost', 2], ['blast', 2]]) {
       const count = oscillators.length;
       audio.cue(cue);
       expect(oscillators.length - count).toBe(voices);

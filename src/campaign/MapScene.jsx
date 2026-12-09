@@ -1,12 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { ISLAND_WIDTH, ISLAND_HEIGHT, paintWorldIslandTerrain, paintWorldIslandFeatures } from './islandArt.js';
 import { MAP_ISLAND_TAIL, paintMapIslandAmbience, waterfallLanding } from './mapIslandAmbience.js';
-import { createJourneyRoute, JOURNEY_LEAD_MS, paintJourney } from './mapJourney.js';
+import { createJourneyRoute, floodedStairOffset, JOURNEY_LEAD_MS, journeySoundtrack, paintJourney, playJourneyCues } from './mapJourney.js';
 import { paintIslandTrails, paintStarfield } from './mapSceneArt.js';
 
-export function MapScene({ journey }) {
+export function MapScene({ journey, onJourneyCue }) {
   const canvas = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!globalThis.CanvasRenderingContext2D) return;
     const surface = canvas.current;
     const host = surface.parentElement;
@@ -25,7 +25,7 @@ export function MapScene({ journey }) {
     };
     const effectRect = paintRect(frameCtx);
     const tiles = () => [...host.querySelectorAll('[data-map-tile]')];
-    let islands = [], route, animation, previous = -Infinity;
+    let islands = [], route, soundtrack = [], animation, previous = -Infinity, lastCue = -1;
     const journeyStart = performance.now();
 
     const draw = time => {
@@ -55,12 +55,29 @@ export function MapScene({ journey }) {
       }
       ctx.globalAlpha = 1;
       if (route && !media?.matches && time - journeyStart >= JOURNEY_LEAD_MS) {
-        const phase = paintJourney(paintRect(ctx), route, time - journeyStart - JOURNEY_LEAD_MS);
+        const elapsed = time - journeyStart - JOURNEY_LEAD_MS;
+        const phase = paintJourney(paintRect(ctx), route, elapsed);
         if (surface.dataset.journeyPhase !== phase) surface.dataset.journeyPhase = phase;
+        if (!document.hidden) playJourneyCues(soundtrack, lastCue, elapsed, onJourneyCue);
+        lastCue = elapsed;
       }
     };
 
     const measure = () => {
+      const crystal = host.querySelector('[data-map-tile=crystal]');
+      const flooded = host.querySelector('[data-map-tile=flooded]');
+      if (crystal && flooded) {
+        const rect = element => {
+          const { left: x, top: y, width: w, height: h } = element.getBoundingClientRect();
+          return { x, y, w, h, id: element.dataset.mapTile };
+        };
+        const target = rect(flooded), source = rect(crystal);
+        const old = parseFloat(window.getComputedStyle(flooded.parentElement).top) || 0;
+        const shift = Math.round(old + floodedStairOffset(source, target));
+        if (source.w && target.w && Math.abs(shift - old) >= .5) {
+          host.style.setProperty('--flooded-shift', `${shift}px`);
+        }
+      }
       const top = host.getBoundingClientRect();
       let height = host.clientHeight;
       islands = tiles().map(el => {
@@ -74,6 +91,7 @@ export function MapScene({ journey }) {
           w: Math.round(r.width / 2), h: Math.round(r.height / 2) };
       });
       route = journey && createJourneyRoute(islands, journey.from, journey.to);
+      soundtrack = route ? journeySoundtrack(route) : [];
       surface.style.height = `${height}px`;
       surface.width = Math.max(1, Math.ceil(host.clientWidth / 2));
       surface.height = Math.max(1, Math.ceil(height / 2));
@@ -112,6 +130,6 @@ export function MapScene({ journey }) {
       window.removeEventListener('resize', measure);
       media?.removeEventListener?.('change', syncMotion);
     };
-  }, [journey]);
+  }, [journey, onJourneyCue]);
   return <canvas ref={canvas} className="map-scene" aria-hidden="true" />;
 }

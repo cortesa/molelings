@@ -129,6 +129,7 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
     });
   }
 
+  const journeyCue = useCallback(event => controller.cue?.(event, 0), [controller]);
   const endTransition = useCallback(journey => {
     if (!journey.practice) setHighlighted(journey.to);
     setTransition(null);
@@ -140,7 +141,7 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
           goToMap, unlock: playing.practice ? null : unlock, practice: playing.practice }} />
       : <WorldMap worlds={worlds} locale={locale} onLanguage={changeLanguage}
         onEnter={enter} highlighted={highlighted} embed={embed} sound={mapSound} onToggleSound={toggleMapSound}
-        canReset={completed.size > 0} onReset={resetProgress} journey={transition} onJourneyDone={endTransition} />}
+        canReset={completed.size > 0} onReset={resetProgress} journey={transition} onJourneyDone={endTransition} onJourneyCue={journeyCue} />}
     {PreviewTools && <Suspense fallback={null}><PreviewTools locale={locale}
       onLevel={previewLevel} onTransition={previewTransition} /></Suspense>}
     <SceneFade phase={phase} />

@@ -77,7 +77,7 @@ function MapSettings({ frame, locale, onLanguage, sound, onToggleSound, canReset
   </div>;
 }
 
-export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, embed, sound, onToggleSound, canReset, onReset, journey, onJourneyDone }) {
+export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, embed, sound, onToggleSound, canReset, onReset, journey, onJourneyDone, onJourneyCue }) {
   const t = labels[locale], names = copy[locale].worlds;
   const title = useRef(null), frame = useRef(null), skip = useRef(null);
   useEffect(() => { title.current.focus({ preventScroll: true }); }, []);
@@ -91,7 +91,7 @@ export function WorldMap({ worlds, locale, onEnter, onLanguage, highlighted, emb
 
   return <main ref={frame} className="world-map" lang={locale} data-embedded={embed || undefined}
     data-journey={journey ? journey.from + '-' + journey.to : undefined}>
-    <MapScene journey={journey} />
+    <MapScene journey={journey} onJourneyCue={onJourneyCue} />
     {journey
       ? <button className="transition-skip map-journey-skip" type="button" ref={skip}
         onClick={() => onJourneyDone(journey)}>{t.skip}</button>
