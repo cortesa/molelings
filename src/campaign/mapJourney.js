@@ -9,7 +9,9 @@ import { MAP_WATERFALL_LIP } from './mapOverflowLake.js';
 export const JOURNEY_LEAD_MS = 300;
 
 const EMERGE_MS = 560, LEAVE_MS = 720, BUILD_MS = 5100;
-const DROP_MS = 1450, ARRIVE_MS = 700, ENTER_MS = 570, HOLD_MS = 220;
+const DROP_MS = 1450, ARRIVE_MS = 700, HOLD_MS = 220;
+const TICKS_PER_MS = .06;
+const ENTER_MS = RESCUE_TICKS / TICKS_PER_MS;
 const fraction = (value, limit) => Math.min(1, Math.max(0, value / limit));
 const mix = (a, b, t) => a + (b - a) * t;
 const line = (a, b, t) => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) });
@@ -47,10 +49,11 @@ export function createJourneyRoute(islands, from, to) {
   const dir = from === 'cave' ? -1 : 1;
   const builds = buildsBetween(from, to);
   const exitStart = ground(source, (exitOpening(islandPortal(from)).x + dir * 15) / ISLAND_WIDTH);
-  const targetCenter = exitOpening(islandPortal(to)).x;
+  const targetExit = islandPortal(to);
   const edge = ground(source, builds ? CRYSTAL_EDGE : CAVE_DROP_X);
   const arrivalDir = builds ? 1 : -1;
-  const entryStart = ground(target, (targetCenter - arrivalDir * 15) / ISLAND_WIDTH);
+  // Stop walking at the same coordinate that triggers rescue in a level.
+  const entryStart = ground(target, targetExit.x / ISLAND_WIDTH);
   const landing = builds ? waterfallLip(target) : { ...ground(target, CRYSTAL_DROP_X), x: edge.x };
   const scale = source.w / ISLAND_WIDTH;
   const span = Math.max(2, landing.x - edge.x);
@@ -109,7 +112,7 @@ export function sampleJourney(route, time) {
     return { x: edge.x, y, phase: open ? 'umbrella' : 'fall', dir, built: count };
   }
   if (!builds) time -= DROP_MS;
-  if (time < ARRIVE_MS) return { ...line(landing, entryStart, fraction(time, ARRIVE_MS)), phase: 'walk', dir: arrivalDir, built: count };
+  if (time < ARRIVE_MS) return { ...line(landing, entryStart, fraction(time, ARRIVE_MS)), phase: 'walk', dir: arrivalDir, arriving: true, built: count };
   time -= ARRIVE_MS;
   if (time < ENTER_MS) return { phase: 'enter', progress: fraction(time, ENTER_MS), built: count };
   return { phase: 'done', built: count };
@@ -158,7 +161,7 @@ function tileRect(rect, tile) {
 
 export function paintJourney(rect, route, time) {
   const pose = sampleJourney(route, time);
-  const { edge, dir, run, scale } = route;
+  const { edge, dir, run } = route;
   for (let i = 0; i < pose.built; i++) {
     const x = Math.round(edge.x + i * run), y = Math.round(slabHeight(route, i + 1));
     const overlapWidth = Math.max(2, Math.ceil(run * 2));
@@ -169,21 +172,21 @@ export function paintJourney(rect, route, time) {
     // Last slab in each set is distinguishable without creating a gap.
     if ((i + 1) % MAX_BRICKS === 0) rect('#d5d9de', x, y, 1, 1);
   }
-  const tick = Math.floor(time * .06);
+  const tick = Math.floor(time * TICKS_PER_MS);
   if (pose.phase === 'done') return pose.phase;
   if (pose.phase === 'emerge' || pose.phase === 'enter') {
     const entering = pose.phase === 'enter';
     const tile = entering ? route.target : route.source;
     const exit = islandPortal(tile.id);
     const facing = entering ? route.arrivalDir : dir;
-    const side = entering ? -facing : facing;
+    const x = entering ? exit.x : exitOpening(exit).x + facing * 15;
     const age = Math.min(RESCUE_TICKS - .01, (entering ? pose.progress : 1 - pose.progress) * RESCUE_TICKS);
-    paintRescue(tileRect(rect, tile), { x: exitOpening(exit).x + side * 15, y: exit.y,
+    paintRescue(tileRect(rect, tile), { x, y: exit.y,
       dir: facing, id: 0, tick: tick - age }, exit, tick);
     return pose.phase;
   }
-  const draw = tileRect(rect, { x: pose.x, y: pose.y,
-    w: scale * ISLAND_WIDTH, h: scale * ISLAND_HEIGHT });
+  const size = pose.arriving ? route.target : route.source;
+  const draw = tileRect(rect, { ...size, x: pose.x, y: pose.y });
   const role = pose.phase === 'build' ? 'build' : pose.phase === 'walk' ? 'walk' : 'fall';
   paintLemming(draw, { x: 0, y: 0, dir: pose.dir, id: 0, role }, tick, (time % 300) / 300);
   if (pose.phase === 'umbrella') paintUmbrella(draw, 1, -SPRITE_HEIGHT - 4);

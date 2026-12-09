@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
 import { caveDropOffset, createJourneyRoute, floodedStairOffset, journeyDuration, JOURNEY_LEAD_MS, journeySoundtrack, paintJourney, playJourneyCues, sampleJourney, slabHeight } from './mapJourney.js';
-import { ISLAND_LEFT_EDGE, ISLAND_WIDTH, ISLAND_HEIGHT } from './islandArt.js';
+import { islandPortal, ISLAND_LEFT_EDGE, ISLAND_WIDTH, ISLAND_HEIGHT } from './islandArt.js';
 import { MAP_WATERFALL_LIP } from './mapOverflowLake.js';
+import { paintRescue } from '../game/rescueArt.js';
+import { RESCUE_TICKS } from '../game/rescue.js';
 import { MAX_BRICKS, STAIR_RISE, STAIR_RUN } from '../game/terrain.js';
 
 const layouts = [
@@ -93,3 +95,29 @@ it('does not repeat a cue or play a stale batch when animation resumes', () => {
   playJourneyCues(cues, first + 70, journeyDuration(route.from, route.to) + 600, sound => played.push(sound));
   expect(played).toEqual(['rescue']);
 });
+
+it.each([['cave', 'crystal'], ['crystal', 'flooded']])(
+  'walks to the %s → %s portal before playing the level’s exact rescue frames',
+  (from, to) => {
+    const route = createJourneyRoute(layouts[0], from, to);
+    const exit = islandPortal(to), tile = route.target;
+    const sx = tile.w / ISLAND_WIDTH, sy = tile.h / ISLAND_HEIGHT;
+    const start = journeySoundtrack(route).at(-1).at;
+    const before = sampleJourney(route, start - .01);
+    expect(before).toMatchObject({ phase: 'walk', arriving: true });
+    expect(before.x).toBeCloseTo(tile.x + exit.x * sx, 2);
+    expect(before.y).toBeCloseTo(tile.y + exit.y * sy, 2);
+    expect(sampleJourney(route, start + RESCUE_TICKS / .06 + .01).phase).toBe('done');
+    for (const elapsed of [5, 65, 150, 265, 365]) {
+      const actual = [], expected = [], age = elapsed * .06, tick = Math.floor((start + elapsed) * .06);
+      expect(paintJourney((...pixel) => actual.push(pixel), route, start + elapsed)).toBe('enter');
+      paintRescue((color, x, y, w, h) => {
+        const left = Math.round(tile.x + x * sx), top = Math.round(tile.y + y * sy);
+        expected.push([color, left, top, Math.round(tile.x + (x + w) * sx) - left,
+          Math.round(tile.y + (y + h) * sy) - top]);
+      }, { ...exit, id: 0, dir: route.arrivalDir, tick: tick - age }, exit, tick);
+      expect(actual.slice(route.count + Math.floor(route.count / MAX_BRICKS))).toEqual(expected);
+      if (elapsed === 5) expect(expected.length).toBeGreaterThan(0);
+    }
+  },
+);
