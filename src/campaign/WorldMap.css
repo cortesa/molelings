@@ -237,3 +237,14 @@
 
 /* Bring labels into the transparent rim of the island sprite, not over the portal. */
 .map-island .island-slot { margin-top: -.33rem; }
+
+/* Use the spare space above the islands on tall phones. Shift the lower
+   pair together to preserve the Crystal–Flooded staircase geometry. */
+@media (orientation: portrait) and (max-width: 620px) {
+  .map-islands {
+    top: calc(-1 * clamp(0px, (100dvh - 540px) * .12, 36px));
+  }
+  .map-island[data-world="cave"] {
+    top: calc(-1 * (clamp(.55rem, 3.2vmin, 1.5rem) + clamp(0px, (100dvh - 540px) * .16, 44px)));
+  }
+}
