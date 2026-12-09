@@ -8,9 +8,9 @@ function frame(rescue, exit, age) {
   return ops;
 }
 
-it.each([false, true])('hops up, passes inside the arch, then disappears below it (compact: %s)', compact => {
-  const exit = { x: 120, y: 80, compact };
-  const rescue = { x: 119.5, y: exit.y, tick: 20, dir: 1, id: 1 };
+it.each([1, -1])('hops up, passes inside the arch, then disappears below it (facing: %s)', dir => {
+  const exit = { x: 120, y: 80 };
+  const rescue = { x: exit.x - dir * .5, y: exit.y, tick: 20, dir, id: 1 };
   const opening = exitOpening(exit);
   const start = frame(rescue, exit, 0), hop = frame(rescue, exit, 6), drop = frame(rescue, exit, 17);
   expect(hop.length).toBeGreaterThan(20);

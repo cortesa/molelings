@@ -200,7 +200,9 @@ it('renders a fully English lobby view when launched with lang=en', () => {
   for (const text of ['lang="en"', 'aria-label="Molelings"', 'Turn Around', 'Apply to leader', 'Settings', 'Sound', 'Play', 'Score', 'Activate Nuke?']) {
     expect(markup).toContain(text);
   }
-  for (const spanish of ['Jugar', 'Pausar', 'Aplicar al líder', 'La chimenea', 'The Chimney']) {
+  for (const spanish of ['Jugar', 'Pausar', 'Aplicar al líder', 'La chimenea']) {
     expect(markup).not.toContain(spanish);
   }
+  const dom = new DOMParser().parseFromString(markup, 'text/html');
+  expect(dom.querySelector('.round-name span:not([aria-hidden])').textContent).toBe('1. Turn Around');
 });

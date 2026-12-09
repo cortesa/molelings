@@ -124,8 +124,8 @@ it('uses crystal colors without moving the fixed hinges or the rescue opening', 
   expect(open.pixels.get(`${exit.x + 2},${exit.y - 7}`)).toBe('#102734');
 });
 
-it.each([false, true])('animates only the two crystal sconces while the portal stays still (compact=%s)', compact => {
-  const spawn = { x: 45, y: 134 }, exit = { x: 175, y: 160, compact };
+it('animates only the two crystal sconces while the portal stays still', () => {
+  const spawn = { x: 45, y: 134 }, exit = { x: 175, y: 160 };
   function draw(tick) {
     const pixels = new Map();
     paintPortals((color, x, y, w, h) => {
@@ -148,9 +148,9 @@ it.each([false, true])('animates only the two crystal sconces while the portal s
   expect(sides).toEqual(new Set([-1, 1]));
 });
 
-it.each([false, true])('fits the closed crystal doors up against the narrow arch (compact=%s)', compact => {
-  const exit = { x: 175, y: 160, compact };
-  const center = exit.x + 2, firstDoorRow = exit.y + Math.round(-18 * (compact ? .56 : 1));
+it('fits the closed crystal doors up against the arch', () => {
+  const exit = { x: 175, y: 160 };
+  const center = exit.x + 2, firstDoorRow = exit.y - 18;
   function draw(exitClosed) {
     const pixels = new Map(), columns = new Set();
     paintPortals((color, x, y, w, h) => {
@@ -169,5 +169,5 @@ it.each([false, true])('fits the closed crystal doors up against the narrow arch
   }
   expect(Math.min(...closed.columns)).toBeGreaterThanOrEqual(center - 19);
   expect(Math.max(...closed.columns)).toBeLessThanOrEqual(center + 19);
-  expect(open.pixels.get(`${center},${exit.y + Math.round(-8 * (compact ? .56 : 1))}`)).toBe('#102734');
+  expect(open.pixels.get(`${center},${exit.y - 8}`)).toBe('#102734');
 });

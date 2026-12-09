@@ -1,3 +1,4 @@
+import { withPortalAlcove } from './portalAlcove.js';
 import { CRYSTAL } from '../materials.js';
 import { profile } from '../terrain.js';
 import { crackedRock, CRACKED_ROCK_WIDTH, suspended } from './formations.js';
@@ -58,10 +59,10 @@ function vault(width, height, edge, top, plug, gap, seed) {
   const high = floor - 10;
   const seal = width - 47;
   const arrival = high + 10;
-  return {
+  return withPortalAlcove({
     id: 'la-camara-sellada', world, width, height, seed,
     entrance: { x: edge - 56, y: top, dir: 1 },
-    exit: { x: width - 25, y: arrival, compact: true },
+    exit: { x: width - 25, y: arrival },
     crossing: { gap: [gap, far], rise: 10, groundY: floor },
     platforms: [
       ...profile(0, edge, top, [[7, 15, -1], [edge - 43, edge - 37, -1], [edge - 24, edge - 16, -1]]),
@@ -80,7 +81,7 @@ function vault(width, height, edge, top, plug, gap, seed) {
     tools: { mine: 1, tunnel: 1, build: 1, blast: 1 },
     initialSkill: 'mine',
     releaseTicks: [1, 224, 311, 398, 485, 572, 659], goal: 6, seconds: width > 216 ? 22 : 18,
-  };
+  });
 }
 
 export const OPEN_AIR = openAir(320, 156, 100, 115, 1773);

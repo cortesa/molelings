@@ -33,10 +33,13 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
   const skills = SKILL_IDS.map(id => ({ id, name: copy[locale].skills[id][0] }));
-  // Reserve the space required by this level's possible feedback. Otherwise
-  // selecting another skill restores the original hint and resizes the board.
-  const hintSizes = new Set([hint, t.nukeActive, ...SKILL_IDS.flatMap(id =>
-    level.tools[id] > 0 ? copy[locale].skills[id].slice(1) : [])]);
+  // Every board uses the same available space at a given viewport, even
+  // if the selected level has longer copy or the final CTA moves to the board.
+  const text = copy[locale];
+  const hints = new Set([t.nukeActive, ...Object.values(text.levels).map(item => item.hint),
+    ...Object.values(text.skills).flatMap(skill => skill.slice(1))].filter(Boolean));
+  const names = new Set(Object.values(text.levels).map(item => item.title).filter(Boolean));
+  const goals = [t.guardRemains, t.goalMet(99), t.goal(99, 99) + ' · ' + t.leftBehind(99)];
 
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   useEffect(() => {
@@ -56,17 +59,25 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
       </div>
       <ControlPanel skills={skills} game={game} t={t}>
         <div className="round-readout">
-          <span className="round-name">{localNumber}. {title}</span>
-          <div className="hint-slot">
-            {[...hintSizes].map(text => <span className="hint hint-size" key={text} aria-hidden="true">{text}</span>)}
+          <div className="round-name stable-text">
+            {[...names].map(name => <span className="layout-sample" key={name} aria-hidden="true">99. {name}</span>)}
+            <span>{localNumber}. {title}</span>
+          </div>
+          <div className="stable-text hint-slot">
+            {[...hints].map(text => <span className="hint hint-size layout-sample" key={text} aria-hidden="true">{text}</span>)}
             <p className="hint" aria-live="polite">{messageCopy(game.message, locale) || hint}</p>
           </div>
           <div className="round-foot">
-            <span>{view.saved >= goal && status !== 'finished'
+            <div className="stable-text">
+              {goals.map(label => <span className="layout-sample" key={label} aria-hidden="true">{label}</span>)}
+              <span>{view.saved >= goal && status !== 'finished'
               ? (left === 1 && view.guardRemains ? t.guardRemains : t.goalMet(left))
               : t.goal(goal, view.lost) + (view.leftBehind > 0 ? ' · ' + t.leftBehind(view.leftBehind) : '')}</span>
-            {campaign && !backAfterWin && <button className="campaign-back" type="button" disabled={status === 'running' || game.confirmingNuke}
-              onClick={campaign.goToMap}>{map.map}</button>}
+            </div>
+            {campaign && (backAfterWin
+              ? <span className="campaign-back layout-sample" aria-hidden="true">{map.map}</span>
+              : <button className="campaign-back" type="button" disabled={status === 'running' || game.confirmingNuke}
+                  onClick={campaign.goToMap}>{map.map}</button>)}
           </div>
         </div>
       </ControlPanel>

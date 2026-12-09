@@ -1,11 +1,12 @@
+import { withPortalAlcove } from './portalAlcove.js';
 import { profile } from '../terrain.js';
 import { suspended } from './formations.js';
 
-export const SHAFT = {
+const shaft = {
   id: 'bajo-la-roca',
   world: 'cave',
   entrance: { x: 85, y: 70, dir: 1 },
-  exit: { x: 186, y: 99, compact: true },
+  exit: { x: 186, y: 99 },
   platforms: [
     ...suspended(profile(43, 67, 66, [[47, 57, 1]]), 83, 16),
     ...suspended(profile(67, 232, 70, [[72, 81, -1], [108, 116, 1], [131, 141, -1],
@@ -21,20 +22,22 @@ export const SHAFT = {
   seed: 561,
 };
 
+export const SHAFT = withPortalAlcove(shaft);
+
 const shaftCommon = {
-  ...SHAFT,
+  ...shaft,
   initialSkill: 'dig',
   releaseTicks: [1, 66, 131, 196, 261, 326, 391, 456],
 };
 
-export const SHAFT_TURN = {
+export const SHAFT_TURN = withPortalAlcove({
   ...shaftCommon,
   copyKey: 'shaft-turn',
-  exit: { x: 69, y: 100, compact: true },
+  exit: { x: 69, y: 100 },
   tools: { build: 0, block: 1, blast: 0, dig: 1 },
   seconds: 21,
   seed: 563,
-};
+});
 
 const SECOND_GAP = [146, 170];
 

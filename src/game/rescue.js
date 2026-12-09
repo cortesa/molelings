@@ -12,7 +12,6 @@ export function visibleRescues(level, tick = level.tick) {
 // The destination's drawn opening and its clip use the same inset and rounding.
 export function exitOpening(exit) {
   const x = exit.x + 2;
-  const scale = exit.compact ? .56 : 1;
-  return { x, left: x - 6, right: x + 6, top: exit.y + Math.round(-15 * scale),
-    bottom: exit.y + Math.round(-4 * scale) };
+  return { x, left: x - 6, right: x + 6, top: exit.y - 15,
+    bottom: exit.y - 4 };
 }
