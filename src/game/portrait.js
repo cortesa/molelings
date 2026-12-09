@@ -1,3 +1,4 @@
+import { FLOODED_PORTRAITS } from './levels/flooded.js';
 import { chooseLayout, TURN, RAVINE, FISSURE, DEEP_PASS, SOFT_LANDING, THROUGH_ROCK, SHAFT_TURN, SHAFT_BRIDGE } from './levels.js';
 import { crackedRock, CRACKED_ROCK_WIDTH, suspended } from './levels/formations.js';
 import { profile } from './terrain.js';
@@ -22,6 +23,7 @@ const shelves = (start, end, y, seed) => {
   return profile(start, end, y, relief);
 };
 const levels = {
+  ...Object.fromEntries(FLOODED_PORTRAITS.map(level => [level.id, level])),
   [HANGING_WELL_PORTRAIT.id]: HANGING_WELL_PORTRAIT,
   [AGAINST_FLOW_PORTRAIT.id]: AGAINST_FLOW_PORTRAIT,
   [LAST_GALLERY_PORTRAIT.id]: LAST_GALLERY_PORTRAIT,

@@ -1,0 +1,31 @@
+.preview-tools { position: absolute; z-index: 3; top: .22rem; left: 50%; transform: translateX(-50%); }
+.preview-tools button, .preview-tools select {
+  min-height: 34px; border: 1px solid #705887; background: #30243f; color: #f0dfb8;
+  font: bold .75rem ui-monospace, monospace; padding: .3rem .44rem; cursor: pointer;
+}
+.preview-tools .preview-toggle { min-height: 28px; opacity: .92; }
+.preview-drawer {
+  position: fixed; top: 0; right: 0; width: min(17rem, 93vw); max-height: 100dvh; overflow: auto;
+  padding: .62rem; color: #efe4fa; background: #1d142c; border: 1px solid #79618f;
+  box-shadow: 0 0 1.4rem #08040be0; font: .78rem/1.4 ui-monospace, monospace;
+}
+.preview-title { display: flex; justify-content: space-between; align-items: center; }
+.preview-title h2 { margin: 0; font-size: 1rem; }
+.preview-drawer label, .preview-drawer .preview-transitions { display: grid; gap: .35rem; margin-bottom: .35rem; }
+.preview-drawer select { width: 100%; }
+.preview-drawer .preview-transitions { margin: .55rem 0 0; }
+@media (min-width: 88rem) {
+  .preview-tools { left: calc(100% + .6rem); transform: none; }
+  .preview-drawer { position: absolute; top: 2rem; left: 0; right: auto; }
+}
+@media (max-width: 87.99rem) {
+  .game-frame .preview-tools { position: static; transform: none; }
+  .preview-toggle { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 3; }
+  .game-frame .preview-drawer { position: absolute; z-index: 4; }
+}
+
+@media (min-width: 760px) and (min-height: 710px) and (max-width: 87.99rem) {
+  .preview-toggle { top: -1.85rem; left: auto; right: 0; transform: none; }
+}
+@media (max-width: 759px), (max-height: 709px) {
+}

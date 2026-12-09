@@ -1,3 +1,4 @@
+import { visibleDrownings } from './drowning.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { assign, createLevel, firstEligible } from './engine.js';
 import { defaultSkill, LEVELS } from './levels.js';
@@ -14,30 +15,32 @@ function selectLayout(level) {
   return layoutForScreen(level, globalThis.matchMedia?.(PORTRAIT_MEDIA)?.matches ?? false);
 }
 
-export function useGame() {
+export function useGame(initialId, sharedAudio) {
+  const initialLevel = LEVELS.find(candidate => candidate.id === initialId) ?? LEVELS[0];
   const level = useRef(null);
-  if (!level.current) level.current = createLevel(selectLayout(LEVELS[0]), { intro: true });
+  if (!level.current) level.current = createLevel(selectLayout(initialLevel), { intro: true });
   const canvas = useRef(null);
   const afterFinishMs = useRef(0);
   const [view, setView] = useState(() => snapshot(level.current));
   const [status, setStatus] = useState('ready');
-  const [tool, setTool] = useState(() => defaultSkill(LEVELS[0]));
+  const [tool, setTool] = useState(() => defaultSkill(initialLevel));
   const definition = view.definition;
   const [message, setMessage] = useState('');
   const [confirmingNuke, setConfirmingNuke] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [sound, setSound] = useState(readSoundPreference);
   const audio = useRef(null);
-  if (!audio.current) audio.current = createGameAudio();
+  if (!audio.current) audio.current = sharedAudio ?? createGameAudio();
 
   useEffect(() => {
     const controller = audio.current;
-    return () => controller.dispose();
-  }, []);
+    return sharedAudio ? undefined : () => controller.dispose();
+  }, [sharedAudio]);
   useEffect(() => {
     audio.current.setWorld(definition.world);
     audio.current.setEnabled(sound);
-    audio.current.setPlaying(status === 'running' && !confirmingNuke);
-  }, [definition.world, sound, status, confirmingNuke]);
+    audio.current.setPlaying(status === 'running' && !confirmingNuke && !settingsOpen);
+  }, [definition.world, sound, status, confirmingNuke, settingsOpen]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -46,16 +49,16 @@ export function useGame() {
     let lastAvailable = availability(level.current);
     function draw(now) {
       const current = level.current;
-      const running = status === 'running' && !confirmingNuke && !document.hidden;
+      const running = status === 'running' && !confirmingNuke && !settingsOpen && !document.hidden;
       if (last !== undefined && running) {
         const elapsed = Math.min(Math.max(0, now - last), 100);
         if (current.result) {
-          // The score and timer are final; only the last exit animation advances.
+          // The score and timer are final; only the last animation advances.
           afterFinishMs.current += elapsed;
         } else {
           const effects = new Map();
           const advanced = advanceFrame(current, carry + elapsed, (event, id, reason) => {
-            const cue = event === 'lost' && reason === 'impact' ? 'impact' : event;
+            const cue = event === 'lost' ? ({ impact: 'impact', water: 'drown' }[reason] ?? event) : event;
             if (!effects.has(cue)) effects.set(cue, id);
           });
           carry = advanced.carry;
@@ -69,16 +72,17 @@ export function useGame() {
       }
       last = now;
       const visualTick = current.tick + Math.floor(afterFinishMs.current / STEP_MS);
-      const waitingForRescue = current.result && visibleRescues(current, visualTick).length > 0;
+      const waitingForAnimation = current.result && (visibleRescues(current, visualTick).length > 0 ||
+        visibleDrownings(current, visualTick).length > 0);
       paintDisplay(ctx, current, tool, visualTick);
-      if (status === 'running' && !confirmingNuke) {
-        if (current.result && !waitingForRescue) setStatus('finished');
+      if (status === 'running' && !confirmingNuke && !settingsOpen) {
+        if (current.result && !waitingForAnimation) setStatus('finished');
         else frame = requestAnimationFrame(draw);
       }
     }
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [status, tool, definition, confirmingNuke]);
+  }, [status, tool, definition, confirmingNuke, settingsOpen]);
 
   useEffect(() => {
     const onVisibilityChange = () => {
@@ -99,10 +103,11 @@ export function useGame() {
     setTool(defaultSkill(nextLevel));
     setMessage('');
     setConfirmingNuke(false);
+    setSettingsOpen(false);
     setStatus(next);
   }, []);
 
-  const canInteract = status === 'running' || status === 'paused';
+  const canInteract = !settingsOpen && (status === 'running' || status === 'paused');
 
   function applyToLeader() {
     if (!canInteract || confirmingNuke) return;
@@ -119,7 +124,9 @@ export function useGame() {
   const nextLevel = LEVELS[levelNumber];
   const hasNext = Boolean(nextLevel);
   const nextWorld = hasNext && nextLevel.world !== definition.world;
-  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, nextWorld, confirmingNuke,
+  return { canvas, status, view, tool, message, reset, applyToLeader, sound, levelNumber, hasNext, nextWorld, confirmingNuke, settingsOpen,
+    openSettings() { if (!confirmingNuke) setSettingsOpen(true); },
+    closeSettings() { setSettingsOpen(false); },
     selectLevel(id) {
       const selected = LEVELS.find(candidate => candidate.id === id);
       if (selected && selected.id !== definition.id) reset('ready', selectLayout(selected));
@@ -142,9 +149,9 @@ export function useGame() {
       saveSoundPreference(next);
       setSound(next);
     },
-    choose(next) { setTool(next); setMessage(''); },
+    choose(next) { if (!settingsOpen) { setTool(next); setMessage(''); } },
     toggle() {
-      if (confirmingNuke) return;
+      if (confirmingNuke || settingsOpen) return;
       if (status === 'finished' && view.result === 'win' && hasNext) reset('ready', selectLayout(nextLevel));
       else if (status === 'ready' || status === 'finished') reset('running');
       else setStatus(status === 'running' ? 'paused' : 'running');

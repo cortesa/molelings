@@ -1,11 +1,14 @@
 import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 import { paintSpawnHatch } from './hatchArt.js';
-import { isProtected } from './materials.js';
+import { FLOODED_THEME, basaltPixel } from './art/flooded.js';
+import { BASALT, isProtected } from './materials.js';
 import { CRYSTAL_HATCH_COLORS, paintCrystalExit } from './art/crystalPortal.js';
 import { CRYSTAL_THEME, crystalPixel } from './art/crystal.js';
 import { createBackdrop } from './art/caveBackdrop.js';
 import { hash, noise } from './art/noise.js';
 import { exitOpening } from './rescue.js';
+import { paintPortalLights } from './art/portalLights.js';
+import { WIDTH, HEIGHT } from './world.js';
 
 const ROCK = ['#35120c', '#51200e', '#69220d', '#84310c', '#a23f10', '#c45313', '#df7119', '#ec8b26', '#f5ad3e'];
 const CAVE_THEME = { rock: ROCK, moss: ['#405018', '#596b1b', '#788626', '#8e9530'], shade: '#2b100b' };
@@ -49,7 +52,7 @@ function cliffFaces(land, seed) {
   }
   for (let i = 1; i < land.length; i++) {
     const left = land[i - 1], right = land[i];
-    if (left.end !== right.start || Math.abs(left.y - right.y) < 8) continue;
+    if (left.end !== right.start || left.continuous || right.continuous || Math.abs(left.y - right.y) < 8) continue;
     add(left.end, left.y < right.y ? -1 : 1, 34, Math.max(left.y, right.y));
   }
   if (land[0]?.bottom !== undefined) {
@@ -59,32 +62,38 @@ function cliffFaces(land, seed) {
   return { edges, gaps };
 }
 
-function createCaveRaster(width, height, land, seed, theme) {
+function createCaveRaster(width, height, land, seed, theme, includeRoof = true) {
   const columns = Array.from({ length: width }, () => []);
   for (const layer of land) for (let x = layer.start; x < layer.end; x++) columns[x].push(layer);
   for (const col of columns) col.sort((a, b) => a.y - b.y);
-  const { edges: floorFaces, gaps } = cliffFaces(land.filter(p => p.bottom === undefined), seed);
+  const floors = land.filter(p => p.bottom === undefined);
+  if (floors.some(p => p.continuous)) floors.sort((a, b) => a.start - b.start);
+  const { edges: floorFaces, gaps } = cliffFaces(floors, seed);
   const { edges: shelfFaces } = cliffFaces(land.filter(p => p.bottom !== undefined), seed + 18);
-  const roof = Array.from({ length: width }, (_, col) => {
+  // The flooded world can wet any bank after excavation. A decorative
+  // cutback there exposes backdrop where the liquid still meets solid rock.
+  // Keep the authored terrain mask exact; retain cliff edges for shading/moss.
+  const exactCliffs = theme === FLOODED_THEME;
+  const roof = includeRoof ? Array.from({ length: width }, (_, col) => {
     const x = col - col % ROCK_PIXEL;
     const jagged = noise(x, 2, 13, seed) * 11 + noise(x, 3, 5, seed + 5) * 11;
     const overhang = 9 * Math.exp(-((x - 250) ** 2) / 620) + 10 * Math.exp(-((x - 76) ** 2) / 270);
     return 4 + Math.floor((jagged + overhang) / ROCK_PIXEL) * ROCK_PIXEL;
-  });
+  }) : [];
 
   function pixel(x, y) {
     const vein = columns[x].find(p => isProtected(p) && y >= p.y && y < (p.bottom ?? height));
-    if (vein) return crystalPixel(x, y, vein, seed);
+    if (vein) return vein.material === BASALT ? basaltPixel(x, y, vein, seed) : crystalPixel(x, y, vein, seed);
     const edgeFor = layer => (layer.bottom === undefined ? floorFaces : shelfFaces).get(x);
     const ground = columns[x].find(layer => {
       if (y < layer.y || y >= (layer.bottom ?? height)) return false;
       const cliff = edgeFor(layer);
-      return !cliff || y >= cliff.base ||
+      return exactCliffs || !cliff || y >= cliff.base ||
         cliff.distance >= cliffInset(y - cliff.y, cliff.seed, layer.bottom !== undefined);
     });
     const cliff = ground && edgeFor(ground);
     const floorDepth = ground ? y - ground.y : -Infinity;
-    const roofDepth = roof[x] - y;
+    const roofDepth = includeRoof ? roof[x] - y : -Infinity;
     if (floorDepth >= 0 || roofDepth >= 0) {
       // Color is sampled on a coarser grid, but the mask still uses the exact level contour.
       const lx = x - x % ROCK_PIXEL, ly = y - y % ROCK_PIXEL;
@@ -172,8 +181,15 @@ function rasterCanvas(doc, width, height, draw) {
  * backdrop pixels at the same coordinates; it never mutates either raster.
  * Return the rectangle callback used by the terrain masks.
  */
+const themeFor = world => world === 'crystal' ? CRYSTAL_THEME : world === 'flooded' ? FLOODED_THEME : CAVE_THEME;
+
+// Floating fragments need the level's rock, not its sky or decorative roof.
+export function sampleLevelTerrain({ width = WIDTH, height = HEIGHT, platforms, seed, world }, depth = height) {
+  return createCaveRaster(width, Math.max(height, depth), platforms, seed, themeFor(world), false).pixel;
+}
+
 export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752, world = 'cave') {
-  const theme = world === 'crystal' ? CRYSTAL_THEME : CAVE_THEME;
+  const theme = themeFor(world);
   const doc = ctx.canvas?.ownerDocument;
   if (doc && typeof ctx.drawImage === 'function') {
     let layer = cache.get(ctx);
@@ -197,13 +213,28 @@ export function paintCave(ctx, width, height, land = PLATFORMS, seed = 752, worl
   return (x, y, w, h) => drawRaster(rect, sample, x, y, w, h);
 }
 
+const FLOODED_PORTAL_COLORS = Object.freeze({
+  '#392925': '#20353d', '#62524a': '#416c70', '#8d7561': '#639692',
+  '#b19876': '#92c9b8', '#d48639': '#4ec2a3', '#63514a': '#3b6467', '#786054': '#487779',
+});
+
+const tintPortal = (rect, colors) =>
+  (color, ...bounds) => rect(colors[color] ?? color, ...bounds);
+
 export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = EXIT, { exitClosed = false, hatchOpen = 1, world = 'cave' } = {}) {
+  const hatch = world === 'crystal' ? tintPortal(rect, CRYSTAL_HATCH_COLORS)
+    : world === 'flooded' ? tintPortal(rect, FLOODED_PORTAL_COLORS) : rect;
+  paintSpawnHatch(hatch, spawn, hatchOpen);
+  paintExitPortal(rect, tick, exit, { exitClosed, world });
+}
+
+export function paintExitPortal(rect, tick, exit, { exitClosed = false, world = 'cave' } = {}) {
   if (world === 'crystal') {
-    paintSpawnHatch((color, ...bounds) => rect(CRYSTAL_HATCH_COLORS[color] ?? color, ...bounds), spawn, hatchOpen);
     paintCrystalExit(rect, tick, exit, exitClosed);
+    paintPortalLights(rect, tick, exit, world);
     return;
   }
-  paintSpawnHatch(rect, spawn, hatchOpen);
+  if (world === 'flooded') rect = tintPortal(rect, FLOODED_PORTAL_COLORS);
 
   const x = exit.x + 2, y = exit.y;
   // Shallow chambers use the same arch with a shorter cap.
@@ -253,4 +284,5 @@ export function paintPortals(rect, tick, spawn = { x: 27, y: GROUND_Y }, exit = 
     arch('#f1a335', torch - 1, y - 21 - (Math.floor(tick / 13 + side + 1) % 2), 2, 6);
     arch('#ffe185', torch, y - 17, 1, 2);
   }
+  paintPortalLights(rect, tick, exit, world);
 }

@@ -1,3 +1,4 @@
+import { isUnderwater } from './water.js';
 import { solidAt, surfaceAt, WORLD_HEIGHT } from './terrain.js';
 import { ENTRY_DROP } from './geometry.js';
 import { recordRescue } from './rescue.js';
@@ -16,6 +17,7 @@ export function createWorld(definition, intro) {
     introTick: intro ? 0 : HATCH_RELEASE_TICKS, enterViaHatch: intro,
     tick: 0, crew: [], spawned: 0, saved: 0, lost: 0, leftBehind: 0,
     tools: { ...definition.tools }, stairs: null, result: null, craters: [], shafts: [], tunnels: [],
+    waterRipples: definition.water?.length ? [] : null,
     nuke: false, exitSealedByRescue: false, rescueAnimations: [],
   };
 }
@@ -60,7 +62,7 @@ export function startFall(agent) {
 
 export function tryRescue(level, agent, emit) {
   const exit = level.definition.exit;
-  if (isExitClosed(level) || Math.abs(agent.x - exit.x) >= 1 || agent.y !== exit.y) return;
+  if (isExitClosed(level) || isUnderwater(level, agent) || Math.abs(agent.x - exit.x) >= 1 || agent.y !== exit.y) return;
   recordRescue(level, agent);
   agent.role = 'saved';
   level.saved++;

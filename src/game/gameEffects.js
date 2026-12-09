@@ -1,3 +1,4 @@
+import { BUBBLE_TICKS } from './drowning.js';
 import { synthTone } from './music/voices.js';
 
 // Original sounds drawn from oscillators. Each row specifies wave, pitch
@@ -31,6 +32,15 @@ const EFFECTS = {
   ],
   fuseWarning: [['square', 71, 64, 0, .082, .095], ['triangle', 67, 55, .077, .11, .13]],
   blast: [['square', 57, 34, 0, .057, .12], ['sine', 48, 28, .006, .118, .31]],
+  // Two rising bubble resonances, with a quick soft pop on each one.
+  drown: BUBBLE_TICKS.flatMap((tick, i) => {
+    const start = tick / 60;
+    return [
+      ['sine', 43 + i * 4, 63 + i * 5, start, .09, .40 - i * .06],
+      ['triangle', 55 + i * 4, 76 + i * 6, start + .018, .06, .12],
+      ['sine', 78 + i * 3, 66 + i * 3, start + .065, .04, .13],
+    ];
+  }),
   fall: [['square', 76, 45, 0, .24, .12]],
   lost: [['triangle', 51, 42, 0, .14, .3], ['square', 43, 33, .09, .16, .15]],
 };

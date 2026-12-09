@@ -22,6 +22,7 @@ export function paintPanel(ctx, width, height, pads) {
   box('#160e10', 1, height - 2, width - 2, 1);
   for (const { x, y, w, h, iconX, iconY, icon, variant } of pads) {
     if (w < 8 || h < 8) continue;
+    if (paintSkillArt(box, icon, iconX, iconY, variant === 'inactive')) continue;
     const [base, light, shadow, ink] = PALETTES[variant];
     box('#160f10', x + 1, y + 2, w - 2, h - 2);
     box(shadow, x, y + 1, w, h - 3);
@@ -30,7 +31,6 @@ export function paintPanel(ctx, width, height, pads) {
     box(light, x + 1, y + 2, 1, h - 6);
     box(shadow, x + 2, y + h - 4, w - 3, 1);
     if (variant === 'active') box(light, x + 2, y + h - 5, w - 4, 1);
-    if (paintSkillArt(box, icon, iconX, iconY, variant === 'inactive')) continue;
     ICONS[icon]?.forEach((row, dy) => [...row].forEach((pixel, dx) => {
       if (pixel === '#') box(ink, iconX + dx, iconY + dy, 1, 1);
     }));

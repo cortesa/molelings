@@ -1,3 +1,5 @@
+import { pixelWater } from './pixelWater.js';
+import { advanceWaterRipples, resolveWater, recordWaterSteps } from './water.js';
 import { BLAST_TICKS } from './nuke.js';
 import { RAVINE } from './levels.js';
 import { advanceFalling, advanceWalker, IMPACT_TICKS } from './movement.js';
@@ -44,9 +46,19 @@ export function step(level, emit) {
   spawnIfReady(level, emit);
   // Finish fuses before extending terrain or moving the crew.
   for (const rule of PRE_MOVE) rule.beforeCrew(level, emit);
+  if (level.waterRipples) {
+    pixelWater(level);
+    advanceWaterRipples(level);
+  }
   const blockers = level.crew.filter(a => a.role === 'block');
   const previouslySaved = level.saved;
-  for (const agent of level.crew) if (agent.role !== 'lost') advanceAgent(level, agent, blockers, emit);
+  for (const agent of level.crew) {
+    if (agent.role === 'lost' || (agent.role !== 'impact' && resolveWater(level, agent, emit))) continue;
+    const previousX = agent.x, previousY = agent.y;
+    advanceAgent(level, agent, blockers, emit);
+    if (level.waterRipples) recordWaterSteps(level, agent, previousX, previousY);
+    if (!['lost', 'saved', 'impact'].includes(agent.role)) resolveWater(level, agent, emit);
+  }
   level.crew = level.crew.filter(a => a.role !== 'saved' && a.role !== 'lost');
   finishRoundIfReady(level, previouslySaved);
 }

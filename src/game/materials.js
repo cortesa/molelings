@@ -1,5 +1,6 @@
 export const CRYSTAL = 'crystal';
-export const isProtected = layer => layer.material === CRYSTAL;
+export const BASALT = 'basalt';
+export const isProtected = layer => layer.material === CRYSTAL || layer.material === BASALT;
 export const coversColumn = (layer, x) => x >= layer.start && x < layer.end;
 
 // Right and bottom edges are exclusive, just like the terrain and canvas masks.

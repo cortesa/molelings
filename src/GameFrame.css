@@ -1,0 +1,28 @@
+.frame-host {
+  --frame-gutter: clamp(6px, 2vmin, 18px);
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--frame-gutter);
+}
+.game-frame {
+  position: relative; width: min(100%, 58rem);
+  height: min(40rem, calc(100vh - 2 * var(--frame-gutter)));
+  height: min(40rem, calc(100dvh - 2 * var(--frame-gutter)));
+  background: #171121; border: 1px solid #6d537f; box-shadow: 0 0 0 2px #1f142b, 0 8px 36px #06030a99;
+}
+.frame-viewport { width: 100%; height: 100%; overflow: hidden; }
+.frame-viewport .world-map, .frame-viewport .world-transition {
+  width: 100%; height: 100%; min-height: 0; overflow: auto; align-content: safe center;
+}
+.frame-viewport .world-map { padding: clamp(.35rem, 2vmin, 1.1rem); padding-top: 0; }
+.frame-viewport .map-island .island-art { max-height: clamp(4.5rem, 17dvh, 8rem); }
+.frame-host[data-frame-embed] { --frame-gutter: 0px; }
+.frame-host[data-frame-embed] .game-frame { width: 100%; height: 100dvh; border: 0; box-shadow: none; }
+@media (orientation: portrait) and (max-width: 620px) {
+  .game-frame { height: min(50rem, calc(100dvh - 2 * var(--frame-gutter))); }
+}
+@media (min-height: 730px) and (min-width: 621px) {
+  .game-frame { height: 40rem; }
+}

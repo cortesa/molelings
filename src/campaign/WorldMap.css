@@ -1,0 +1,245 @@
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../art/fonts/pixelify-sans.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.world-map, .world-transition {
+  --map-ink: #eae1fb;
+  --map-font: "Pixelify Sans", ui-monospace, monospace;
+  font-family: var(--map-font);
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 56rem);
+  margin: 0 auto;
+  min-height: min(100dvh, 42rem);
+  padding: clamp(.55rem, 3vw, 1.65rem);
+  display: grid;
+  align-content: center;
+  color: var(--map-ink);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 42% 34%, #5835696e, transparent 53%),
+    radial-gradient(ellipse at 78% 75%, #204a6059, transparent 45%),
+    linear-gradient(#17122c, #100e1a);
+}
+.world-map {
+  /* Pin the title to the top without moving the whole triangle upwards. */
+  grid-template-rows: auto minmax(min-content, 1fr);
+  padding-top: 0;
+}
+.map-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  z-index: -1; image-rendering: pixelated; }
+.map-heading {
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 .45rem;
+  padding-top: 50px;
+}
+.map-heading p, .transition-copy p {
+  margin: 0;
+  color: #eebd83;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+.map-heading h1, .transition-copy h1 {
+  margin: .15rem 0;
+  font: 700 clamp(1.95rem, 5.4vw, 3.32rem)/1.08 var(--map-font);
+  text-shadow: 2px 3px #160d24;
+  letter-spacing: .035em;
+}
+.map-heading h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 6.9vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.08;
+}
+.map-heading h1:focus, .transition-copy h1:focus { outline: none; }
+
+.map-islands {
+  display: grid;
+  align-self: safe center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: center;
+  gap: 0 .4rem;
+  position: relative;
+  padding: .3rem 0 .55rem;
+  width: min(100%, 48rem);
+  margin: 0 auto;
+}
+.map-island {
+  --world-color: #faad64;
+  position: relative;
+  width: min(100%, 16rem);
+  padding: .25rem .25rem .5rem;
+  display: grid;
+  justify-items: center;
+  gap: .16rem;
+  background: transparent;
+  color: var(--map-ink);
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.map-island[data-world="cave"] { grid-row: 1; grid-column: 2 / span 2; }
+.map-island[data-world="crystal"] { grid-row: 2; grid-column: 1 / span 2; --world-color: #c1a8ff; }
+.map-island[data-world="flooded"] { grid-row: 2; grid-column: 3 / span 2; --world-color: #8be2c6; }
+.map-island:hover:not(:disabled), .map-island:focus-visible, .map-island[data-highlighted] {
+  border-color: color-mix(in srgb, var(--world-color), transparent 60%);
+}
+.map-island:disabled { cursor: not-allowed; }
+.island-art { display: block; width: 100%; max-height: 9.5rem; overflow: visible; }
+.island-title {
+  color: var(--world-color);
+  font: 500 clamp(1.23rem, 3.8vw, 1.8rem)/1.10 var(--map-font);
+  letter-spacing: .045em;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.island-progress {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin-top: -.20rem;
+  width: 78%;
+  max-width: 10rem;
+  height: 1.15rem;
+}
+.island-progress progress {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #6f557b;
+  background: #3a2a4d;
+  accent-color: var(--world-color);
+  color: var(--world-color);
+  appearance: none;
+}
+.island-progress progress::-webkit-progress-bar { background: #3a2a4d; }
+.island-progress progress::-webkit-progress-value { background: var(--world-color); }
+.island-progress progress::-moz-progress-bar { background: var(--world-color); }
+@font-face {
+  font-family: "Molelings Map Digits";
+  src: url("../art/fonts/molelings-map-digits.ttf") format("truetype");
+  font-display: swap;
+  unicode-range: U+002F,U+0030-0039;
+}
+.island-count {
+  z-index: 1;
+  width: 100%;
+  color: #fff6e5;
+  text-align: center;
+  font: 400 .875rem/1 "Molelings Map Digits", ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+@supports (background-clip: text) {
+  .island-count {
+    color: transparent;
+    background: linear-gradient(90deg, #21152b var(--progress-fill), #fff6e5 var(--progress-fill));
+    background-clip: text;
+  }
+}
+@media (forced-colors: active) {
+  .island-count { color: CanvasText; background: none; }
+}
+.transition-skip, .campaign-back {
+  color: #f0dfb8;
+  border: 1px solid #6f557b;
+  background: #251b36;
+  padding: .3rem .6rem;
+  min-height: 2rem;
+  min-width: 2.5rem;
+  font-size: .8rem;
+}
+.campaign-back:disabled { opacity: .55; cursor: default; }
+.game[data-embed] .campaign-back { max-width: 7.3rem; padding: .25rem .38rem; line-height: 1.05; }
+
+.world-transition { min-height: min(100dvh, 36rem); text-align: center; --journey-color: #ae8dfa; }
+.world-transition[data-world="flooded"] { --journey-color: #76ddcd; }
+.transition-scene { position: relative; height: clamp(7rem, 35vh, 15rem); width: min(85vw, 24rem); margin: 0 auto; }
+.transition-departure, .transition-arrival {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.transition-scene .island-art { max-height: 90%; }
+.transition-departure { animation: journey-out var(--portal-duration) both ease-in; }
+.transition-arrival { animation: journey-in var(--portal-duration) both ease-out; }
+.transition-rings {
+  position: absolute;
+  left: 50%;
+  top: 49%;
+  width: 2rem;
+  aspect-ratio: 1;
+  outline: .25rem solid var(--journey-color);
+  box-shadow: 0 0 2.2rem var(--journey-color);
+  border-radius: 40%;
+  animation: journey-ring var(--portal-duration) both ease-out;
+}
+.transition-copy { position: relative; animation: journey-title var(--portal-duration) both; }
+.transition-copy h1 { color: var(--journey-color); }
+.transition-copy span { color: #e6d8f8; }
+.transition-skip { font: 600 .95rem var(--map-font); margin-top: 1.2rem; justify-self: center; position: relative; cursor: pointer; }
+@keyframes journey-out { 0%, 12% { opacity: 1; transform: scale(1); } 52%, 100% { opacity: 0; transform: scale(3.2); } }
+@keyframes journey-in { 0%, 33% { opacity: 0; transform: scale(.58); } 75%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes journey-ring { 0%, 26% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 44% { opacity: .55; } 76%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(5.5); } }
+@keyframes journey-title { 0%, 38% { opacity: 0; } 74%, 100% { opacity: 1; } }
+
+@media (max-width: 440px) {
+  .map-island .island-art { max-height: 7.2rem; }
+  .map-island { min-height: 44px; }
+  .map-islands { gap: .2rem; }
+  .game .foot { flex-wrap: wrap; }
+  .game .campaign-back { font-size: .7rem; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .world-map { padding: .35rem; }
+  .map-island .island-art { max-height: 5.3rem; }
+  .map-heading h1 { font-size: clamp(1.8rem, 5vw, 2.75rem); }
+  .island-title { font-size: clamp(1.08rem, 2.7vw, 1.4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .transition-arrival, .transition-copy { animation: none !important; }
+  .transition-departure, .transition-rings { display: none; }
+}
+
+/* Retain the game's pixel grid instead of smoothing the sampled tiles. */
+canvas.island-art { width: auto; height: auto; max-width: 100%; aspect-ratio: 106 / 71; image-rendering: pixelated; }
+.map-island .island-slot { width: min(100%, 12rem); height: auto; max-height: none; aspect-ratio: 106 / 71; }
+.transition-scene canvas.island-art { width: min(80%, 19rem); max-height: 100%; object-fit: contain; }
+@media (max-width: 440px) {
+  .map-island .island-slot { width: min(100%, 9.5rem); }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .map-island .island-slot { width: min(100%, 7.5rem); }
+}
+.map-toolbar { position: absolute; z-index: 2; top: .5rem; right: .5rem; display: flex; gap: .28rem; }
+@media (max-width: 850px) {
+  .map-toolbar { top: 4px; }
+}
+@font-face {
+  font-family: "Molelings Open Glyphs";
+  src: url("../art/fonts/molelings-open-glyphs.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 500;
+  unicode-range: U+0043,U+0045,U+0065;
+  font-display: swap;
+}
+.island-title { font-family: "Molelings Open Glyphs", var(--map-font); }
+.map-wordmark { display: block; width: min(100%, 41rem); height: auto; margin: 0 auto; overflow: visible; }
+@media (max-height: 460px) and (orientation: landscape) and (min-width: 620px) {
+  .map-wordmark { width: min(27rem, calc(100% - 13rem)); }
+}
+.map-wordmark-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Bring labels into the transparent rim of the island sprite, not over the portal. */
+.map-island .island-slot { margin-top: -.33rem; }

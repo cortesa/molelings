@@ -1,3 +1,4 @@
+import { wadingFactor } from './water.js';
 import { actionSpeed } from './effort.js';
 import { WALK_STEP } from './terrain.js';
 import { insideWalkingBounds, startFall, support, tryRescue } from './world.js';
@@ -15,7 +16,7 @@ export function holdPosition(level, agent) {
 export function advanceWalker(level, agent, blockers, emit, {
   speed = actionSpeed('walk'), canAdvance, onTurn, onStep, onWall,
 } = {}) {
-  const next = agent.x + agent.dir * speed;
+  const next = agent.x + agent.dir * speed * wadingFactor(level, agent);
   if (canAdvance && !canAdvance(next)) return;
   const ground = support(level, next, agent.y);
   const atEdge = !insideWalkingBounds(level, next);

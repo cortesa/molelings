@@ -44,7 +44,7 @@ Keep level and skill IDs stable and add visible text in both languages in `src/i
 
 ## Embed in a lobby
 
-Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to match the lobby. It removes the prototype header and outer frame, fits the board to the iframe viewport, and retains the level selector, game controls, hints and scores. The ordinary URL is unchanged. Mobile portrait uses the narrower maps; landscape and desktop use the wider maps.
+Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to match the lobby. It removes the prototype header and outer frame, fits the board to the iframe viewport, and retains the world map, game controls, hints and scores. The ordinary URL is unchanged. Mobile portrait uses the narrower maps; landscape and desktop use the wider maps.
 
 ```html
 <iframe
@@ -56,6 +56,18 @@ Use the game’s deployed URL with `?embed=1`. Pass `&lang=en` or `&lang=es` to 
 
 The example URL is a placeholder for your deployment. Give the iframe a real height; about 520–640 CSS pixels works well in portrait and around 380 or more in landscape. Very short frames can scroll so controls are never clipped. Audio starts after the player interacts with the game. The iframe can be hosted on the lobby's origin, or the game host must allow the lobby's origin in its `Content-Security-Policy: frame-ancestors` setting and must not send a conflicting `X-Frame-Options` header. The app does not change hosting headers, expose messaging to the parent, or require access to the parent document.
 
+After the cover loads, the Play button opens the world map and starts its music
+from a real click inside the game. The map and levels share one audio context,
+and the saved mute preference still applies. The lobby's iframe does not need
+audible autoplay for this flow.
+
+### Player frame and preview tools
+
+The cover, world map and level share one centered frame. The player's build
+contains no level selector. For an internal QA preview only, build with
+`VITE_MOLELINGS_TEST_TOOLS=1 npm run build` to enable the collapsible side panel.
+Its level jumps and world transitions never update campaign progress.
+
 ### Sound effects
 
 The default samples are in `src/game/samples/`. Replace the matching WAV and run
@@ -63,3 +75,18 @@ The default samples are in `src/game/samples/`. Replace the matching WAV and run
 `lets-go.wav` is bundled inline for playback just before the first mole drops;
 the hatch, rescue (`yippee.wav`), final slabs (`ting.wav`) and fatal landing
 (`splat.wav`) are loaded as bundled assets. `oh-no.wav` plays before a timed blast.
+
+### Flooded / Inundado
+
+The third world has eight original layouts for desktop and portrait play.
+Moles can wade to half their height, walking normally at depths of three
+logical pixels or less and slowing progressively in deeper water. Swim is a
+persistent skill that activates in deep water and ends when the mole reaches
+a low bank. Dark basalt is climbable but cannot be broken. Rising water is
+tied to simulation time, so it stops while paused. The finale has a dry
+bridge route and a timed lower route.
+
+The world map uses [Pixelify Sans](https://github.com/google/fonts/tree/main/ofl/pixelifysans).
+Its SIL Open Font License is included at `public/licenses/PixelifySans-OFL.txt`.
+
+The world map supplements Pixelify Sans with **Molelings Open Glyphs**, an SIL OFL derivative limited to C, E and e with wider openings. The original license is in `public/licenses/PixelifySans-OFL.txt`.

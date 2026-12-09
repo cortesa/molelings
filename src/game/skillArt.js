@@ -34,6 +34,7 @@ const dim = color => {
 };
 
 const sprites = {
+  swim: SPRITE_SHEETS.swim[1],
   build: SPRITE_SHEETS.build[1],
   block: SPRITE_SHEETS.block[0],
   blast: SPRITE_SHEETS.walk[0],
@@ -56,6 +57,9 @@ const glyph = boxes => (draw, muted) => {
   for (const box of boxes) draw(warm(muted), ...box);
 };
 const decorations = {
+  swim(draw, muted) {
+    for (let i = 0; i < 3; i++) draw(muted ? '#526869' : '#69ded7', 16 + i * 4, 10 + i % 2, 4);
+  },
   build(draw, muted) {
     for (let i = 0; i < 4; i++) {
       draw(muted ? '#777071' : '#c4cbd0', 15 + i * 2, 14 - i * 2, 5);
@@ -76,8 +80,6 @@ export function paintSkillArt(rect, skill, x, y, muted) {
   const pixels = (muted ? mutedSprites : sprites)[skill];
   if (!pixels) return false;
   const draw = (color, dx, dy, w = 1, h = 1) => rect(color, x + dx, y + dy, w, h);
-  draw(muted ? '#20191a' : '#1f2624', 0, 0, SKILL_ART_WIDTH, SKILL_ART_HEIGHT);
-  draw(muted ? '#493d3b' : '#5a756b', 1, SKILL_ART_HEIGHT - 2, SKILL_ART_WIDTH - 2, 1);
   for (const { color, x: sx, y: sy } of pixels) draw(color, 2 + sx, 1 + sy);
   decorations[skill]?.(draw, muted);
   return true;

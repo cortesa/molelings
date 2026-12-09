@@ -110,4 +110,49 @@ export const levelsEn = {
   'turn-portrait': {
     boardLabel: 'Tall cave: the exit is on the left and there is a deep drop on the right.',
   },
+  'vado': {
+    title: "Mossy Ford",
+    hint: "Cross without using a skill. Moles slow down in waist-deep water and sink if it rises higher.",
+    boardLabel: "A shallow pool between two rocky banks.",
+  },
+  'a-nado': {
+    title: "Taking the Plunge",
+    hint: "Give each mole Swim before it enters the channel. They will climb out at the low bank.",
+    boardLabel: "A deep channel between two low banks.",
+  },
+  'dientes-de-basalto': {
+    title: "Basalt Teeth",
+    hint: "Give every mole Climb. You cannot break the dark basalt.",
+    boardLabel: "An unbreakable basalt wall beyond a shallow stretch of water.",
+  },
+  'galeria-de-las-gotas': {
+    title: "Dripping Gallery",
+    hint: "Dig through the soft rock, then tunnel under the basalt before the water rises.",
+    boardLabel: "A low gallery below basalt, with slowly rising water.",
+  },
+  'lluvia-bajo-tierra': {
+    title: "Underground Rain",
+    hint: "Equip umbrellas during the fall and build across the channel.",
+    boardLabel: "A high hatch above a narrow bank and a deep channel.",
+  },
+  'a-contramarea': {
+    title: "Against the Tide",
+    hint: "Turn the crew with a blocker, tunnel left, then build across the channel.",
+    boardLabel: "A flooded drop on the right and an exit across a channel on the left.",
+  },
+  'la-esclusa': {
+    title: "The Floodgate",
+    hint: "Bridge the first channel, blast through the cracked rock and dig to the exit before the flood.",
+    boardLabel: "A channel, a cracked rock barrier and a gallery that eventually floods.",
+  },
+  'el-pulso-del-agua': {
+    title: "Pulse of the Water",
+    hint: "Build the upper route or give every mole Climb and wade through before the flood.",
+    boardLabel: "Two routes to the goal: a high bridge or a flooding basin below a basalt wall.",
+  },
+  'abre-el-desague': {
+    title: "Drain the Lake",
+    hint: "While the first mole crosses the ledge, give it Swim and then Tunnel. Once it cuts through the dam, the lake drains into the lower gallery on the left and the others can walk across.",
+    boardLabel: "A deep lake behind a soft rock dam, with a lower drainage gallery to the left.",
+  },
 };

@@ -164,3 +164,13 @@ it('has a bright original crystal score with independent tempo and continuous me
   expect(Math.min(...pitched.map(({ note }) => note))).toBeGreaterThanOrEqual(71);
   expect(new Set(CRYSTAL_SCORE.flat().map(({ layer }) => layer))).toEqual(new Set(['theme', 'rest', 'action']));
 });
+
+it('loops an ambient map score using the same musical voices without combat percussion', async () => {
+  const { ASTRAL_SCORE, ASTRAL_STEP_SECONDS, ASTRAL_MIX } = await import('./music/astral.js');
+  const events = ASTRAL_SCORE.flat();
+  expect(ASTRAL_STEP_SECONDS).toBeGreaterThan(STEP_SECONDS);
+  expect(ASTRAL_SCORE).toHaveLength(128);
+  expect(new Set(events.map(note => note.instrument))).toEqual(new Set(['glass', 'echo', 'pad', 'sub', 'mallet']));
+  expect(events.some(note => note.delay > 0)).toBe(true);
+  expect(ASTRAL_MIX.action).toBe(0);
+});

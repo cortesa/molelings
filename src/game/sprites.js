@@ -194,7 +194,18 @@ export const EXPLOSION_FRAMES = [0, 1, 2, 3].map(frame => cell(put => {
   }
 }));
 
-export const SPRITE_SHEETS = { walk, build, block, dig, tunnel, fall, impact, climb, mine };
+const swim = [0, 1, 2, 3].map(phase => cell(put => {
+  const bob = phase % 2;
+  put('deep', 1, 9 + bob, 8, 3);
+  put('plum', 2, 8 + bob, 6, 3);
+  head(put, 2, 1 + bob);
+  put('lilac', 5 + phase, 8 + bob, 4, 1);
+  put('glove', 9 + phase, 7 + (phase % 2), 2);
+  put('sole', 1, 11 - (phase % 2), 2);
+  put('deep', 3 + phase % 2, 12, 2, 2);
+  put('sole', 2 + phase % 2, 14, 2);
+}));
+export const SPRITE_SHEETS = { walk, build, block, dig, tunnel, fall, impact, climb, mine, swim };
 
 export function spriteFrame(role, tick, id, work = 0, age = 0) {
   const frames = SPRITE_SHEETS[role === 'fuse' ? 'fall' : role] ?? walk;
@@ -206,7 +217,7 @@ export function spriteFrame(role, tick, id, work = 0, age = 0) {
     const bob = phase % 30 >= 15 ? 1 : 0;
     return frames[look * 2 + bob];
   }
-  const cadence = role === 'climb' ? 8 : (role === 'fall' || role === 'fuse') ? 5 : 6;
+  const cadence = role === 'climb' || role === 'swim' ? 8 : (role === 'fall' || role === 'fuse') ? 5 : 6;
   return frames[Math.floor(tick / cadence + id) % frames.length];
 }
 
