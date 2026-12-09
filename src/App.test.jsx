@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import App, { embedFromSearch } from './App';
 import { localeFromSettings } from './i18n/index.js';
+import { SKILL_IDS } from './game/skills/catalog.js';
 
 it('selects and applies a skill to the leader without touching the board', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -26,7 +27,12 @@ it('selects and applies a skill to the leader without touching the board', async
     const block = panel.querySelector('button[data-icon="block"]');
     expect(el.querySelector('select[aria-label=Nivel]')).toBeNull();
     expect(block.getAttribute('aria-pressed')).toBe('true');
-    expect(build).toBeNull();
+    expect([...panel.querySelectorAll('.skill-tile')].map(button => button.dataset.icon)).toEqual(SKILL_IDS);
+    expect(build.disabled).toBe(true);
+    expect(build.textContent).toBe('0');
+    expect(build.getAttribute('aria-pressed')).toBe('false');
+    await act(async () => build.click());
+    expect(block.getAttribute('aria-pressed')).toBe('true');
     expect(block.getAttribute('aria-label')).toContain(block.title);
     expect(block.textContent).toBe('1');
     expect(panel.querySelector('.apply').disabled).toBe(true);
@@ -93,6 +99,8 @@ it('selects and applies a skill to the leader without touching the board', async
     await act(async () => apply.click());
     expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
     expect(block.disabled).toBe(true);
+    expect(block.textContent).toBe('0');
+    expect(block.getAttribute('aria-pressed')).toBe('false');
     expect(apply.disabled).toBe(true);
     const nuke = el.querySelector('.screen .board-nuke');
     expect(nuke.disabled).toBe(false);
@@ -136,7 +144,10 @@ it('selects and applies a skill to the leader without touching the board', async
     const buildInRavine = el.querySelector('button[data-icon="build"]');
     expect(buildInRavine.getAttribute('aria-pressed')).toBe('true');
     expect(buildInRavine.disabled).toBe(false);
-    expect(el.querySelector('button[data-icon="block"]')).toBeNull();
+    const blockInRavine = el.querySelector('button[data-icon="block"]');
+    expect(blockInRavine.disabled).toBe(true);
+    expect(blockInRavine.textContent).toBe('0');
+    expect([...el.querySelectorAll('.skill-tile')].map(button => button.dataset.icon)).toEqual(SKILL_IDS);
     expect(el.querySelector('.board-cta').textContent).toBe('Jugar');
 
     for (const [id, skill, feedback] of [['grieta', 'blast', 'Mecha encendida'],

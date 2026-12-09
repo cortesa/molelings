@@ -33,14 +33,15 @@ export function ControlPanel({ skills, game, t, children }) {
   }, [status, tool, inventory, definition, canApply]);
 
   return (
-    <div ref={panel} className="control-panel" data-skill-count={skills.length}>
+    <div ref={panel} className="control-panel">
       <canvas ref={surface} className="panel-art" aria-hidden="true" />
       <div className="panel-row skill-tray" role="group" aria-label={t.skills}>
-        {skills.map(({ id, name }) => (
-          <Pad key={id} icon={id} count={tools[id] ?? 0} title={name}
-            aria-label={name + ', ' + t.available(tools[id] ?? 0)} aria-pressed={id === tool}
-            disabled={!tools[id]} onClick={() => game.choose(id)} />
-        ))}
+        {skills.map(({ id, name }) => {
+          const count = tools[id] ?? 0;
+          return <Pad key={id} icon={id} count={count} title={name}
+            aria-label={name + ', ' + t.available(count)} aria-pressed={count > 0 && id === tool}
+            disabled={count === 0} onClick={() => game.choose(id)} />;
+        })}
       </div>
       <Pad icon="apply" className="apply" disabled={!canApply} onClick={game.applyToLeader}>
         {t.apply}
