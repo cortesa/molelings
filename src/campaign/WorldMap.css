@@ -222,6 +222,12 @@ canvas.island-art { width: auto; height: auto; max-width: 100%; aspect-ratio: 10
 @media (max-height: 460px) and (orientation: landscape) {
   .map-island .island-slot { width: min(100%, 7.5rem); }
 }
+.map-toolbar {
+  --world-metal: #8065a6; --world-rim: #dfcdf8; --world-dark: #322247; --world-text: #f0e2ff;
+}
+.map-settings { background: #261b36; }
+.map-settings .reset-progress { background: #4a2d3e; border-color: #ba8c9f; }
+.map-settings .reset-progress:disabled { opacity: .48; cursor: default; }
 .map-toolbar { position: absolute; z-index: 2; top: .5rem; right: .5rem; display: flex; gap: .28rem; }
 @media (max-width: 850px) {
   .map-toolbar { top: 4px; }

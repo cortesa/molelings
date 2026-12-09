@@ -9,9 +9,9 @@
 .pad:focus-visible { outline: 2px solid #fff0ab; outline-offset: -3px; z-index: 1; }
 .pad-icon { width: 16px; height: 16px; flex: 0 0 16px; }
 /* The canvas paints only the sprites; the HTML button provides the border and hit area. */
-.skill-tray { display: flex; flex-wrap: wrap; align-items: stretch; gap: .3rem; }
+.skill-tray { grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: .3rem; }
 .pad.skill-tile {
-  flex: 1 1 4.65rem; max-width: 7rem; min-width: 60px; min-height: 54px;
+  min-width: 60px; min-height: 54px;
   padding: 14px 0 0; border: 1px solid #896450; background: transparent;
 }
 .skill-tile .pad-icon { position: relative; width: 56px; height: 36px; flex: 0 0 56px; }
@@ -35,14 +35,7 @@
 }
 @media (orientation: landscape) and (max-height: 530px) {
   .control-panel { padding: .28rem; gap: .25rem; }
-  .pad.skill-tile { flex-basis: 3.9rem; }
 }
 @media (orientation: portrait) and (max-width: 520px) {
   .control-panel { padding: .25rem; gap: .25rem; }
-  .pad.skill-tile { flex-basis: 3.7rem; max-width: 5.2rem; }
-}
-@media (orientation: portrait) and (min-width: 335px) and (max-width: 520px) {
-  .control-panel:is([data-skill-count="1"], [data-skill-count="2"]) {
-    grid-template-columns: minmax(0, 1fr) minmax(10rem, 52%);
-  }
 }

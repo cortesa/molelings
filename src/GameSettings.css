@@ -9,8 +9,8 @@
   border: 2px solid var(--world-metal, #b98550);
   box-shadow: inset 0 2px var(--world-rim, #ffe0a2), 0 3px #160e0c;
 }
-.game-setting-sound { display: grid; width: 44px; height: 44px; place-items: center; padding: 7px; }
-.game-setting-sound svg { display: block; width: 24px; height: 24px; }
+.game-setting-sound, .game-setting-gear { display: grid; width: 44px; height: 44px; place-items: center; padding: 7px; }
+.game-setting-sound svg, .game-setting-gear svg { display: block; width: 24px; height: 24px; }
 .game-setting-sound[aria-pressed="false"] { color: #b6a094; }
 .game-setting-language { padding: .2rem .15rem; font: 700 .88rem "Pixelify Sans", ui-monospace, monospace; }
 .game-setting:active { transform: translateY(2px); }

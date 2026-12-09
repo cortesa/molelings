@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
 import { Campaign } from './Campaign.jsx';
 import { WORLD_LEVELS } from '../game/levels.js';
-import { SAVE_KEY } from './progress.js';
+import { SAVE_KEY, readCampaign } from './progress.js';
 import { WORLD_TRANSITION_MS } from './WorldMap.jsx';
 
 vi.mock('../App.jsx', () => ({
@@ -77,7 +77,7 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
     expect(el.querySelector('[data-preview]')).toBeNull();
     expect(audio.setWorld).toHaveBeenLastCalledWith('map');
     expect(audio.unlock).toHaveBeenCalledOnce();
-    expect(el.querySelector('.map-sound').getAttribute('aria-pressed')).toBe('false');
+    expect(el.querySelector('.map-settings .game-setting-sound').getAttribute('aria-pressed')).toBe('false');
     await click(el.querySelector('[data-world=crystal].map-island'));
     expect(el.querySelector('output').textContent).toBe(crystal.levels[0].id);
     expect(audio.setWorld).toHaveBeenLastCalledWith('crystal');
@@ -104,13 +104,22 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
   }
 });
 
-it('offers the compact language control on the embedded map and carries the choice into play', async () => {
+it('changes language from the map settings and carries the choice into play', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const el = document.createElement('div'), root = createRoot(el);
   const originalUrl = window.location.href;
   try {
     await act(async () => root.render(<Campaign initialLocale="es" embed />));
-    const locale = el.querySelector('.map-toolbar select');
+    const gear = el.querySelector('.map-toolbar > button');
+    const dialog = el.querySelector('.map-settings');
+    dialog.showModal ??= () => { dialog.open = true; };
+    dialog.close ??= () => { dialog.open = false; };
+    expect(el.querySelectorAll('.map-toolbar > button')).toHaveLength(1);
+    expect(gear.getAttribute('aria-label')).toBe('Ajustes');
+    expect(dialog.open).toBe(false);
+    await act(async () => gear.click());
+    expect(dialog.open).toBe(true);
+    const locale = dialog.querySelector('select');
     expect(locale.getAttribute('aria-label')).toBe('Idioma');
     await act(async () => {
       locale.value = 'en';
@@ -123,12 +132,60 @@ it('offers the compact language control on the embedded map and carries the choi
     expect(el.querySelector('.map-heading').textContent).toBe('Molelings');
     expect(el.querySelector('[data-world=flooded] .island-title').textContent).toBe('Flooded');
     expect(el.querySelector('.map-island[data-world="cave"]').getAttribute('aria-label')).toMatch(/^Cave:/);
+    await act(async () => dialog.querySelector('.dialog-actions button:last-child').click());
+    expect(dialog.open).toBe(false);
     await act(async () => el.querySelector('.map-island[data-world="cave"]').click());
     expect(el.querySelector('.map-toolbar')).toBeNull();
     expect(document.documentElement.lang).toBe('en');
   } finally {
     await act(async () => root.unmount());
     window.history.replaceState(window.history.state, '', originalUrl);
+    vi.unstubAllGlobals();
+  }
+});
+
+it('confirms reset only from map settings and persists only the empty campaign save', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const el = document.createElement('div'), root = createRoot(el);
+  document.body.append(el);
+  const [cave, crystal] = WORLD_LEVELS;
+  const cleared = [...cave.levels.map(l => l.id), crystal.levels[0].id];
+  const data = new Map([[SAVE_KEY, JSON.stringify(cleared)], ['lemmings-sound', 'off'], ['other', 'keep']]);
+  const storage = { getItem: key => data.get(key), setItem: vi.fn((key, value) => data.set(key, value)) };
+  const audio = Object.fromEntries(['setAudible', 'setWorld', 'setPlaying', 'setEnabled', 'unlock', 'dispose']
+    .map(name => [name, vi.fn()]));
+  const click = async target => { await act(async () => target.click()); };
+  const island = id => el.querySelector(`.map-island[data-world="${id}"]`);
+  try {
+    await act(async () => root.render(<Campaign initialLocale="es" storage={storage} audioController={audio} />));
+    expect(island('crystal').disabled).toBe(false);
+    const dialog = el.querySelector('.map-settings');
+    dialog.showModal ??= () => { dialog.open = true; };
+    dialog.close ??= () => { dialog.open = false; };
+    await click(el.querySelector('.map-toolbar > button'));
+    const reset = dialog.querySelector('.reset-progress');
+    await click(reset);
+    expect(dialog.querySelector('h2').textContent).toBe('¿Reiniciar el progreso?');
+    expect(document.activeElement.textContent).toBe('Cancelar');
+    await click(dialog.querySelector('.nuke-actions button:first-child'));
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(island('crystal').disabled).toBe(false);
+    await click(reset);
+    await click(dialog.querySelector('.confirm-reset'));
+    expect(dialog.open).toBe(false);
+    expect(storage.setItem).toHaveBeenCalledExactlyOnceWith(SAVE_KEY, '[]');
+    expect([...readCampaign(storage)]).toEqual([]);
+    expect(data.get('lemmings-sound')).toBe('off');
+    expect(data.get('other')).toBe('keep');
+    expect(island('cave').querySelector('progress').value).toBe(0);
+    expect(island('crystal').disabled).toBe(true);
+    expect(reset.disabled).toBe(true);
+    await click(island('cave'));
+    expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
+    expect(el.querySelector('.reset-progress')).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    el.remove();
     vi.unstubAllGlobals();
   }
 });

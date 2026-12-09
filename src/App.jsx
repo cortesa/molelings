@@ -31,8 +31,11 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
     : game;
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
-  const skills = SKILL_IDS.filter(id => level.tools[id] > 0)
-    .map(id => ({ id, name: copy[locale].skills[id][0] }));
+  const skills = SKILL_IDS.map(id => ({ id, name: copy[locale].skills[id][0] }));
+  // Reserve the space required by this level's possible feedback. Otherwise
+  // selecting another skill restores the original hint and resizes the board.
+  const hintSizes = new Set([hint, t.nukeActive, ...SKILL_IDS.flatMap(id =>
+    level.tools[id] > 0 ? copy[locale].skills[id].slice(1) : [])]);
 
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
   useEffect(() => {
@@ -53,7 +56,10 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
       <ControlPanel skills={skills} game={game} t={t}>
         <div className="round-readout">
           <span className="round-name">{localNumber}. {title}</span>
-          <p className="hint" aria-live="polite">{messageCopy(game.message, locale) || hint}</p>
+          <div className="hint-slot">
+            {[...hintSizes].map(text => <span className="hint hint-size" key={text} aria-hidden="true">{text}</span>)}
+            <p className="hint" aria-live="polite">{messageCopy(game.message, locale) || hint}</p>
+          </div>
           <div className="round-foot">
             <span>{view.saved >= goal && status !== 'finished'
               ? (left === 1 && view.guardRemains ? t.guardRemains : t.goalMet(left))

@@ -57,6 +57,16 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
     if (next.unlock) setUnlock(next.unlock);
   }, [storage]);
 
+  function resetProgress() {
+    // Drop only the campaign save, keeping sound and language preferences.
+    const empty = new Set();
+    progressRef.current = empty;
+    setCompleted(empty);
+    setUnlock(null);
+    setHighlighted(null);
+    saveCampaign(empty, storage);
+  }
+
   function enter(id) {
     const world = worlds.find(entry => entry.id === id);
     if (!world?.unlocked) return;
@@ -120,7 +130,8 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
         campaign={{ world: playing.world, initialLevel: playing.level, onWin: playing.practice ? undefined : onWin,
           goToMap, unlock: playing.practice ? null : unlock, practice: playing.practice }} />
       : <WorldMap worlds={worlds} locale={locale} onLanguage={changeLanguage}
-        onEnter={enter} highlighted={highlighted} embed={embed} sound={mapSound} onToggleSound={toggleMapSound} />}
+        onEnter={enter} highlighted={highlighted} embed={embed} sound={mapSound} onToggleSound={toggleMapSound}
+        canReset={completed.size > 0} onReset={resetProgress} />}
     {PreviewTools && <Suspense fallback={null}><PreviewTools locale={locale}
       onLevel={previewLevel} onTransition={previewTransition} /></Suspense>}
   </>;
