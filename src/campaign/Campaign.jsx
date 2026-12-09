@@ -126,11 +126,6 @@ export function Campaign({ initialLocale = localeFromSettings(), embed = embedFr
     }, { start: playMap, finish: () => { if (journey) setTransition(journey); } });
   }, [fade, playMap, playing, unlock]);
 
-  useEffect(() => {
-    // Both paths use the real journey; only live wins change the save.
-    if (unlock && playing) goToMap();
-  }, [goToMap, playing, unlock]);
-
   function previewLevel(id) {
     const level = LEVELS.find(candidate => candidate.id === id);
     if (!level) return;

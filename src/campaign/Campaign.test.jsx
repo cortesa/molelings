@@ -42,6 +42,9 @@ it('opens and persists a new portal with one skippable transition', async () => 
     await click(button('cave'));
     expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
     await click(el.querySelector('button'));
+    expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
+    expect(el.querySelector('.map-journey-caption')).toBeNull();
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Map'));
     expect(el.querySelector('.map-journey-caption strong').textContent).toBe('Cristal');
     await click(el.querySelector('.transition-skip'));
     expect(el.querySelector('output').textContent).toBe(crystal.levels[0].id);
@@ -241,6 +244,10 @@ it('fades out and in before the world-map journey, then fades into the first lev
     expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
     await time(FADE_HALF_MS);
     await click(el.querySelector('button'));
+    await time(5000);
+    expect(fade()).toBeUndefined();
+    expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Map'));
     expect(fade()).toBe('out');
     await time(FADE_HALF_MS);
     expect(fade()).toBe('in');
@@ -293,6 +300,10 @@ it.each([0, 1])('rehearses the final win of world %i through the real fade and j
     await click(el.querySelector('[data-test-final]'));
     expect(el.querySelector('output').textContent).toBe(from.levels.at(-1).id);
     await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Finish'));
+    await time(5000);
+    expect(el.querySelector('.scene-fade')).toBeNull();
+    expect(el.querySelector('output').textContent).toBe(from.levels.at(-1).id);
+    await click([...el.querySelectorAll('button')].find(button => button.textContent === 'Map'));
     expect(el.querySelector('.scene-fade').dataset.phase).toBe('out');
     await time(FADE_HALF_MS);
     expect(el.querySelector('.scene-fade').dataset.phase).toBe('in');

@@ -25,9 +25,10 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
   const { title, hint, boardLabel } = levelCopy(level, locale);
   const world = WORLD_LEVELS.find(candidate => candidate.id === level.world) ?? WORLD_LEVELS[0];
   const localNumber = world.levels.findIndex(item => item.id === level.id) + 1;
-  const backAfterWin = !!campaign && (campaign.practice || campaign.unlock || localNumber === world.levels.length);
-  const boardGame = backAfterWin && status === 'finished' && view.result === 'win'
-    ? { ...game, primaryLabel: campaign.unlock ? t.nextWorld : map.map, toggle: campaign.goToMap }
+  const backAfterWin = !!campaign && status === 'finished' && view.result === 'win'
+    && (campaign.practice || campaign.unlock || localNumber === world.levels.length);
+  const boardGame = backAfterWin
+    ? { ...game, primaryLabel: map.map, toggle: campaign.goToMap }
     : game;
   const goal = level.goal, total = level.releaseTicks.length;
   const left = total - view.saved - view.lost;
@@ -64,7 +65,7 @@ export default function App({ embed = embedFromSearch(), initialLocale = localeF
             <span>{view.saved >= goal && status !== 'finished'
               ? (left === 1 && view.guardRemains ? t.guardRemains : t.goalMet(left))
               : t.goal(goal, view.lost) + (view.leftBehind > 0 ? ' · ' + t.leftBehind(view.leftBehind) : '')}</span>
-            {campaign && <button className="campaign-back" type="button" disabled={status === 'running' || game.confirmingNuke}
+            {campaign && !backAfterWin && <button className="campaign-back" type="button" disabled={status === 'running' || game.confirmingNuke}
               onClick={campaign.goToMap}>{map.map}</button>}
           </div>
         </div>
