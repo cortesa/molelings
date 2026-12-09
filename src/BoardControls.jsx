@@ -1,5 +1,5 @@
 import React, { useId, useRef } from 'react';
-import { SoundButton, LanguageSelect } from './GameSettings.jsx';
+import { GearIcon, SettingsOptions } from './GameSettings.jsx';
 import { useBoardDialog } from './useBoardDialog.js';
 import './BoardControls.css';
 
@@ -24,10 +24,7 @@ export function BoardControls({ game, goal, total, world, locale, onLanguage, t 
     <div ref={controls} className="board-controls" data-world={world}>
       <button type="button" className="board-settings" aria-label={t.settings} title={t.settings}
         aria-haspopup="dialog" disabled={confirmingNuke} onClick={game.openSettings}>
-        <svg viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
-          <path fill="currentColor" fillRule="evenodd"
-            d="M10 1h4v4l2 1 3-3 3 3-3 3 1 1h3v4h-3l-1 2 3 3-3 3-3-3-2 1v3h-4v-3l-2-1-3 3-3-3 3-3-1-2H1v-4h3l1-2-3-3 3-3 3 3 2-1zM10 8h4l2 2v4l-2 2h-4l-2-2v-4z" />
-        </svg>
+        <GearIcon />
       </button>
       <div className="board-toolbar">
         <div className="board-hud" aria-label={t.score}>
@@ -46,14 +43,8 @@ export function BoardControls({ game, goal, total, world, locale, onLanguage, t 
         onCancel={event => { event.preventDefault(); game.closeSettings(); }}>
         <h2 id={id + '-settings'}>{t.settings}</h2>
         {(status === 'running' || status === 'paused') && <p className="settings-paused">{t.paused}</p>}
-        <div className="settings-options">
-          <div className="settings-row"><span>{t.sound}</span>
-            <SoundButton enabled={sound} onToggle={game.toggleSound} t={t} />
-          </div>
-          <div className="settings-row"><span>{t.language}</span>
-            <LanguageSelect locale={locale} onLanguage={onLanguage} t={t} />
-          </div>
-        </div>
+        <SettingsOptions sound={sound} locale={locale} onToggleSound={game.toggleSound}
+          onLanguage={onLanguage} t={t} />
         <div className="dialog-actions">
           <button type="button" ref={settingsClose} onClick={game.closeSettings}>
             {status === 'running' ? t.resume : t.close}

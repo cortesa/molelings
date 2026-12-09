@@ -96,8 +96,12 @@ it('selects and applies a skill to the leader without touching the board', async
     await act(async () => settingsDialog.dispatchEvent(new Event('cancel', { cancelable: true })));
     expect(settingsDialog.open).toBe(false);
     expect(apply.disabled).toBe(false);
+    const reservedHints = [...el.querySelectorAll('.hint-size')];
+    expect(reservedHints.some(hint => hint.textContent === 'Bloqueador asignado.')).toBe(true);
+    expect(reservedHints.every(hint => hint.getAttribute('aria-hidden') === 'true')).toBe(true);
     await act(async () => apply.click());
-    expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
+    expect(el.querySelector('p.hint').textContent).toBe('Bloqueador asignado.');
+    expect([...el.querySelectorAll('.hint-size')]).toEqual(reservedHints);
     expect(block.disabled).toBe(true);
     expect(block.textContent).toBe('0');
     expect(block.getAttribute('aria-pressed')).toBe('false');
@@ -123,7 +127,7 @@ it('selects and applies a skill to the leader without touching the board', async
     expect(dialog.style.getPropertyValue('--frame-y')).toBe('152px');
     expect(dialog.style.getPropertyValue('--frame-width')).toBe('320px');
     expect(document.activeElement).toBe(dialog.querySelector('button'));
-    expect(el.querySelector('.hint').textContent).toBe('Bloqueador asignado.');
+    expect(el.querySelector('p.hint').textContent).toBe('Bloqueador asignado.');
     await act(async () => dialog.querySelector('button').click());
     expect(dialog.open).toBe(false);
     expect(el.querySelector('.board-cta')).toBeNull();
@@ -135,7 +139,7 @@ it('selects and applies a skill to the leader without touching the board', async
     await act(async () => dialog.querySelector('button:last-child').click());
     expect(dialog.open).toBe(false);
     expect(nuke.disabled).toBe(true);
-    expect(el.querySelector('.hint').textContent).toContain('cuenta atrás');
+    expect(el.querySelector('p.hint').textContent).toContain('cuenta atrás');
     await act(async () => {
       for (let time = 0; time <= 4100; time += 50) nextFrame(time);
     });
@@ -161,7 +165,7 @@ it('selects and applies a skill to the leader without touching the board', async
       });
       await act(async () => el.querySelector('.apply').click());
       expect(skillButton.disabled).toBe(true);
-      expect(el.querySelector('.hint').textContent).toContain(feedback);
+      expect(el.querySelector('p.hint').textContent).toContain(feedback);
     }
 
   } finally {

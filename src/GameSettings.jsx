@@ -19,3 +19,21 @@ export function LanguageSelect({ locale, onLanguage, t, className = '' }) {
     <option value="es" lang="es">ES</option><option value="en" lang="en">EN</option>
   </select>;
 }
+
+export function GearIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true" shapeRendering="crispEdges">
+    <path fill="currentColor" fillRule="evenodd"
+      d="M10 1h4v4l2 1 3-3 3 3-3 3 1 1h3v4h-3l-1 2 3 3-3 3-3-3-2 1v3h-4v-3l-2-1-3 3-3-3 3-3-1-2H1v-4h3l1-2-3-3 3-3 3 3 2-1zM10 8h4l2 2v4l-2 2h-4l-2-2v-4z" />
+  </svg>;
+}
+
+export function SettingsOptions({ sound, onToggleSound, locale, onLanguage, t }) {
+  return <div className="settings-options">
+    <div className="settings-row"><span>{t.sound}</span>
+      <SoundButton enabled={sound} onToggle={onToggleSound} t={t} />
+    </div>
+    <div className="settings-row"><span>{t.language}</span>
+      <LanguageSelect locale={locale} onLanguage={onLanguage} t={t} />
+    </div>
+  </div>;
+}
