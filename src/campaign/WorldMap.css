@@ -6,7 +6,7 @@
   font-display: swap;
 }
 
-.world-map, .world-transition {
+.world-map {
   --map-ink: #eae1fb;
   --map-font: "Pixelify Sans", ui-monospace, monospace;
   font-family: var(--map-font);
@@ -39,7 +39,7 @@
   margin: 0 0 .45rem;
   padding-top: 50px;
 }
-.map-heading p, .transition-copy p {
+.map-heading p {
   margin: 0;
   color: #eebd83;
   font-size: .9rem;
@@ -47,7 +47,7 @@
   letter-spacing: .18em;
   text-transform: uppercase;
 }
-.map-heading h1, .transition-copy h1 {
+.map-heading h1 {
   margin: .15rem 0;
   font: 700 clamp(1.95rem, 5.4vw, 3.32rem)/1.08 var(--map-font);
   text-shadow: 2px 3px #160d24;
@@ -59,7 +59,7 @@
   font-weight: 600;
   line-height: 1.08;
 }
-.map-heading h1:focus, .transition-copy h1:focus { outline: none; }
+.map-heading h1:focus { outline: none; }
 
 .map-islands {
   display: grid;
@@ -162,37 +162,21 @@
 .campaign-back:disabled { opacity: .55; cursor: default; }
 .game[data-embed] .campaign-back { max-width: 7.3rem; padding: .25rem .38rem; line-height: 1.05; }
 
-.world-transition { min-height: min(100dvh, 36rem); text-align: center; --journey-color: #ae8dfa; }
-.world-transition[data-world="flooded"] { --journey-color: #76ddcd; }
-.transition-scene { position: relative; height: clamp(7rem, 35vh, 15rem); width: min(85vw, 24rem); margin: 0 auto; }
-.transition-departure, .transition-arrival {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+.map-journey-skip {
+  position: absolute; z-index: 3; top: .5rem; right: .5rem;
+  font: 600 .85rem var(--map-font); cursor: pointer; min-height: 44px;
 }
-.transition-scene .island-art { max-height: 90%; }
-.transition-departure { animation: journey-out var(--portal-duration) both ease-in; }
-.transition-arrival { animation: journey-in var(--portal-duration) both ease-out; }
-.transition-rings {
-  position: absolute;
-  left: 50%;
-  top: 49%;
-  width: 2rem;
-  aspect-ratio: 1;
-  outline: .25rem solid var(--journey-color);
-  box-shadow: 0 0 2.2rem var(--journey-color);
-  border-radius: 40%;
-  animation: journey-ring var(--portal-duration) both ease-out;
+.map-journey-caption {
+  position: absolute; z-index: 2; bottom: .45rem; left: 50%; transform: translateX(-50%);
+  max-width: calc(100% - 1rem); width: max-content; text-align: center;
+  font: 500 .9rem var(--map-font); color: #e6d8f8; background: #251b36ef;
+  border: 1px solid #6f557b; padding: .2rem .55rem;
+  pointer-events: none;
+  animation: journey-caption-in .22s .3s ease-out both;
 }
-.transition-copy { position: relative; animation: journey-title var(--portal-duration) both; }
-.transition-copy h1 { color: var(--journey-color); }
-.transition-copy span { color: #e6d8f8; }
-.transition-skip { font: 600 .95rem var(--map-font); margin-top: 1.2rem; justify-self: center; position: relative; cursor: pointer; }
-@keyframes journey-out { 0%, 12% { opacity: 1; transform: scale(1); } 52%, 100% { opacity: 0; transform: scale(3.2); } }
-@keyframes journey-in { 0%, 33% { opacity: 0; transform: scale(.58); } 75%, 100% { opacity: 1; transform: scale(1); } }
-@keyframes journey-ring { 0%, 26% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 44% { opacity: .55; } 76%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(5.5); } }
-@keyframes journey-title { 0%, 38% { opacity: 0; } 74%, 100% { opacity: 1; } }
+.map-journey-caption strong { color: #fff0b7; }
+@keyframes journey-caption-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .map-journey-caption { animation: none; } }
 
 @media (max-width: 440px) {
   .map-island .island-art { max-height: 7.2rem; }
@@ -207,15 +191,7 @@
   .map-heading h1 { font-size: clamp(1.8rem, 5vw, 2.75rem); }
   .island-title { font-size: clamp(1.08rem, 2.7vw, 1.4rem); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .transition-arrival, .transition-copy { animation: none !important; }
-  .transition-departure, .transition-rings { display: none; }
-}
-
-/* Retain the game's pixel grid instead of smoothing the sampled tiles. */
-canvas.island-art { width: auto; height: auto; max-width: 100%; aspect-ratio: 106 / 71; image-rendering: pixelated; }
 .map-island .island-slot { width: min(100%, 12rem); height: auto; max-height: none; aspect-ratio: 106 / 71; }
-.transition-scene canvas.island-art { width: min(80%, 19rem); max-height: 100%; object-fit: contain; }
 @media (max-width: 440px) {
   .map-island .island-slot { width: min(100%, 9.5rem); }
 }

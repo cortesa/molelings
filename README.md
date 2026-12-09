@@ -68,6 +68,11 @@ contains no level selector. For an internal QA preview only, build with
 `VITE_MOLELINGS_TEST_TOOLS=1 npm run build` to enable the collapsible side panel.
 Its level jumps and world transitions never update campaign progress.
 
+Campaign levels are linear. Entering a portal always starts that world at
+level one, while previously cleared levels and unlocked worlds keep their
+progress marks. Completing a world for the first time returns to the map
+and plays the next portal's journey.
+
 ### Sound effects
 
 The default samples are in `src/game/samples/`. Replace the matching WAV and run

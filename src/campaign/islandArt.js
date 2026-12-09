@@ -10,6 +10,7 @@ export const ISLAND_PORTAL = { x: 52, y: 33 };
 
 const sampled = new WeakMap();
 const worlds = Object.fromEntries(WORLD_LEVELS.map(({ id, levels }) => [id, levels[0]]));
+export const islandPortal = world => ({ ...(worlds[world] ?? worlds.cave).exit, ...ISLAND_PORTAL });
 
 // Only the shape is new. Every ground cell is sampled in the source stage's
 // original coordinates, with its own seed, palette, materials and grass.
@@ -54,7 +55,7 @@ export function paintWorldIslandTerrain(rect, world, overflow = false) {
 }
 
 export function paintWorldIslandFeatures(rect, world, locked, tick = 0, overflow = false) {
-  const { source, pond, lake } = layerFor(world);
+  const { pond, lake } = layerFor(world);
   if (pond && !overflow) {
     // A real piece of Vado de musgo, drawn with the same liquid painter.
     paintWater((color, x, y, w, h) => {
@@ -66,7 +67,7 @@ export function paintWorldIslandFeatures(rect, world, locked, tick = 0, overflow
       }
     }, lake, tick);
   }
-  paintExitPortal(rect, tick, { ...source.exit, ...ISLAND_PORTAL }, { world, exitClosed: locked });
+  paintExitPortal(rect, tick, islandPortal(world), { world, exitClosed: locked });
 }
 
 export function paintWorldIsland(rect, world, locked, tick = 0) {

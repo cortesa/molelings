@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, WORLD_LEVELS } from '../game/levels.js';
-import { SAVE_KEY, clearLevel, worldProgress, resumeAt, readCampaign, saveCampaign } from './progress.js';
+import { SAVE_KEY, clearLevel, worldProgress, readCampaign, saveCampaign } from './progress.js';
 
 describe('world progression', () => {
   const [cave, crystal, flooded] = WORLD_LEVELS;
@@ -8,7 +8,6 @@ describe('world progression', () => {
   it('only unlocks the very next world, and only after every level in the current world', () => {
     const almostCave = new Set(ids(cave).slice(1));
     expect(worldProgress(almostCave).map(world => world.unlocked)).toEqual([true, false, false]);
-    expect(resumeAt(cave, almostCave)).toBe(cave.levels[0].id);
     expect(clearLevel(almostCave, flooded.levels[0].id).completed).toBe(almostCave);
     const openedCrystal = clearLevel(almostCave, cave.levels[0].id);
     expect(openedCrystal.unlock).toBe('crystal');
@@ -19,6 +18,14 @@ describe('world progression', () => {
     expect(openedFlood.unlock).toBe('flooded');
     const fullyCleared = new Set(LEVELS.map(level => level.id));
     expect(worldProgress(fullyCleared).every(world => world.complete && world.unlocked)).toBe(true);
+  });
+
+  it('refuses to record a later level before every preceding stage', () => {
+    const initial = new Set([cave.levels[0].id]);
+    expect(clearLevel(initial, cave.levels[4].id).completed).toBe(initial);
+    const next = clearLevel(initial, cave.levels[1].id).completed;
+    expect([...next]).toEqual(ids(cave).slice(0, 2));
+    expect(clearLevel(next, cave.levels[4].id).completed).toBe(next);
   });
 
   it('saves identifiers once, ignores obsolete data and works without storage', () => {

@@ -1,10 +1,13 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { Campaign } from './Campaign.jsx';
 import { WORLD_LEVELS } from '../game/levels.js';
 import { SAVE_KEY, readCampaign } from './progress.js';
-import { WORLD_TRANSITION_MS } from './WorldMap.jsx';
+import { FADE_HALF_MS } from '../SceneFade.jsx';
+import { journeyDuration, JOURNEY_LEAD_MS } from './mapJourney.js';
+
+beforeEach(() => vi.stubGlobal('matchMedia', () => ({ matches: true })));
 
 vi.mock('../App.jsx', () => ({
   embedFromSearch: () => false,
@@ -39,14 +42,13 @@ it('opens and persists a new portal with one skippable transition', async () => 
     await click(button('cave'));
     expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
     await click(el.querySelector('button'));
-    await click(el.querySelectorAll('button')[1]);
-    expect(el.querySelector('.world-transition h1').textContent).toBe('Cristal');
+    expect(el.querySelector('.map-journey-caption strong').textContent).toBe('Cristal');
     await click(el.querySelector('.transition-skip'));
     expect(button('cave').querySelector('progress').value).toBe(cave.levels.length);
     expect(button('crystal').disabled).toBe(false);
     expect(button('flooded').disabled).toBe(true);
     expect(JSON.parse(data.get(SAVE_KEY))).toHaveLength(cave.levels.length);
-    await act(async () => vi.advanceTimersByTime(WORLD_TRANSITION_MS));
+    await act(async () => vi.advanceTimersByTime(1500));
     await click(button('crystal'));
     expect(el.querySelector('output').textContent).toBe(crystal.levels[0].id);
   } finally {
@@ -94,7 +96,7 @@ it('starts the chosen music on the portal click, and keeps preview jumps out of 
     await click(el.querySelector('button'));
     expect(storage.setItem).not.toHaveBeenCalled();
     await click(el.querySelector('[data-preview] button:nth-child(2)'));
-    expect(el.querySelector('.world-transition h1').textContent).toBe('Inundado');
+    expect(el.querySelector('.map-journey-caption strong').textContent).toBe('Inundado');
     await click(el.querySelector('.transition-skip'));
     expect(el.querySelector('[data-world=flooded].map-island').disabled).toBe(true);
   } finally {
@@ -186,6 +188,71 @@ it('confirms reset only from map settings and persists only the empty campaign s
   } finally {
     await act(async () => root.unmount());
     el.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+it('re-enters a visited world at level one without clearing its recorded progress', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const el = document.createElement('div'), root = createRoot(el);
+  const cave = WORLD_LEVELS[0], saved = cave.levels.slice(0, 4).map(l => l.id);
+  const storage = { getItem: key => key === SAVE_KEY ? JSON.stringify(saved) : null, setItem: vi.fn() };
+  const click = async target => act(async () => target.click());
+  const portal = () => el.querySelector('.map-island[data-world="cave"]');
+  try {
+    await act(async () => root.render(<Campaign initialLocale="es" storage={storage} />));
+    expect(portal().querySelector('progress').value).toBe(4);
+    await click(portal());
+    expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
+    await click(el.querySelectorAll('button')[1]);
+    expect(portal().querySelector('progress').value).toBe(4);
+    await click(portal());
+    expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});
+
+it('fades out and in before the world-map journey, then leaves the new portal usable', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const el = document.createElement('div'), root = createRoot(el);
+  const cave = WORLD_LEVELS[0];
+  const store = new Map([[SAVE_KEY, JSON.stringify(cave.levels.slice(1).map(l => l.id))]]);
+  const storage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
+  const time = async ms => act(async () => vi.advanceTimersByTime(ms));
+  const click = async target => act(async () => target.click());
+  const fade = () => el.querySelector('.scene-fade')?.dataset.phase;
+  const journey = () => el.querySelector('.world-map').dataset.journey;
+  try {
+    await act(async () => root.render(<Campaign initialLocale="es" storage={storage} />));
+    await click(el.querySelector('[data-world=cave].map-island'));
+    expect(fade()).toBe('out');
+    expect(journey()).toBeUndefined();
+    await time(FADE_HALF_MS);
+    expect(fade()).toBe('in');
+    expect(el.querySelector('output').textContent).toBe(cave.levels[0].id);
+    await time(FADE_HALF_MS);
+    await click(el.querySelector('button'));
+    expect(fade()).toBe('out');
+    await time(FADE_HALF_MS);
+    expect(fade()).toBe('in');
+    expect(journey()).toBeUndefined();
+    await time(FADE_HALF_MS);
+    expect(fade()).toBeUndefined();
+    expect(journey()).toBe('cave-crystal');
+    expect(el.querySelector('[data-world=crystal].map-island').disabled).toBe(true);
+    await time(JOURNEY_LEAD_MS + journeyDuration('cave', 'crystal') - 1);
+    expect(journey()).toBe('cave-crystal');
+    await time(1);
+    expect(journey()).toBeUndefined();
+    expect(el.querySelector('[data-world=crystal].map-island').disabled).toBe(false);
+  } finally {
+    await act(async () => root.unmount());
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   }
 });

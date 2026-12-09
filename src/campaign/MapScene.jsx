@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { ISLAND_WIDTH, ISLAND_HEIGHT, paintWorldIslandTerrain, paintWorldIslandFeatures } from './islandArt.js';
 import { MAP_ISLAND_TAIL, paintMapIslandAmbience, waterfallLanding } from './mapIslandAmbience.js';
+import { createJourneyRoute, JOURNEY_LEAD_MS, paintJourney } from './mapJourney.js';
 import { paintIslandTrails, paintStarfield } from './mapSceneArt.js';
 
-export function MapScene({ worldTiles = false }) {
+export function MapScene({ journey }) {
   const canvas = useRef(null);
   useEffect(() => {
     if (!globalThis.CanvasRenderingContext2D) return;
@@ -23,8 +24,9 @@ export function MapScene({ worldTiles = false }) {
       target.fillRect(...bounds);
     };
     const effectRect = paintRect(frameCtx);
-    const tiles = () => worldTiles ? [...host.querySelectorAll('[data-map-tile]')] : [];
-    let islands = [], animation, previous = -Infinity;
+    const tiles = () => [...host.querySelectorAll('[data-map-tile]')];
+    let islands = [], route, animation, previous = -Infinity;
+    const journeyStart = performance.now();
 
     const draw = time => {
       ctx.clearRect(0, 0, surface.width, surface.height);
@@ -52,6 +54,10 @@ export function MapScene({ worldTiles = false }) {
         ctx.drawImage(frame, x, y, w, h * frame.height / ISLAND_HEIGHT);
       }
       ctx.globalAlpha = 1;
+      if (route && !media?.matches && time - journeyStart >= JOURNEY_LEAD_MS) {
+        const phase = paintJourney(paintRect(ctx), route, time - journeyStart - JOURNEY_LEAD_MS);
+        if (surface.dataset.journeyPhase !== phase) surface.dataset.journeyPhase = phase;
+      }
     };
 
     const measure = () => {
@@ -67,6 +73,7 @@ export function MapScene({ worldTiles = false }) {
           x: Math.round((r.left - top.left + host.scrollLeft) / 2), y: Math.round((r.top - top.top + host.scrollTop) / 2),
           w: Math.round(r.width / 2), h: Math.round(r.height / 2) };
       });
+      route = journey && createJourneyRoute(islands, journey.from, journey.to);
       surface.style.height = `${height}px`;
       surface.width = Math.max(1, Math.ceil(host.clientWidth / 2));
       surface.height = Math.max(1, Math.ceil(height / 2));
@@ -100,10 +107,11 @@ export function MapScene({ worldTiles = false }) {
     media?.addEventListener?.('change', syncMotion);
     return () => {
       cancelAnimationFrame(animation);
+      delete surface.dataset.journeyPhase;
       resize?.disconnect();
       window.removeEventListener('resize', measure);
       media?.removeEventListener?.('change', syncMotion);
     };
-  }, [worldTiles]);
+  }, [journey]);
   return <canvas ref={canvas} className="map-scene" aria-hidden="true" />;
 }
