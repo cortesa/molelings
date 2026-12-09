@@ -23,7 +23,7 @@ export function paintRescue(rect, rescue, exit, tick) {
   const inward = Math.min(1, age / HOP_TICKS);
   const drop = Math.max(0, (age - HOP_TICKS) / (RESCUE_TICKS - HOP_TICKS));
   const y = rescue.y - HOP_HEIGHT * (1 - (1 - inward) ** 2) + (SPRITE_HEIGHT + HOP_HEIGHT) * drop ** 2;
-  // Ease the occlusion as the mole passes the arch, especially on compact exits.
+  // Ease the occlusion as the mole passes the arch.
   const approach = Math.max(0, 1 - (age - HOP_TICKS) / 6);
   const canopy = Math.ceil(approach * SPRITE_HEIGHT);
   const margin = Math.ceil(approach * 2);

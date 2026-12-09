@@ -15,11 +15,11 @@
 }
 .round-name { color: #f9db92; }
 .hint { color: #fff0d6; margin: 0; font-weight: normal; }
-.hint-slot { display: grid; min-width: 0; overflow-wrap: anywhere; }
-.hint-slot > .hint { grid-area: 1 / 1; }
-.hint-slot > .hint-size { visibility: hidden; pointer-events: none; }
-.round-foot { display: flex; gap: .25rem .55rem; align-items: center; flex-wrap: wrap; justify-content: space-between; color: #d7c6de; }
-.round-foot .campaign-back { margin-left: auto; min-height: 2rem; }
+.stable-text { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.stable-text > * { grid-area: 1 / 1; }
+.layout-sample { visibility: hidden; pointer-events: none; }
+.round-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .55rem; align-items: center; color: #d7c6de; }
+.round-foot .campaign-back { box-sizing: border-box; display: inline-grid; place-items: center; margin-left: auto; min-height: 2rem; text-align: center; }
 @media (orientation: landscape) and (max-height: 530px) {
   .cabinet { grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(10rem, 26vw, 15rem); gap: .45rem; }
   .cabinet .control-panel { max-height: 100%; overflow: auto; align-self: center; }

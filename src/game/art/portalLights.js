@@ -35,12 +35,7 @@ function quartz(rect, tick) {
 
 // Keep the same light animation wherever the shared exit portal is painted.
 export function paintPortalLights(rect, tick, exit, world) {
-  const scale = exit.compact ? .56 : 1;
-  const anchor = (color, dx, dy, w, h) => {
-    const top = Math.round(dy * scale);
-    const bottom = Math.round((dy + h) * scale);
-    rect(color, exit.x + 2 + dx, exit.y + top, w, Math.max(1, bottom - top));
-  };
+  const anchor = (color, dx, dy, w, h) => rect(color, exit.x + 2 + dx, exit.y + dy, w, h);
   if (world === 'cave') flames(anchor, tick);
   if (world === 'crystal') quartz(anchor, tick);
 }

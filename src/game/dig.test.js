@@ -3,6 +3,7 @@ import { DIG_WIDTH, dugAt, cutShaft } from './dig.js';
 import { assign, createLevel, firstEligible, HEIGHT, step, WIDTH } from './engine.js';
 import { currentEffort } from './effort.js';
 import { chooseLayout, defaultSkill, SHAFT, SHAFT_BRIDGE, SHAFT_TURN, TURN } from './levels.js';
+import { layoutForScreen } from './portrait.js';
 import { armNuke } from './nuke.js';
 import { surfaceAt } from './terrain.js';
 
@@ -93,4 +94,24 @@ it.each([
     }
     expect(level.result).toBe(dig && useSecond ? 'win' : 'lose');
   }
+});
+
+it.each([
+  [.01, 'block', 132],
+  [.99, 'build', 102],
+])('solves the portrait shaft variant with dig and %s / %s', (random, second, edge) => {
+  const definition = layoutForScreen(SHAFT, true, () => random);
+  const level = createLevel(definition, { intro: true });
+  const used = new Set();
+  while (!level.result) {
+    step(level);
+    const digger = firstEligible(level, 'dig');
+    if (digger?.dir === 1 && digger.x >= definition.entrance.x + 3 && digger.y <= definition.entrance.y + 2
+      && assign(level, digger.id, 'dig')) used.add('dig');
+    const leader = firstEligible(level, second);
+    if (leader?.dir === 1 && leader.x >= edge && leader.y >= 98 && leader.y <= 105
+      && assign(level, leader.id, second)) used.add(second);
+  }
+  expect(level.result).toBe('win');
+  expect(used).toEqual(new Set(['dig', second]));
 });

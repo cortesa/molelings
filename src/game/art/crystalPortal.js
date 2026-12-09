@@ -1,3 +1,4 @@
+import { PORTAL_FRAME_HEIGHT, PORTAL_FRAME_WIDTH } from '../geometry.js';
 import { exitOpening } from '../rescue.js';
 
 export const CRYSTAL_HATCH_COLORS = Object.freeze({
@@ -43,12 +44,7 @@ function drawSconce(shape, center, side, tick) {
 export function paintCrystalExit(rect, tick, exit, closed) {
   const opening = exitOpening(exit);
   const x = opening.x, y = exit.y;
-  const scale = exit.compact ? .56 : 1;
-  const shape = (color, dx, dy, w, h = 1) => {
-    const row = y + Math.round(dy * scale);
-    const bottom = y + Math.round((dy + h) * scale);
-    rect(color, x + dx, row, w, Math.max(1, bottom - row));
-  };
+  const shape = (color, dx, dy, w, h = 1) => rect(color, x + dx, y + dy, w, h);
   const block = (dx, dy, w, h, tone) => {
     const { face, lit, edge } = QUARTZ[tone];
     shape(edge, dx, dy, w, h);
@@ -69,7 +65,7 @@ export function paintCrystalExit(rect, tick, exit, closed) {
   block(5, -20, 5, 5, 2);
   block(-8, -23, 6, 5, 2);
   block(2, -23, 6, 5, 0);
-  block(-3, -25, 6, 7, 1);
+  block(-3, -PORTAL_FRAME_HEIGHT, 6, 7, 1);
 
   rect(closed ? '#202947' : '#102734', opening.left, opening.top,
     opening.right - opening.left, y - opening.top);
@@ -84,8 +80,8 @@ export function paintCrystalExit(rect, tick, exit, closed) {
     shape('#29526c', -6, -14, 1, 11);
     shape('#3b6b85', 5, -14, 1, 11);
   }
-  block(-12, -3, 8, 3, 2);
-  block(4, -3, 8, 3, 0);
+  block(-PORTAL_FRAME_WIDTH / 2, -3, 9, 3, 2);
+  block(4, -3, 9, 3, 0);
   shape('#788eb2', -4, -2, 8);
   shape('#475c7c', -4, -1, 8);
 

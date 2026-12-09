@@ -1,3 +1,4 @@
+import { PORTAL_FRAME_HEIGHT, PORTAL_FRAME_WIDTH } from './geometry.js';
 import { EXIT, GROUND_Y, PLATFORMS } from './terrain.js';
 import { paintSpawnHatch } from './hatchArt.js';
 import { FLOODED_THEME, basaltPixel } from './art/flooded.js';
@@ -237,52 +238,45 @@ export function paintExitPortal(rect, tick, exit, { exitClosed = false, world = 
   if (world === 'flooded') rect = tintPortal(rect, FLOODED_PORTAL_COLORS);
 
   const x = exit.x + 2, y = exit.y;
-  // Shallow chambers use the same arch with a shorter cap.
-  const scale = exit.compact ? .56 : 1;
-  const arch = (color, x, top, w, h) => {
-    const row = y + Math.round((top - y) * scale);
-    const end = y + Math.round((top + h - y) * scale);
-    rect(color, x, row, w, Math.max(1, end - row));
-  };
   // Taller arch, with wider voussoirs around the same exit coordinate.
-  arch('#392925', x - 13, y - 17, 26, 17);
-  arch('#62524a', x - 11, y - 21, 22, 19);
-  arch('#8d7561', x - 8, y - 24, 16, 4);
-  arch('#b19876', x - 5, y - 25, 10, 2);
-  arch('#2b2729', x - 8, y - 16, 16, 16);
+  rect('#392925', x - PORTAL_FRAME_WIDTH / 2, y - 17, PORTAL_FRAME_WIDTH, 17);
+  rect('#62524a', x - 11, y - 21, 22, 19);
+  rect('#8d7561', x - 8, y - 24, 16, 4);
+  rect('#b19876', x - 5, y - PORTAL_FRAME_HEIGHT, 10, 2);
+  rect('#2b2729', x - 8, y - 16, 16, 16);
   if (exitClosed) {
     // The stone frame stays put; the two metal shutters cover the green interior.
-    arch('#232024', x - 6, y - 15, 12, 15);
-    arch('#836356', x - 5, y - 14, 5, 13);
-    arch('#674c48', x + 1, y - 14, 5, 13);
-    arch('#b79670', x - 5, y - 14, 10, 1);
-    arch('#32262a', x, y - 13, 1, 13);
+    rect('#232024', x - 6, y - 15, 12, 15);
+    rect('#836356', x - 5, y - 14, 5, 13);
+    rect('#674c48', x + 1, y - 14, 5, 13);
+    rect('#b79670', x - 5, y - 14, 10, 1);
+    rect('#32262a', x, y - 13, 1, 13);
     for (const offset of [-4, 4]) {
-      arch('#a48a78', x + offset, y - 12, 1, 1);
-      arch('#a48a78', x + offset, y - 4, 1, 1);
+      rect('#a48a78', x + offset, y - 12, 1, 1);
+      rect('#a48a78', x + offset, y - 4, 1, 1);
     }
-    arch('#3f262a', x - 2, y - 8, 5, 4);
-    arch('#e88759', x - 1, y - 7, 3, 2);
+    rect('#3f262a', x - 2, y - 8, 5, 4);
+    rect('#e88759', x - 1, y - 7, 3, 2);
   } else {
     const opening = exitOpening(exit);
     rect('#1a3935', opening.left, opening.top, opening.right - opening.left, y - opening.top);
-    arch('#346b5f', x - 5, y - 14, 10, 3);
-    arch('#58412b', x - 6, y - 4, 12, 4);
-    arch('#d48639', x - 4, y - 1, 8, 1);
+    rect('#346b5f', x - 5, y - 14, 10, 3);
+    rect('#58412b', x - 6, y - 4, 12, 4);
+    rect('#d48639', x - 4, y - 1, 8, 1);
   }
   for (const side of [-1, 1]) {
     const stone = side < 0 ? x - 13 : x + 7;
-    arch('#63514a', stone, y - 15, 6, 6);
-    arch('#92765e', stone + 1, y - 14, 2, 1);
-    arch('#3d312d', stone, y - 9, 6, 2);
-    arch('#786054', stone, y - 7, 6, 6);
-    arch('#9c8067', stone + 1, y - 6, 3, 1);
+    rect('#63514a', stone, y - 15, 6, 6);
+    rect('#92765e', stone + 1, y - 14, 2, 1);
+    rect('#3d312d', stone, y - 9, 6, 2);
+    rect('#786054', stone, y - 7, 6, 6);
+    rect('#9c8067', stone + 1, y - 6, 3, 1);
     const torch = x + side * 16;
-    arch('#6e4532', torch - 1, y - 16, 2, 11);
-    arch('#9d6f4a', torch, y - 14, 1, 7);
-    arch('#b6501a', torch - 2, y - 19, 4, 5);
-    arch('#f1a335', torch - 1, y - 21 - (Math.floor(tick / 13 + side + 1) % 2), 2, 6);
-    arch('#ffe185', torch, y - 17, 1, 2);
+    rect('#6e4532', torch - 1, y - 16, 2, 11);
+    rect('#9d6f4a', torch, y - 14, 1, 7);
+    rect('#b6501a', torch - 2, y - 19, 4, 5);
+    rect('#f1a335', torch - 1, y - 21 - (Math.floor(tick / 13 + side + 1) % 2), 2, 6);
+    rect('#ffe185', torch, y - 17, 1, 2);
   }
   paintPortalLights(rect, tick, exit, world);
 }
