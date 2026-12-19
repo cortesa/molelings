@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16 16" shape-rendering="crispEdges">
+ <!-- Cave explorer: amber helmet, mint lamp, plum fur and pink nose. -->
+ <path fill="#211625" d="M5 1h6v1h2v2h1v3h1v2h-1v3h-1v2h-2v1H5v-1H3v-2H2V9H1V7h1V4h1V2h2Z"/>
+ <path fill="#8f569a" d="M4 7h8v2h1v3h-2v2H5v-1H4v-1H3V9h1Z"/>
+ <path fill="#715369" d="M3 9h1v3h2v1h5v1H5v-1H4v-1H3Z"/>
+ <path fill="#714329" d="M2 6h12v2H2Z"/>
+ <path fill="#ec9c37" d="M3 4h1V3h2V2h4v1h2v1h1v2h1v1H2V6h1Z"/>
+ <path fill="#ffd080" d="M4 4h2V3h4v1H7v1H4Z"/>
+ <path fill="#508d8b" d="M7 4h3v3H7Z"/>
+ <path fill="#a4ffea" d="M8 4h2v2H8Z"/>
+ <path fill="#241724" d="M5 8h1v2H5zm5 0h1v2h-1z"/>
+ <path fill="#e5b093" d="M6 10h4v1h1v1h-1v1H6v-1H5v-1h1Z"/>
+ <path fill="#f38983" d="M7 10h2v2H7Z"/>
+</svg>
